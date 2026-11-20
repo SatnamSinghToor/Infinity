@@ -280,195 +280,199 @@ class _LoggedInView extends StatelessWidget {
           MaterialPageRoute(builder: (_) => screen),
         );
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        // Room for the floating bottom bar.
-        110 + MediaQuery.of(context).padding.bottom,
-      ),
-      children: [
-        _ProfileCard(
-          auth: authProvider,
-          onLogin: () => _needLogin(context),
-          onPickAvatar: () => _pickAvatar(context, authProvider),
+    return RefreshIndicator(
+      onRefresh: authProvider.refreshProfile,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          // Room for the floating bottom bar.
+          110 + MediaQuery.of(context).padding.bottom,
         ),
-        // Logged in, but the profile row never landed: name/role/addresses
-        // are still the defaults, and the role decides which home the user
-        // gets. Say so, and offer the re-read — background retries also
-        // keep trying on their own.
-        if (loggedIn && authProvider.profileStale)
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: RoleInlineError(
-              message: l10n.profileStale,
-              onRetry: authProvider.refreshProfile,
-            ),
+        children: [
+          _ProfileCard(
+            auth: authProvider,
+            onLogin: () => _needLogin(context),
+            onPickAvatar: () => _pickAvatar(context, authProvider),
           ),
-        _SectionTitle(l10n.profileSectionPersonal),
-        _RowsCard(
-          children: [
-            if (loggedIn)
-              _ProfileRow(
-                icon: Iconsax.receipt,
-                label: l10n.profileMyOrders,
-                onTap: () => open(const OrdersScreen()),
+          // Logged in, but the profile row never landed: name/role/addresses
+          // are still the defaults, and the role decides which home the user
+          // gets. Say so, and offer the re-read — background retries also
+          // keep trying on their own.
+          if (loggedIn && authProvider.profileStale)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: RoleInlineError(
+                message: l10n.profileStale,
+                onRetry: authProvider.refreshProfile,
               ),
-            if (!loggedIn || customer) ...[
+            ),
+          _SectionTitle(l10n.profileSectionPersonal),
+          _RowsCard(
+            children: [
               if (loggedIn)
                 _ProfileRow(
-                  icon: Iconsax.location,
-                  label: l10n.profileAddresses,
-                  onTap: () => open(const AddressManagementScreen()),
+                  icon: Iconsax.receipt,
+                  label: l10n.profileMyOrders,
+                  onTap: () => open(const OrdersScreen()),
                 ),
-              if (loggedIn)
-                _ProfileRow(
-                  icon: Iconsax.wallet_3,
-                  label: l10n.profileMyWallet,
-                  onTap: () => open(const WalletScreen()),
-                ),
-              if (loggedIn)
-                _ProfileRow(
-                  icon: Iconsax.card,
-                  label: l10n.profilePaymentMethods,
-                  onTap: () => open(const PaymentMethodsScreen()),
-                ),
-              _ProfileRow(
-                icon: Iconsax.heart,
-                label: l10n.profileWishlist,
-                badgeCount: context.watch<WishlistProvider>().count,
-                onTap: gated(() => open(const WishlistScreen())),
-              ),
-              if (loggedIn) const _ReferralRow(),
-            ],
-          ],
-        ),
-        _SectionTitle(l10n.profileSectionSettings),
-        _RowsCard(
-          children: [
-            ValueListenableBuilder<bool?>(
-              valueListenable: NightSky.forced,
-              builder: (context, _, __) {
-                final night = NightSky.active;
-                return _ProfileRow(
-                  icon: Iconsax.brush_2,
-                  label: l10n.profileChangeTheme,
-                  showChevron: false,
-                  trailing: Switch(
-                    value: night,
-                    onChanged: (value) => NightSky.setForced(value),
+              if (!loggedIn || customer) ...[
+                if (loggedIn)
+                  _ProfileRow(
+                    icon: Iconsax.location,
+                    label: l10n.profileAddresses,
+                    onTap: () => open(const AddressManagementScreen()),
                   ),
-                  onTap: () => NightSky.setForced(!night),
-                );
-              },
-            ),
-            _ProfileRow(
-              icon: Iconsax.notification,
-              label: l10n.profileNotifications,
-              onTap: gated(() => open(const NotificationsScreen())),
-            ),
-          ],
-        ),
-        _SectionTitle(l10n.profileSectionHelp),
-        _RowsCard(
-          children: [
-            _ProfileRow(
-              icon: Iconsax.headphone,
-              label: l10n.profileContactUs,
-              onTap: gated(() => open(const ContactUsScreen())),
-            ),
-            _ProfileRow(
-              icon: Iconsax.message_question,
-              label: l10n.profileFaq,
-              onTap: () => open(const FaqScreen()),
-            ),
-            _ProfileRow(
-              icon: Iconsax.box_add,
-              label: l10n.profileProductRequests,
-              onTap: gated(() => open(const ProductRequestsScreen())),
-            ),
-            _ProfileRow(
-              icon: Iconsax.shield_tick,
-              label: l10n.profilePolicies,
-              onTap: () => open(const PoliciesScreen()),
-            ),
-            _ProfileRow(
-              icon: Iconsax.document_text,
-              label: l10n.profileTerms,
-              onTap: () => open(const TermsScreen()),
-            ),
-          ],
-        ),
-        _SectionTitle(l10n.profileSectionAbout),
-        _RowsCard(
-          children: [
-            _ProfileRow(
-              icon: Iconsax.info_circle,
-              label: l10n.profileAbout,
-              onTap: () => open(const AboutScreen()),
-            ),
-            _ProfileRow(
-              icon: Iconsax.star,
-              label: l10n.profileRateUs,
-              onTap: gated(() => showRateUsSheet(context)),
-            ),
-            _ProfileRow(
-              icon: Iconsax.share,
-              label: l10n.profileShareApp,
-              onTap: () => shareApp(l10n),
-            ),
-          ],
-        ),
-        if (loggedIn && customer) ...[
-          _SectionTitle(l10n.profileSectionWork),
-          _RowsCard(
-            children: [
-              _ProfileRow(
-                icon: Iconsax.shop,
-                label: l10n.profileBecomeSeller,
-                onTap: () => _becomeSellerFlow(context),
-              ),
-              _ProfileRow(
-                icon: Iconsax.truck,
-                label: l10n.profileBecomeDelivery,
-                onTap: () => _becomeDeliveryFlow(context),
-              ),
+                if (loggedIn)
+                  _ProfileRow(
+                    icon: Iconsax.wallet_3,
+                    label: l10n.profileMyWallet,
+                    onTap: () => open(const WalletScreen()),
+                  ),
+                if (loggedIn)
+                  _ProfileRow(
+                    icon: Iconsax.card,
+                    label: l10n.profilePaymentMethods,
+                    onTap: () => open(const PaymentMethodsScreen()),
+                  ),
+                _ProfileRow(
+                  icon: Iconsax.heart,
+                  label: l10n.profileWishlist,
+                  badgeCount: context.watch<WishlistProvider>().count,
+                  onTap: gated(() => open(const WishlistScreen())),
+                ),
+                if (loggedIn) const _ReferralRow(),
+              ],
             ],
           ),
-        ],
-        if (loggedIn) ...[
-          _SectionTitle(l10n.profileSectionDanger),
+          _SectionTitle(l10n.profileSectionSettings),
           _RowsCard(
             children: [
-              _ProfileRow(
-                icon: Iconsax.logout,
-                label: l10n.profileLogout,
-                color: AppConstants.dangerColor,
-                showChevron: false,
-                onTap: () async {
-                  await authProvider.signOut();
-                  if (context.mounted) {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LoginScreen()),
-                      (route) => false,
-                    );
-                  }
+              ValueListenableBuilder<bool?>(
+                valueListenable: NightSky.forced,
+                builder: (context, _, __) {
+                  final night = NightSky.active;
+                  return _ProfileRow(
+                    icon: Iconsax.brush_2,
+                    label: l10n.profileChangeTheme,
+                    showChevron: false,
+                    trailing: Switch(
+                      value: night,
+                      onChanged: (value) => NightSky.setForced(value),
+                    ),
+                    onTap: () => NightSky.setForced(!night),
+                  );
                 },
               ),
-              if (authProvider.role == UserRole.customer)
-                _ProfileRow(
-                  icon: Iconsax.trash,
-                  label: l10n.profileDeleteAccount,
-                  color: AppConstants.dangerColor,
-                  showChevron: false,
-                  onTap: () => _deleteAccount(context, authProvider),
-                ),
+              _ProfileRow(
+                icon: Iconsax.notification,
+                label: l10n.profileNotifications,
+                onTap: gated(() => open(const NotificationsScreen())),
+              ),
             ],
           ),
+          _SectionTitle(l10n.profileSectionHelp),
+          _RowsCard(
+            children: [
+              _ProfileRow(
+                icon: Iconsax.headphone,
+                label: l10n.profileContactUs,
+                onTap: gated(() => open(const ContactUsScreen())),
+              ),
+              _ProfileRow(
+                icon: Iconsax.message_question,
+                label: l10n.profileFaq,
+                onTap: () => open(const FaqScreen()),
+              ),
+              _ProfileRow(
+                icon: Iconsax.box_add,
+                label: l10n.profileProductRequests,
+                onTap: gated(() => open(const ProductRequestsScreen())),
+              ),
+              _ProfileRow(
+                icon: Iconsax.shield_tick,
+                label: l10n.profilePolicies,
+                onTap: () => open(const PoliciesScreen()),
+              ),
+              _ProfileRow(
+                icon: Iconsax.document_text,
+                label: l10n.profileTerms,
+                onTap: () => open(const TermsScreen()),
+              ),
+            ],
+          ),
+          _SectionTitle(l10n.profileSectionAbout),
+          _RowsCard(
+            children: [
+              _ProfileRow(
+                icon: Iconsax.info_circle,
+                label: l10n.profileAbout,
+                onTap: () => open(const AboutScreen()),
+              ),
+              _ProfileRow(
+                icon: Iconsax.star,
+                label: l10n.profileRateUs,
+                onTap: gated(() => showRateUsSheet(context)),
+              ),
+              _ProfileRow(
+                icon: Iconsax.share,
+                label: l10n.profileShareApp,
+                onTap: () => shareApp(l10n),
+              ),
+            ],
+          ),
+          if (loggedIn && customer) ...[
+            _SectionTitle(l10n.profileSectionWork),
+            _RowsCard(
+              children: [
+                _ProfileRow(
+                  icon: Iconsax.shop,
+                  label: l10n.profileBecomeSeller,
+                  onTap: () => _becomeSellerFlow(context),
+                ),
+                _ProfileRow(
+                  icon: Iconsax.truck,
+                  label: l10n.profileBecomeDelivery,
+                  onTap: () => _becomeDeliveryFlow(context),
+                ),
+              ],
+            ),
+          ],
+          if (loggedIn) ...[
+            _SectionTitle(l10n.profileSectionDanger),
+            _RowsCard(
+              children: [
+                _ProfileRow(
+                  icon: Iconsax.logout,
+                  label: l10n.profileLogout,
+                  color: AppConstants.dangerColor,
+                  showChevron: false,
+                  onTap: () async {
+                    await authProvider.signOut();
+                    if (context.mounted) {
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (_) => const LoginScreen()),
+                        (route) => false,
+                      );
+                    }
+                  },
+                ),
+                if (authProvider.role == UserRole.customer)
+                  _ProfileRow(
+                    icon: Iconsax.trash,
+                    label: l10n.profileDeleteAccount,
+                    color: AppConstants.dangerColor,
+                    showChevron: false,
+                    onTap: () => _deleteAccount(context, authProvider),
+                  ),
+              ],
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

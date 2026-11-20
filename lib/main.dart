@@ -119,21 +119,13 @@ class MyApp extends StatelessWidget {
         // one. This flips over once the screens read context.tokens.
         themeMode: ThemeMode.light,
         theme: buildAppTheme(),
-        // Global type size: user asked every screen to read slightly
-        // smaller, so the whole app renders at 85% of its previous size
-        // regardless of where a font size was declared.
+        // Do not replace the platform's text scaler: system font-size and
+        // accessibility settings must remain in force throughout the app.
         builder: (context, child) {
           // The builder can be invoked with a null child before the first
           // route exists; an empty box keeps AppLifecycleRecovery mounted.
           if (child == null) return const SizedBox.shrink();
           SystemBars.apply();
-          final scaled = const TextScaler.linear(0.85);
-          assert(() {
-            // One-shot confirmation in debug builds that the down-scale is
-            // installed in the MediaQuery chain.
-            debugPrint('[type-scale] 100px -> ${scaled.scale(100)}');
-            return true;
-          }());
           // The three navigation keys' strip: Flutter draws content under
           // it (edge-to-edge), so the system colours never reach the eye.
           // One opaque white band, exactly the strip's height, laid over
@@ -153,21 +145,18 @@ class MyApp extends StatelessWidget {
                 systemNavigationBarDividerColor: Colors.transparent,
                 systemNavigationBarContrastEnforced: false,
               ),
-              child: MediaQuery(
-                data: MediaQuery.of(context).copyWith(textScaler: scaled),
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: child),
-                    if (strip > 0)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: strip,
-                        child: ColoredBox(color: Colors.white),
-                      ),
-                  ],
-                ),
+              child: Stack(
+                children: [
+                  Positioned.fill(child: child),
+                  if (strip > 0)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: strip,
+                      child: ColoredBox(color: Colors.white),
+                    ),
+                ],
               ),
             ),
           );

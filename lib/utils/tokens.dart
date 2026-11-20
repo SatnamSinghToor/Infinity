@@ -70,14 +70,14 @@ class AppRadius {
 class AppControl {
   const AppControl._();
 
-  /// Inline and secondary buttons.
-  static const double sm = 40;
+  /// Compact inline control; the hit area still meets the 48px floor.
+  static const double sm = 48;
 
-  /// The standard button, and the floor for anything tappable.
-  static const double md = 44;
+  /// The standard button and minimum comfortable tap target.
+  static const double md = 48;
 
   /// A screen's primary action.
-  static const double lg = 48;
+  static const double lg = 52;
 
   /// Padding inside a button.
   static const EdgeInsets padding =

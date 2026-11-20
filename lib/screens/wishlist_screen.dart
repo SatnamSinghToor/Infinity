@@ -95,55 +95,60 @@ class _WishlistScreenState extends State<WishlistScreen> {
             ),
         ],
       ),
-      body: products.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Iconsax.heart_slash,
-                      size: 72,
-                      color: Colors.grey[300],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.wishlistEmptyTitle,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey[600],
+      body: RefreshIndicator(
+        onRefresh: wishlistProvider.loadWishlist,
+        child: products.isEmpty
+            ? SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.6,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Iconsax.heart_slash,
+                              size: 72, color: Colors.grey[300]),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.wishlistEmptyTitle,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.grey[600],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.wishlistEmptyBody,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.grey[500]),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: Pressable(
+                              child: ElevatedButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: Text(l10n.wishlistBrowse,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.wishlistEmptyBody,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey[500]),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: Pressable(
-                          child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        child: Text(l10n.wishlistBrowse,
-                            maxLines: 1, overflow: TextOverflow.ellipsis),
-                      )),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            )
-          : Column(
+              )
+            : Column(
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16),
@@ -177,6 +182,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       return GridView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         clipBehavior: Clip.none,
                         gridDelegate: ProductCardMetrics.delegate(
@@ -259,6 +265,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                 const SizedBox(height: 8),
               ],
             ),
+      ),
     );
   }
 }

@@ -73,66 +73,69 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 children: [
                   ListingHeader(title: widget.title, subtitle: widget.subtitle),
                   Expanded(
-                    child: CustomScrollView(
-                      slivers: [
-                        if (widget.header != null)
-                          SliverToBoxAdapter(child: widget.header),
-                        SliverToBoxAdapter(
-                          child: ListingFilterRow(
-                            sort: _sort,
-                            offersOnly: _offersOnly,
-                            inStockOnly: _inStockOnly,
-                            onSortTap: _pickSort,
-                            onOffersTap: () =>
-                                setState(() => _offersOnly = !_offersOnly),
-                            onInStockTap: () =>
-                                setState(() => _inStockOnly = !_inStockOnly),
+                    child: RefreshIndicator(
+                      onRefresh: provider.reload,
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          if (widget.header != null)
+                            SliverToBoxAdapter(child: widget.header),
+                          SliverToBoxAdapter(
+                            child: ListingFilterRow(
+                              sort: _sort,
+                              offersOnly: _offersOnly,
+                              inStockOnly: _inStockOnly,
+                              onSortTap: _pickSort,
+                              onOffersTap: () =>
+                                  setState(() => _offersOnly = !_offersOnly),
+                              onInStockTap: () =>
+                                  setState(() => _inStockOnly = !_inStockOnly),
+                            ),
                           ),
-                        ),
-                        if (products.isEmpty)
-                          SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: ListingEmpty(
-                              filtered: _offersOnly || _inStockOnly,
-                              message: widget.emptyMessage,
-                            ),
-                          )
-                        else
-                          SliverPadding(
-                            padding: EdgeInsets.fromLTRB(
-                              12,
-                              4,
-                              12,
-                              // Enough to clear the card's ADD-button
-                              // overhang when no pill, the pill's own
-                              // height + its 16px float when there is one.
-                              hasCartPill ? 120 : 24,
-                            ),
-                            sliver: SliverLayoutBuilder(
-                              builder: (context, constraints) {
-                                return SliverGrid(
-                                  gridDelegate:
-                                      ProductCardMetrics.delegate(
-                                    width: constraints.crossAxisExtent,
-                                  ),
-                                  delegate: SliverChildBuilderDelegate(
-                                    childCount: products.length,
-                                    (context, i) => ProductCard(
-                                      product: products[i],
-                                      onTap: () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => ProductDetailScreen(
-                                            productId: products[i].id,
+                          if (products.isEmpty)
+                            SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: ListingEmpty(
+                                filtered: _offersOnly || _inStockOnly,
+                                message: widget.emptyMessage,
+                              ),
+                            )
+                          else
+                            SliverPadding(
+                              padding: EdgeInsets.fromLTRB(
+                                12,
+                                4,
+                                12,
+                                // Enough to clear the card's ADD-button
+                                // overhang when no pill, the pill's own
+                                // height + its 16px float when there is one.
+                                hasCartPill ? 120 : 24,
+                              ),
+                              sliver: SliverLayoutBuilder(
+                                builder: (context, constraints) {
+                                  return SliverGrid(
+                                    gridDelegate:
+                                        ProductCardMetrics.delegate(
+                                      width: constraints.crossAxisExtent,
+                                    ),
+                                    delegate: SliverChildBuilderDelegate(
+                                      childCount: products.length,
+                                      (context, i) => ProductCard(
+                                        product: products[i],
+                                        onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => ProductDetailScreen(
+                                              productId: products[i].id,
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
                             ),
-                          ),
                       ],
                     ),
                   ),

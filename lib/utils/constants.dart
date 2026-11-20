@@ -89,10 +89,11 @@ class AppConstants {
     'Red Bull',
   ];
 
-  // Card radii
-  static const double cardRadius = 20.0;
-  static const double buttonRadius = 16.0;
-  static const double imageRadius = 20.0;
+  // Legacy radius aliases kept in sync with AppRadius until all callers use
+  // the named design tokens directly.
+  static const double cardRadius = 10.0;
+  static const double buttonRadius = 10.0;
+  static const double imageRadius = 10.0;
 
   // Breakpoints
   static const double mobileBreakpoint = 500;
