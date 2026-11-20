@@ -109,7 +109,44 @@ ThemeData buildAppTheme() {
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         foregroundColor: AppConstants.textSecondaryColor,
+        minimumSize: const Size(AppControl.md, AppControl.md),
+        tapTargetSize: MaterialTapTargetSize.padded,
       ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: AppConstants.cardColor,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
+      titleTextStyle: GoogleFonts.poppins(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: AppConstants.textPrimaryColor,
+      ),
+      contentTextStyle: GoogleFonts.poppins(
+        fontSize: 14,
+        color: AppConstants.textSecondaryColor,
+      ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppConstants.cardColor,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.sheet),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: const Color(0xFF252525),
+      contentTextStyle: GoogleFonts.poppins(
+        fontSize: 13,
+        color: Colors.white,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      actionTextColor: const Color(0xFFFFB37A),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppConstants.primaryColor,

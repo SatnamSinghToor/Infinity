@@ -86,34 +86,37 @@ class _CategoryListingScreenState extends State<CategoryListingScreen> {
           backgroundColor: AppConstants.backgroundColor,
           body: Stack(
             children: [
-              Column(
-                children: [
-                  // The chips span the width under the title, so the rail
-                  // and the grid below both start on the same line.
-                  ListingHeader(
-                    title: widget.title,
-                    bottom: ListingFilterRow(
-                      sort: _sort,
-                      offersOnly: _offersOnly,
-                      inStockOnly: _inStockOnly,
-                      onSortTap: _pickSort,
-                      onOffersTap: () =>
-                          setState(() => _offersOnly = !_offersOnly),
-                      onInStockTap: () =>
-                          setState(() => _inStockOnly = !_inStockOnly),
+              RefreshIndicator(
+                onRefresh: provider.reload,
+                child: Column(
+                  children: [
+                    // The chips span the width under the title, so the rail
+                    // and the grid below both start on the same line.
+                    ListingHeader(
+                      title: widget.title,
+                      bottom: ListingFilterRow(
+                        sort: _sort,
+                        offersOnly: _offersOnly,
+                        inStockOnly: _inStockOnly,
+                        onSortTap: _pickSort,
+                        onOffersTap: () =>
+                            setState(() => _offersOnly = !_offersOnly),
+                        onInStockTap: () =>
+                            setState(() => _inStockOnly = !_inStockOnly),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (provider.subCategoriesOf(widget.title).isNotEmpty)
-                          _buildRail(provider),
-                        Expanded(child: _buildContent(products)),
-                      ],
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (provider.subCategoriesOf(widget.title).isNotEmpty)
+                            _buildRail(provider),
+                          Expanded(child: _buildContent(products)),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const Positioned(
                 left: 0,
@@ -221,6 +224,7 @@ class _CategoryListingScreenState extends State<CategoryListingScreen> {
               : LayoutBuilder(
                   builder: (context, constraints) {
                     return GridView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(10, 10, 10, 120),
                       clipBehavior: Clip.none,
                       gridDelegate: ProductCardMetrics.delegate(

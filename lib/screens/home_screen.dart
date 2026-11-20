@@ -34,6 +34,7 @@ import '../widgets/festival_sections.dart';
 import '../widgets/home_all_sections.dart';
 import '../widgets/night_sky.dart';
 import '../widgets/product_card.dart';
+import '../widgets/product_grid_skeleton.dart';
 import '../widgets/voice_search_button.dart';
 import '../widgets/voice_search_sheet.dart';
 import 'auth/login_screen.dart';
@@ -456,98 +457,102 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: const EditModeSwitch(),
         ),
-        body: CustomScrollView(
-          slivers: [
-            SliverAppBar(
-              pinned: true,
-              floating: false,
-              toolbarHeight: 0,
-              automaticallyImplyLeading: false,
-              backgroundColor: _dark
-                  ? const Color(0xFF2B3347)
-                  : _onFestivalTab
-                      ? (_festival?.colorFrom ?? const Color(0xFFFFD9A8))
-                      : _storePage
-                          ? _storeTheme.header
-                          : const Color(0xFFFFE7A1),
-              elevation: 0,
-              // Room for the delivery time and the address line above the
-              // pinned search bar.
-              expandedHeight: 65 + 126 + statusBarHeight,
-              flexibleSpace: FlexibleSpaceBar(
-                background: _fixedText(
-                  context,
-                  _buildCollapsibleTop(context, authProvider, cartProvider),
-                ),
-              ),
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(50 + 92),
-                child: _fixedText(
-                  context,
-                  Column(
-                    children: [
-                      _buildSearchBar(context),
-                      _buildCategoryStrip(productProvider),
-                    ],
+        body: RefreshIndicator(
+          onRefresh: productProvider.reload,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverAppBar(
+                pinned: true,
+                floating: false,
+                toolbarHeight: 0,
+                automaticallyImplyLeading: false,
+                backgroundColor: _dark
+                    ? const Color(0xFF2B3347)
+                    : _onFestivalTab
+                        ? (_festival?.colorFrom ?? const Color(0xFFFFD9A8))
+                        : _storePage
+                            ? _storeTheme.header
+                            : const Color(0xFFFFE7A1),
+                elevation: 0,
+                // Room for the delivery time and the address line above the
+                // pinned search bar.
+                expandedHeight: 65 + 126 + statusBarHeight,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: _fixedText(
+                    context,
+                    _buildCollapsibleTop(context, authProvider, cartProvider),
                   ),
                 ),
-              ),
-            ),
-            // Under the chips of every other page the header's colour fades
-            // into the page, instead of stopping in a hard edge.
-            if (!_onFestivalTab && !_storePage)
-              SliverToBoxAdapter(
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.only(top: 4, bottom: 12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: _dark
-                          ? const [Color(0xFFF6F7FB), Color(0xFFFAF5EE)]
-                          : const [Color(0xFFFFE7A1), Color(0xFFFFF7D8)],
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(50 + 92),
+                  child: _fixedText(
+                    context,
+                    Column(
+                      children: [
+                        _buildSearchBar(context),
+                        _buildCategoryStrip(productProvider),
+                      ],
                     ),
                   ),
-                  child: _buildPromoCarousel(),
                 ),
               ),
-            if (!_onFestivalTab && !_storePage) ...const [
-              SliverToBoxAdapter(child: SizedBox(height: 6)),
-              SliverToBoxAdapter(child: HomeBrandsSection()),
-            ],
-            if (productProvider.selectedCategory == 'All' &&
-                productProvider.selectedBrand == null &&
-                productProvider.searchQuery.isEmpty &&
-                productProvider.allProducts.isNotEmpty)
-              ...HomeAllSections.slivers(context)
-            else if (_onFestivalTab &&
-                productProvider.selectedBrand == null &&
-                productProvider.searchQuery.isEmpty)
-              SliverToBoxAdapter(
-                child: FestivalSections(
-                  festival: _festival,
-                  onEdited: _loadFestivals,
+              // Under the chips of every other page the header's colour fades
+              // into the page, instead of stopping in a hard edge.
+              if (!_onFestivalTab && !_storePage)
+                SliverToBoxAdapter(
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.only(top: 4, bottom: 12),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: _dark
+                            ? const [Color(0xFFF6F7FB), Color(0xFFFAF5EE)]
+                            : const [Color(0xFFFFE7A1), Color(0xFFFFF7D8)],
+                      ),
+                    ),
+                    child: _buildPromoCarousel(),
+                  ),
                 ),
-              )
-            else if (_storePage)
+              if (!_onFestivalTab && !_storePage) ...const [
+                SliverToBoxAdapter(child: SizedBox(height: 6)),
+                SliverToBoxAdapter(child: HomeBrandsSection()),
+              ],
+              if (productProvider.selectedCategory == 'All' &&
+                  productProvider.selectedBrand == null &&
+                  productProvider.searchQuery.isEmpty &&
+                  productProvider.allProducts.isNotEmpty)
+                ...HomeAllSections.slivers(context)
+              else if (_onFestivalTab &&
+                  productProvider.selectedBrand == null &&
+                  productProvider.searchQuery.isEmpty)
+                SliverToBoxAdapter(
+                  child: FestivalSections(
+                    festival: _festival,
+                    onEdited: _loadFestivals,
+                  ),
+                )
+              else if (_storePage)
+                SliverToBoxAdapter(
+                  child: ChipStoreSections(
+                      category: productProvider.selectedCategory),
+                )
+              else ...[
+                SliverToBoxAdapter(child: _buildProductCount(productProvider)),
+                const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                _buildProductGrid(productProvider),
+              ],
               SliverToBoxAdapter(
-                child: ChipStoreSections(
-                    category: productProvider.selectedCategory),
-              )
-            else ...[
-              SliverToBoxAdapter(child: _buildProductCount(productProvider)),
-              const SliverToBoxAdapter(child: SizedBox(height: 8)),
-              _buildProductGrid(productProvider),
-            ],
-            SliverToBoxAdapter(
-              // The bar floats over the scroll; when the cart pill rides
-              // above it too, the last row needs that much more room.
-              child: SizedBox(
-                height: 96 + pillRoom + MediaQuery.of(context).padding.bottom,
+                // The bar floats over the scroll; when the cart pill rides
+                // above it too, the last row needs that much more room.
+                child: SizedBox(
+                  height: 96 + pillRoom + MediaQuery.of(context).padding.bottom,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1423,8 +1428,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final l10n = AppLocalizations.of(context);
     if (productProvider.isLoading) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: CircularProgressIndicator()),
+        padding: EdgeInsets.only(top: 8),
+        child: ProductGridSkeleton(itemCount: 4),
       );
     }
     final failed = productProvider.loadFailed;

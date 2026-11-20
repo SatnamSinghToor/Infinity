@@ -8,6 +8,7 @@ import '../providers/order_provider.dart';
 import '../utils/constants.dart';
 import '../utils/tokens.dart';
 import '../widgets/gradient_app_bar.dart';
+import '../widgets/app_network_image.dart';
 import '../widgets/live_entrance.dart';
 import '../widgets/role_common.dart';
 import '../utils/format.dart';
@@ -53,50 +54,63 @@ class _OrdersScreenState extends State<OrdersScreen> {
           title: Text(l10n.ordersTitle,
               maxLines: 1, overflow: TextOverflow.ellipsis),
           centerTitle: true),
-      body: orders.isEmpty
-          ? RoleEmpty(
-              icon: Iconsax.receipt,
-              title: l10n.ordersEmptyTitle,
-              message: l10n.ordersEmptyBody,
-              action: SizedBox(
-                height: AppControl.lg,
-                child: ElevatedButton.icon(
-                  onPressed: () => MainShell.goTo(context, MainShell.home),
-                  icon: const Icon(Iconsax.shopping_bag, size: 18),
-                  label: const Text(
-                    'Start shopping',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+      body: RefreshIndicator(
+        onRefresh: orderProvider.loadOrders,
+        child: orders.isEmpty
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.55,
+                    child: RoleEmpty(
+                      icon: Iconsax.receipt,
+                      title: l10n.ordersEmptyTitle,
+                      message: l10n.ordersEmptyBody,
+                      action: SizedBox(
+                        height: AppControl.lg,
+                        child: ElevatedButton.icon(
+                          onPressed: () =>
+                              MainShell.goTo(context, MainShell.home),
+                          icon: const Icon(Iconsax.shopping_bag, size: 18),
+                          label: const Text(
+                            'Start shopping',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  16 + MediaQuery.of(context).padding.bottom,
+                ),
+                itemCount: orders.length,
+                itemBuilder: (context, index) => LiveEntrance(
+                  key: ValueKey(orders[index].id),
+                  id: orders[index].id,
+                  seen: _seenIds,
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              OrderDetailScreen(orderId: orders[index].id),
+                        ),
+                      );
+                    },
+                    child: _OrderCard(order: orders[index]),
                   ),
                 ),
               ),
-            )
-          : ListView.builder(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                16,
-                16,
-                16 + MediaQuery.of(context).padding.bottom,
-              ),
-              itemCount: orders.length,
-              itemBuilder: (context, index) => LiveEntrance(
-                key: ValueKey(orders[index].id),
-                id: orders[index].id,
-                seen: _seenIds,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            OrderDetailScreen(orderId: orders[index].id),
-                      ),
-                    );
-                  },
-                  child: _OrderCard(order: orders[index]),
-                ),
-              ),
-            ),
+      ),
     );
   }
 }
@@ -153,7 +167,7 @@ class _OrderCard extends StatelessWidget {
                   color: AppConstants.backgroundColor,
                   child: (order.items.isNotEmpty &&
                           order.items.first.product.gallery.isNotEmpty)
-                      ? Image.network(
+                      ? AppNetworkImage(
                           order.items.first.product.gallery.first,
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => const Icon(

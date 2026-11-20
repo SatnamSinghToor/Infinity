@@ -16,6 +16,8 @@ import '../utils/search_match.dart';
 import '../widgets/voice_search_sheet.dart';
 import '../widgets/gradient_app_bar.dart';
 import '../widgets/product_card.dart';
+import '../widgets/product_grid_skeleton.dart';
+import '../widgets/role_common.dart';
 import 'product_detail_screen.dart';
 import '../widgets/pressable.dart';
 
@@ -347,50 +349,64 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       body: _query.isEmpty
           ? _buildIdle(suggestions)
-          : results.isEmpty
-              ? _buildNoResults(provider)
-              : Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(
-                        AppLocalizations.of(context)
-                            .searchResultsFound(results.length),
-                        style: TextStyle(color: Colors.grey[600], fontSize: 13),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          return GridView.builder(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            clipBehavior: Clip.none,
-                            gridDelegate: ProductCardMetrics.delegate(
-                              width: constraints.maxWidth - 24,
-                            ),
-                            itemCount: results.length,
-                            itemBuilder: (context, index) {
-                              final product = results[index];
-                              return GestureDetector(
-                                onTap: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => ProductDetailScreen(
-                                      productId: product.id,
-                                    ),
-                                  ),
+          : provider.loadFailed && provider.allProducts.isEmpty
+              ? RoleError(
+                  title: AppLocalizations.of(context).homeLoadFailed,
+                  onRetry: provider.reload,
+                )
+              : provider.isLoading && provider.allProducts.isEmpty
+                  ? SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: const ProductGridSkeleton(itemCount: 4),
+                    )
+                  : results.isEmpty
+                      ? _buildNoResults(provider)
+                      : RefreshIndicator(
+                          onRefresh: provider.reload,
+                          child: Column(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Text(
+                                  AppLocalizations.of(context)
+                                      .searchResultsFound(results.length),
+                                  style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                child: ProductCard(product: product),
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+                              ),
+                              Expanded(
+                                child: LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    return GridView.builder(
+                                      physics: const AlwaysScrollableScrollPhysics(),
+                                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                                      clipBehavior: Clip.none,
+                                      gridDelegate: ProductCardMetrics.delegate(
+                                        width: constraints.maxWidth - 24,
+                                      ),
+                                      itemCount: results.length,
+                                      itemBuilder: (context, index) {
+                                        final product = results[index];
+                                        return GestureDetector(
+                                          onTap: () => Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) => ProductDetailScreen(
+                                                productId: product.id,
+                                              ),
+                                            ),
+                                          ),
+                                          child: ProductCard(product: product),
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
     );
   }
 

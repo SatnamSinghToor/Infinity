@@ -37,25 +37,32 @@ void main() {
   });
 
   group('Radii', () {
-    test('the scale ascends and pill rounds anything off', () {
-      expect(AppRadius.md > AppRadius.sm, isTrue);
-      expect(AppRadius.lg > AppRadius.md, isTrue);
+    test('the scale is ordered and pill rounds anything off', () {
+      expect(AppRadius.md >= AppRadius.sm, isTrue);
+      expect(AppRadius.lg >= AppRadius.md, isTrue);
       expect(AppRadius.xl > AppRadius.lg, isTrue);
       expect(AppRadius.pill > AppRadius.xl, isTrue);
     });
 
-    test('the button radius matches what the buttons already draw', () {
-      expect(AppRadius.action, const BorderRadius.all(Radius.circular(14)));
+    test('the action radius matches the shared button theme', () {
+      expect(AppRadius.action, const BorderRadius.all(Radius.circular(10)));
     });
   });
 
   group('Controls', () {
-    test('ascend, and stay in the range a thumb is happy with', () {
-      expect(AppControl.md > AppControl.sm, isTrue);
-      expect(AppControl.lg > AppControl.md, isTrue);
-      // Material's smallest comfortable target, and no taller than that.
-      expect(AppControl.sm >= 40, isTrue);
-      expect(AppControl.lg <= 48, isTrue);
+    test('the standard tap target is at least 48 logical pixels', () {
+      expect(AppControl.md >= AppControl.sm, isTrue);
+      expect(AppControl.lg >= AppControl.md, isTrue);
+      expect(AppControl.sm >= 48, isTrue);
+      expect(AppControl.md >= 48, isTrue);
+    });
+
+    test('dark labels remain readable on the brand-orange action', () {
+      final text = AppConstants.textPrimaryColor.computeLuminance();
+      final orange = AppConstants.primaryColor.computeLuminance();
+      final lighter = text > orange ? text : orange;
+      final darker = text > orange ? orange : text;
+      expect((lighter + 0.05) / (darker + 0.05), greaterThanOrEqualTo(4.5));
     });
   });
 

@@ -14,6 +14,7 @@ import '../services/supabase_service.dart';
 import '../utils/constants.dart';
 import '../utils/tokens.dart';
 import '../widgets/gradient_app_bar.dart';
+import '../widgets/app_network_image.dart';
 import '../widgets/role_common.dart';
 import '../utils/format.dart';
 import 'cart_screen.dart';
@@ -572,7 +573,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: item.product.gallery.isNotEmpty
-                      ? Image.network(
+                      ? AppNetworkImage(
                           item.product.gallery.first,
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Center(
