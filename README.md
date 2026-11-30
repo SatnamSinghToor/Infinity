@@ -1,684 +1,345 @@
-# Infinity — Hyperlocal Multi-Vendor Marketplace
+# Infinity — Quick Store
 
-Infinity is a Flutter-based multi-role commerce platform for same-day grocery, daily essentials, and festival shopping from nearby local stores. It is designed for a hyperlocal marketplace where customers, sellers, delivery partners, and admins each work in a connected ecosystem built around local fulfillment, live order tracking, secure payments, and role-based operations.
+**Author:** SatnamSinghToor  
+**Year:** 2026
 
-The application uses Supabase for authentication, database, real-time sync, and RLS-protected access; Razorpay for payment flows; Firebase for push notifications; and AI providers for product description generation.
+**Infinity** is a Flutter-based multi-role marketplace app for same-day delivery. It ships a single codebase that serves four distinct user roles — **Customer**, **Seller**, **Delivery Partner**, and **Admin** — each with its own dashboard and feature set.
 
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Architecture](#architecture)
-- [Roles & Apps](#roles--apps)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Backend & Database](#backend--database)
-- [Security](#security)
-- [Getting Started](#getting-started)
-- [Environment Configuration](#environment-configuration)
-- [Deployment](#deployment)
-- [Testing](#testing)
-- [Contributing](#contributing)
-- [License](#license)
+The package name is `infinity` (see `pubspec.yaml`); the user-facing brand is **Infinity**.
 
 ---
 
-## Overview
+## 🎯 What It Does
 
-Infinity is a hyperlocal marketplace built for speed and trust:
-
-- Customers can browse products, place orders, track deliveries, manage wallets, and receive notifications.
-- Sellers can manage inventory, add variants, handle payouts, track orders, and generate AI-written product descriptions.
-- Delivery partners can accept runs, navigate to pickups and drop-offs, and track earnings.
-- Admins can manage users, categories, banners, moderation, and platform operations.
-
-The app is built as a single Flutter codebase with role-aware navigation and shared state management, while critical operations are enforced on the server through Supabase functions and database policies.
+| Role | Core Experience |
+|------|-----------------|
+| **Customer** | Browse stores & categories, search (text / voice / visual), cart & checkout (COD / Razorpay / Wallet), order tracking, wishlist, wallet & rewards, profile & addresses |
+| **Seller** | Product CRUD with AI-generated descriptions (700–1500 words, structured), order management, earnings & payouts, store profile & location, boost requests, returns & reviews |
+| **Delivery Partner** | Assigned runs with live navigation (OSM / `flutter_map`), cash collection, earnings & performance metrics, online/offline toggle, KYC documents |
+| **Admin** | Platform stats, user management (role changes, bans), category & banner editors, sponsored slots, return requests, order issues, payouts, festival assets |
 
 ---
 
-## Architecture
+## 🏗 Architecture Overview
+
+Infinity follows a **feature-oriented Flutter architecture** with Provider-based state management. UI screens depend on providers and services, providers coordinate business state, services integrate with Supabase/Firebase/native APIs, and PostgreSQL RPC/SQL enforces secure server-side operations.
+
+### High-Level System
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│                         FLUTTER APP                          │
-│  ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌──────────┐ │
-│  │ Customer   │ │ Seller     │ │ Delivery   │ │ Admin    │ │
-│  │ App        │ │ Dashboard  │ │ Partner    │ │ Dashboard│ │
-│  └─────┬──────┘ └─────┬──────┘ └─────┬──────┘ └────┬─────┘ │
-└────────┼────────────────┼────────────────┼────────────────┘
-         │                │                │
-         └────────────────┼────────────────┼────────────────┐
-                          ▼
-               ┌───────────────────────────────┐
-               │         Supabase Backend       │
-               │ Auth | Postgres | Storage | RLS │
-               │ Realtime | Edge Functions     │
-               └──────────────┬────────────────┘
-                              │
-                ┌─────────────┼─────────────┐
-                ▼             ▼             ▼
-          ┌────────────┐ ┌────────────┐ ┌────────────┐
-          │ Razorpay   │ │ Firebase   │ │ AI / LLM   │
-          │ Payments   │ │ FCM        │ │ provider   │
-          └────────────┘ └────────────┘ └────────────┘
+│                     Flutter Applications                    │
+│  Customer App │ Seller App │ Delivery App │ Admin Console   │
+└───────────────┬─────────────────────┬───────────────────────┘
+                │                     │
+                ▼                     ▼
+┌──────────────────────────┐  ┌──────────────────────────────┐
+│ Provider State + Services│  │ Platform APIs / Local Services│
+│ Auth • Cart • Orders     │  │ Camera • GPS • Speech • FCM  │
+│ Products • Wallet • ETA   │  │ ML Kit • OSM • Razorpay      │
+└───────────────┬──────────┘  └──────────────────────────────┘
+                │
+                ▼
+┌─────────────────────────────────────────────────────────────┐
+│                        Supabase                             │
+│ PostgreSQL • Auth • Storage • Realtime • Edge Functions     │
+│ RLS • RPCs • Triggers • PostGIS • Audit-safe pricing        │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-Key design principles:
-
-- One Flutter application for multiple roles
-- Shared providers for app state
-- Server-authoritative business logic for money, stock, and order state
-- RLS-protected database access for security and isolation
-- Real-time updates for orders and notifications
-
----
-
-## Roles & Apps
-
-The app serves four distinct user roles, each with its own UI and permissions.
-
-| Role | Entry Point | Main Capabilities |
-|------|-------------|-------------------|
-| Customer | `MainShell` | Browse, search, cart, checkout, wallet, orders, tracking |
-| Seller | `SellerDashboardScreen` | Products, pricing, payouts, orders, store profile, earnings |
-| Delivery Partner | `DeliveryDashboardScreen` | Accept runs, navigate, mark delivered, check earnings |
-| Admin | `AdminDashboardScreen` | Users, categories, moderation, content management, stats |
-
-Role assignment is stored in `profiles.role`, and access is enforced through database triggers and Row Level Security (RLS).
-
----
-
-## Features
-
-### Customer App
-
-- Dynamic home feed with category chips, promo banners, brand sections, and festival storefronts
-- Search with text, voice, and visual search support
-- Product variants with separate pricing and inventory
-- Persistent cart with guest merge after login
-- Checkout with address selection, wallet usage, coupons, and multiple payment modes
-- Real-time order tracking and delivery status updates
-- Wallet management with top-ups, transaction history, and referral rewards
-- In-app notifications and push notifications
-- Multi-language support using Flutter localization
-
-### Diwali Storefront
-
-The app includes a dedicated Diwali storefront that runs inside the Flutter app without HTML or WebView. It is built with Flutter widgets and Dart and supports:
-
-- Dark festive hero section
-- Arch-style product tiles and category blocks
-- Sticky light header
-- Multiple storefront sections and product rails
-- Search, wishlist, cart interactions, and address help flows
-- Tablet, desktop, and mobile layouts
-- Offline-safe local assets and bundled fonts
-
-See `lib/diwali/README.md` and `festive-ui/README.md` for the detailed implementation and reference design.
-
-### Seller Dashboard
-
-- Overview cards for sales, products, balance, ratings, and stock health
-- Product CRUD with variants and images
-- AI-generated product descriptions with multiple providers and fallback logic
-- Order management with real-time updates and payouts
-- Store profile creation, business details, timings, and location management
-- Seller earnings, payout requests, returns, reviews, and boost requests
-
-### Delivery Partner Dashboard
-
-- Online/offline toggle for order assignment
-- Live run management with pickup and drop locations
-- Navigation support using OpenStreetMap-based routing
-- Earnings summary and daily performance tracking
-- Available order queue and delivery preview earnings
-
-### Admin Dashboard
-
-- Platform stats for users, products, orders, and sellers
-- User and role management
-- Category and store content management
-- Moderation tools for returns, issues, and sponsored listing requests
-
-### AI Product Description Generator
-
-- Generates product descriptions of 700–1500 words
-- Structured sections such as overview, benefits, usage, specs, FAQs, and seller context
-- Enforces honest content rules and avoids invented claims
-- Falls back to seller notes when AI generation is unavailable
-- Supports OpenAI-compatible providers including OpenAI, Groq, OpenRouter, DeepSeek, and Together
-- Includes rate limiting and model compatibility handling
-
-### Push Notifications
-
-- Default and loud notification channels
-- User-specific delivery using `device_tokens`
-- Background notification support
-- TTS announcements for important order events
-- Deep links to app screens when notification is tapped
-
----
-
-## Tech Stack
-
-### Frontend
-
-| Component | Version | Purpose |
-|-----------|---------|---------|
-| Flutter SDK | ^3.5.0 | Cross-platform mobile application |
-| Provider | ^6.1.2 | State management |
-| Google Fonts | ^8.2.1 | Typography |
-| Iconsax Flutter | ^1.0.1 | Icon pack |
-| Intl | ^0.20.0 | Localization and date/number formatting |
-
-### Backend & Services
-
-| Service | Version | Purpose |
-|---------|---------|---------|
-| Supabase Dart | ^2.6.0 | Auth, DB, realtime, storage, edge functions |
-| Razorpay Flutter | ^1.3.7 | Online payments |
-| Firebase Core / Messaging | ^5.0.0 / ^17.0.0 | Push notifications |
-| Flutter Local Notifications | ^22.3.2 | Heads-up notifications |
-| App Links | ^7.2.2 | Deep linking and reset flow support |
-
-### Maps & Location
-
-| Package | Version | Purpose |
-|---------|---------|---------|
-| Flutter Map | ^8.3.2 | Map UI and geospatial display |
-| Latlong2 | ^0.10.1 | Coordinate calculations |
-| Geolocator | ^14.1.1 | Device location access |
-
-### Media & AI
-
-| Package | Version | Purpose |
-|---------|---------|---------|
-| Image Picker | ^1.1.2 | Media uploads for profiles and products |
-| Google ML Kit | ^0.2.1 / ^0.16.1 / ^0.17.1 | Visual search, OCR, segmentation |
-| Speech to Text | ^7.5.0 | Voice-enabled search |
-| Flutter TTS | ^4.2.5 | Spoken notifications |
-| Cached Network Image | ^4.0.4 | Efficient image loading |
-
-### Utilities
-
-| Package | Version | Purpose |
-|---------|---------|---------|
-| Shared Preferences | 2.3.2 | Session and local persistence |
-| Share Plus | ^13.3.1 | Share sheet integration |
-| PDF | ^3.11.1 | Invoice generation |
-| Path Provider | ^2.1.3 | File system access |
-| URL Launcher | ^6.3.1 | Phone, browser, and maps actions |
-| Google Sign In | ^7.2.0 | OAuth login |
-
----
-
-## Project Structure
+### Application Structure
 
 ```text
 lib/
-├── main.dart                          # App entry, providers, theme, error reporting
-├── l10n/                             # Localization resources
-│   ├── app_en.arb
-│   ├── app_localizations.dart
-│   └── app_localizations_en.dart
-├── theme/
-│   └── app_theme.dart
-├── utils/
-│   ├── constants.dart
-│   ├── tokens.dart
-│   ├── format.dart
-│   ├── checkout_math.dart
-│   ├── search_match.dart
-│   ├── safe_state.dart
-│   ├── launch_actions.dart
-│   ├── indian_ids.dart
-│   ├── description_sections.dart
-│   └── app_fonts.dart
-├── models/
-│   ├── product.dart
-│   ├── product_variant.dart
-│   ├── order.dart
-│   ├── cart_item.dart
-│   ├── address.dart
-│   ├── review.dart
-│   ├── payout_request.dart
-│   ├── payment_method.dart
-│   ├── wallet_transaction.dart
-│   ├── festival.dart
-│   └── app_notification.dart
-├── providers/
-│   ├── auth_provider.dart
-│   ├── cart_provider.dart
-│   ├── product_provider.dart
-│   ├── order_provider.dart
-│   ├── wishlist_provider.dart
-│   ├── notification_provider.dart
-│   ├── wallet_provider.dart
-│   ├── edit_mode_provider.dart
-│   └── delivery_eta_provider.dart
-├── services/
-│   ├── supabase_service.dart
-│   ├── analytics.dart
-│   ├── error_reporter.dart
-│   ├── push_service.dart
-│   ├── payment_service.dart
-│   ├── product_description_service.dart
-│   ├── google_auth_service.dart
-│   ├── location_tracking_service.dart
-│   ├── route_service.dart
-│   ├── geocoding_service.dart
-│   ├── device_location_service.dart
-│   ├── deep_link_service.dart
-│   ├── invoice_service.dart
-│   ├── background_removal_service.dart
-│   ├── visual_search_service.dart
-│   ├── voice_sound.dart
-│   └── search_history.dart
-├── screens/
-│   ├── main_shell.dart
-│   ├── home_screen.dart
-│   ├── categories_screen.dart
-│   ├── cart_screen.dart
-│   ├── profile_screen.dart
-│   ├── product_list_screen.dart
-│   ├── product_detail_screen.dart
-│   ├── search_screen.dart
-│   ├── order_tracking_screen.dart
-│   ├── order_detail_screen.dart
-│   ├── orders_screen.dart
-│   ├── wishlist_screen.dart
-│   ├── wallet_screen.dart
-│   ├── payment_methods_screen.dart
-│   ├── notifications_screen.dart
-│   ├── onboarding_screen.dart
-│   ├── splash_screen.dart
-│   ├── store_screen.dart
-│   ├── support_chat_screen.dart
-│   ├── kyc_documents_screen.dart
+├── main.dart                         # Bootstrap, providers, theme, deep links, routing
+├── firebase_options.dart             # Firebase platform configuration
+│
+├── models/                           # Immutable/domain data structures
+│   ├── product.dart                  # Product, category, brand and variant data
+│   ├── order.dart                    # Order, status, pricing and delivery details
+│   ├── cart_item.dart                # Cart line item and selected variant
+│   ├── address.dart                  # Saved address and geolocation
+│   ├── notification.dart             # In-app notification payload
+│   └── …                             # User, wallet, payout and role-specific models
+│
+├── providers/                        # ChangeNotifier application state
+│   ├── auth_provider.dart            # Session, profile and role resolution
+│   ├── cart_provider.dart            # Cart mutations and checkout state
+│   ├── product_provider.dart         # Catalog, filtering and seller products
+│   ├── order_provider.dart           # Customer/seller/admin order workflows
+│   ├── wishlist_provider.dart        # Saved products
+│   ├── wallet_provider.dart          # Balance and transactions
+│   ├── notification_provider.dart    # Notification inbox and unread state
+│   ├── edit_mode_provider.dart       # Read-only/edit UI mode
+│   └── delivery_eta_provider.dart    # ETA and delivery state updates
+│
+├── screens/                          # Role and feature screens
 │   ├── auth/
 │   │   ├── login_screen.dart
 │   │   ├── register_screen.dart
+│   │   ├── forgot_password_screen.dart
 │   │   ├── reset_password_screen.dart
-│   │   └── otp_screen.dart
-│   ├── seller/
-│   │   ├── seller_dashboard_screen.dart
-│   │   ├── seller_products_screen.dart
-│   │   ├── seller_orders_screen.dart
-│   │   ├── seller_product_detail_screen.dart
-│   │   ├── add_product_screen.dart
-│   │   ├── store_profile_screen.dart
-│   │   ├── store_location_picker_screen.dart
-│   │   ├── seller_earnings_screen.dart
-│   │   ├── seller_reviews_screen.dart
-│   │   ├── seller_returns_screen.dart
-│   │   ├── seller_more_screen.dart
-│   │   └── my_boost_requests_screen.dart
-│   ├── delivery/
-│   │   ├── delivery_dashboard_screen.dart
-│   │   ├── delivery_orders_screen.dart
-│   │   ├── delivery_earnings_screen.dart
-│   │   ├── delivery_more_screen.dart
-│   │   └── delivery_navigate_screen.dart
-│   └── admin/
-│       ├── admin_dashboard_screen.dart
-│       ├── admin_users_screen.dart
-│       ├── admin_moderation_screen.dart
-│       └── admin_categories_screen.dart
-├── widgets/
+│   │   └── google_sign_in_screen.dart
+│   │
+│   ├── seller/                       # Seller dashboard and operations
+│   │   ├── product management and CRUD
+│   │   ├── order management and dispatch
+│   │   ├── earnings, payouts and store profile
+│   │   ├── boost requests, returns and reviews
+│   │   └── location and availability settings
+│   │
+│   ├── delivery/                     # Delivery partner operations
+│   │   ├── assigned-run management
+│   │   ├── live map and navigation
+│   │   ├── cash collection and handover
+│   │   ├── earnings and performance
+│   │   ├── online/offline status
+│   │   └── KYC and vehicle documents
+│   │
+│   ├── admin/                        # Platform administration
+│   │   ├── platform statistics
+│   │   ├── user, role and ban management
+│   │   ├── category and banner editors
+│   │   ├── sponsored slots and festival assets
+│   │   ├── returns, order issues and payouts
+│   │   └── platform configuration
+│   │
+│   └── *.dart                        # Customer-facing screens
+│       ├── home_screen.dart          # Discovery, stores and categories
+│       ├── search_screen.dart        # Text, voice and visual search
+│       ├── cart_screen.dart          # Cart and promo handling
+│       ├── checkout_screen.dart      # Address, payment and placement
+│       ├── orders_screen.dart        # Order history and live tracking
+│       ├── wishlist_screen.dart      # Saved products
+│       ├── wallet_screen.dart        # Wallet and rewards
+│       └── profile_screen.dart       # Profile, addresses and settings
+│
+├── services/                         # External integrations and infrastructure
+│   ├── supabase_service.dart         # Typed Supabase client and data operations
+│   ├── supabase_config.dart          # Environment configuration (git-ignored)
+│   ├── analytics.dart                # Local/server event logging
+│   ├── push_service.dart             # Firebase FCM and loud notification channel
+│   ├── payment_service.dart          # Razorpay checkout and verification
+│   ├── google_auth_service.dart      # Google OAuth integration
+│   ├── visual_search_service.dart    # ML Kit labeling and text recognition
+│   ├── voice_sound.dart              # Voice-search feedback sounds
+│   ├── background_removal_service.dart
+│   ├── geocoding_service.dart        # Address ↔ coordinate conversion
+│   ├── device_location_service.dart  # Device location and permissions
+│   ├── location_tracking_service.dart# Delivery GPS tracking lifecycle
+│   ├── deep_link_service.dart        # App and route linking
+│   ├── product_description_service.dart # AI description generation
+│   ├── invoice_service.dart          # PDF invoices
+│   ├── search_history.dart           # Recent-search persistence
+│   ├── error_reporter.dart           # Error capture and reporting
+│   ├── upi_apps_service.dart         # Installed UPI app discovery
+│   ├── system_bars_service.dart      # Status/navigation bar behavior
+│   └── pwned_password_service.dart   # Breached-password validation
+│
+├── widgets/                          # Shared reusable UI components
+│   ├── product_card.dart
+│   ├── product_gallery.dart
+│   ├── product_hero.dart
+│   ├── category_tile.dart
+│   ├── category_picker_sheet.dart
 │   ├── bottom_nav.dart
 │   ├── role_bottom_nav.dart
-│   ├── role_common.dart
-│   ├── product_card.dart
-│   ├── product_hero.dart
-│   ├── product_gallery.dart
-│   ├── variant_sheet.dart
-│   ├── category_tile.dart
-│   ├── category_icon_tab.dart
-│   ├── category_picker_sheet.dart
-│   ├── cart_action.dart
 │   ├── checkout_address_sheets.dart
-│   ├── delivery_address_sheet.dart
-│   ├── notification_bell.dart
-│   ├── home_all_sections.dart
-│   ├── home_brand_store_sections.dart
-│   ├── chip_store_sections.dart
-│   ├── festival_sections.dart
+│   ├── cart_action.dart
 │   ├── festival_artwork.dart
 │   ├── ganesh_art.dart
-│   ├── run_stops.dart
-│   ├── live_entrance.dart
-│   ├── pressable.dart
-│   ├── plain_app_bar.dart
-│   ├── gradient_app_bar.dart
-│   ├── partner_profile.dart
-│   ├── app_network_image.dart
-│   ├── app_lifecycle_recovery.dart
-│   ├── adaptive_image.dart
+│   ├── night_sky.dart
 │   ├── voice_search_button.dart
 │   ├── voice_search_sheet.dart
-│   ├── edit_tools.dart
-│   ├── edit_badge.dart
-│   ├── osm_attribution.dart
-│   ├── night_sky.dart
-│   ├── listing_common.dart
-│   └── form_section.dart
-└── ...
+│   └── forms, grids, skeletons, app bars, chips and dialogs
+│
+├── utils/                            # Stateless helpers and validation
+│   ├── constants.dart                # Brand colors, gradients and breakpoints
+│   ├── tokens.dart                   # Radius, spacing and control tokens
+│   ├── format.dart                   # Currency, date and phone formatting
+│   ├── checkout_math.dart            # Client mirror of server price rules
+│   ├── indian_ids.dart               # PAN, GSTIN and Aadhaar validation
+│   ├── description_sections.dart     # AI description structure
+│   ├── search_match.dart             # Search ranking helpers
+│   ├── safe_state.dart               # Mounted-state and lifecycle safety
+│   ├── launch_actions.dart           # External app/URL actions
+│   └── app_fonts.dart                # Font family resolution
+│
+├── theme/
+│   └── app_theme.dart                # Material 3 light/dark theme and typography
+│
+├── l10n/                             # Generated localization APIs
+│   └── app_*.arb                     # Source translations / English template
+│
+└── diwali/                           # Feature-flagged seasonal experience
+    ├── seasonal routing and home UI
+    ├── festival artwork and animations
+    └── night-sky and promotional components
 ```
 
----
+### Request and Data Flow
 
-## Backend & Database
+- **UI → Provider:** Screens dispatch user actions and listen to `ChangeNotifier` state.
+- **Provider → Service:** Providers call typed services instead of embedding network or platform logic.
+- **Service → Supabase:** Queries, storage access and authenticated RPC calls use the Supabase client.
+- **Server → Client:** PostgreSQL RPCs validate money, inventory and order transitions; Realtime pushes updates to subscribed providers.
+- **Payment Flow:** Razorpay checkout → payment verification → server-side RPC/record creation.
+- **Tracking Flow:** Partner GPS updates → Supabase location channel → ETA/provider updates → customer map.
+- **Push Flow:** Server or Firebase Cloud Messaging → FCM listener → local loud notification channel.
 
-### Supabase Project
+### Role Boundaries
 
-- URL: `https://rtceqrzicxrxaajfrerl.supabase.co`
-- Database: PostgreSQL
-- Authentication: email/password, Google OAuth, phone authentication via edge functions
-- Real-time: orders, notifications, banners, delivery tracking
-- Storage buckets: `avatars`, `product_images`, `seller_documents`, `delivery_documents`
+| Role | Entry Area | Primary State | Primary Backend Access |
+|------|------------|---------------|------------------------|
+| Customer | `screens/*.dart` | Cart, Wishlist, Orders, Wallet | Catalog, addresses, checkout, tracking |
+| Seller | `screens/seller/` | Products, Orders, Earnings | Seller-owned products and store operations |
+| Delivery Partner | `screens/delivery/` | Runs, Location, Earnings | Assigned orders and partner location |
+| Admin | `screens/admin/` | Platform, Moderation, Payouts | Users, content, returns and payouts |
 
-### Key Tables
-
-| Table | Purpose | RLS Highlights |
-|-------|---------|----------------|
-| `profiles` | User accounts, role metadata, online status | User can manage own profile; admin-only role changes |
-| `sellers` | Business details and ownership | Seller-owned records |
-| `delivery_partners` | Delivery partner profile | Seller or owner control |
-| `stores` | Store location and details | Seller-owned via `owner_id` |
-| `products` | Product catalog | Seller-owned; admin access for moderation |
-| `product_variants` | Variant-level stock and pricing | Tied to product ownership |
-| `orders` | Customer order lifecycle | Customer reads own; seller reads own; delivery reads assigned |
-| `order_items` | Line items of orders | Same ownership restrictions as orders |
-| `cart_items` | Persistent cart entries | User-owned |
-| `wallet_transactions` | Wallet ledger and movement history | User reads own |
-| `payout_requests` | Seller payout requests | Seller creates; admin approves |
-| `delivery_earnings` | Earnings per delivery | Partner sees own earnings |
-| `notifications` | In-app notifications | User reads own |
-| `device_tokens` | FCM push tokens | User-owned |
-| `reviews` | Product reviews | Public read, customer write |
-| `festivals` | Festival calendar content | Admin writes, public reads |
-| `banners` | Home screen banners | Admin writes, public reads |
-| `categories` | Category tree | Admin writes, public reads |
-| `app_events` | Analytics and app event stream | User writes own, admin reads all |
-| `app_errors` | Client and service error reports | User writes own, admin reads all |
-| `support_messages` | Customer-to-admin chat | Thread-based access |
-
-### Security Functions
-
-The following database functions are used to enforce business rules and protect sensitive state:
-
-- `protect_profile_role()` — prevents privilege escalation to admin
-- `protect_order_money()` — prevents customer edits to order monetary fields
-- `apply_referral()` — assigns referral bonuses with validation
-- `use_coupon()` — validates coupon use by the correct user
-- `place_order()` — server-side order creation, pricing calculation, stock locking, and cart cleanup
-- `verify_razorpay_payment()` — validates Razorpay signatures and records verified payments
-- `payout_balance()` — computes available seller/partner payouts
-- `claim_device_token()` / `release_device_token()` — manages valid FCM tokens
-
-### Edge Functions
-
-| Function | Trigger | Purpose |
-|----------|---------|---------|
-| `send-push` | `notifications` insert | Sends Firebase push notifications |
-| `generate-product-description` | Seller AI action | Generates rich product descriptions |
-| `create-razorpay-order` | Checkout | Creates Razorpay order payload |
-| `verify-razorpay-payment` | Payment callback | Verifies payment signature and records state |
-| `phone-login` | Phone auth | Looks up user and completes phone-based sign-in |
+All sensitive role checks, pricing calculations and order transitions are additionally enforced through Supabase RLS policies, RPC functions and database triggers rather than relying only on client UI restrictions.
 
 ---
 
-## Security
+## 🔑 Key Technical Decisions
 
-### Authentication
-
-- Supabase Auth for email/password and OAuth flows
-- Google Sign-In support
-- Phone login via edge function
-- Persistent sessions with local storage and recovery on app restart
-- Deep-link password reset flow
-
-### Database Security
-
-- Row Level Security enabled across core tables
-- Trigger-based guardrails to block privilege escalation and tampering
-- Server-side validation for monetary and inventory decisions
-- Payment verification restricted to backend logic
-
-### Data Protection
-
-- Guest activity is excluded from analytics and error streams
-- Error fingerprints are used instead of raw messages when possible
-- AI endpoints are rate-limited
-- FCM tokens are scoped to the current user and released on sign-out
-- No card or UPI data is stored in the app database; Razorpay handles payment details
+| Area | Choice | Rationale |
+|------|--------|-----------|
+| **State** | `provider` (`ChangeNotifier` + `ChangeNotifierProxyProvider`) | Lightweight, familiar, works well with role-scoped screens |
+| **Backend** | Supabase (PostgreSQL + Auth + Realtime + Storage + Edge Functions) | Single platform for DB, auth, realtime, functions, file storage |
+| **Auth** | Email/password + Google OAuth + phone-password (via Edge Function) | Flexible sign-in; phone login reuses existing email accounts |
+| **Payments** | Razorpay (cards, UPI, netbanking) + COD + in-app Wallet | Multiple options; server-side `place_order()` RPC secures pricing |
+| **Push** | Firebase FCM with high-priority "loud" channel | Order updates wake the screen even when app is backgrounded |
+| **Maps/Navigation** | `flutter_map` + OpenStreetMap (no Google Maps key needed) | Zero-cost, offline-capable tiles for delivery runs |
+| **AI Descriptions** | Edge Function → LLM (700–1500 words, structured sections) | Sellers get rich SEO-ready copy with one tap |
+| **Search** | Text + Voice (`speech_to_text`) + Visual (`google_mlkit_image_labeling` + `text_recognition`) | Multiple discovery paths |
+| **i18n** | `flutter_gen` / `intl` ARB workflow (`l10n.yaml`) | Strings extracted from day one; Hindi/regional planned |
+| **Fonts** | Poppins (UI) + DiwaliSerif/Display + PlayfairDisplay (branding) | Distinctive headings, readable body |
+| **Dark Mode** | Tokens defined (`AppTokens.light` / `.dark`), rollout in progress | Clean migration path via `ThemeExtension` |
 
 ---
 
-## Getting Started
+## 🗄 Supabase Schema Highlights
+
+- **`profiles`** — extends `auth.users` with `full_name`, `phone`, `role`, `is_online`, `avatar_url`
+- **`sellers`** — business profile (`business_name`, `owner_name`, `email`, `phone`, `location` PostGIS point)
+- **`delivery_partners`** — partner profile (`vehicle_type`, `vehicle_number`, `is_online`)
+- **`products`** — seller-owned, category, brand, variants, images, AI description JSON
+- **`orders`** — customer + seller + optional delivery_partner, status enum, pricing snapshot
+- **`order_items`** — line items with variant snapshot
+- **`addresses`** — per-user, one default, lat/lng for ETA
+- **`wallet_transactions`** — credits/debits, refunds, cashback
+- **`payout_requests`** — seller/delivery partner withdrawal requests
+- **`verified_payments`** — Razorpay signature-validated records
+- **`notifications`** — in-app inbox + FCM payload mirror
+- **`categories`**, **`banners`**, **`sponsored_slots`**, **`festivals`** — admin-managed content
+- **RLS policies** on every table; triggers `protect_profile_role()`, `protect_order_money()`
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- Flutter SDK ^3.5.0
-- Dart ^3.5.0
-- Supabase project with URL and anon key
-- Firebase project with Android/iOS config files
-- Razorpay account with keys
-- OpenAI-compatible API key for AI product description generation
+- Flutter SDK ≥ 3.22 (Dart ≥ 3.4)
+- Android Studio / Xcode for emulators
+- Supabase project (PostgreSQL + Auth + Storage + Edge Functions)
+- Firebase project (FCM)
+- Razorpay account (test keys for dev)
 
-### Installation
+### Configuration
 
-```bash
-# Clone repository
-git clone <repository-url>
-cd Infinity
+1. **Clone & install**
+   ```bash
+   git clone <repo-url>
+   cd Infinity
+   flutter pub get
+   ```
 
-# Install dependencies
-flutter pub get
+2. **Supabase** — add `lib/services/supabase_config.dart` (git-ignored) with:
+   ```dart
+   const supabaseUrl = 'https://<ref>.supabase.co';
+   const supabaseAnonKey = '<anon-key>';
+   ```
 
-# Generate localization files
-flutter gen-l10n
+3. **Firebase** — place `google-services.json` (Android) / `GoogleService-Info.plist` (iOS) in the standard locations.
 
-# Run the app
-flutter run
-```
+4. **Razorpay** — add test keys in `lib/services/payment_service.dart` or via `--dart-define`.
 
-### Required Supabase Setup
+5. **Run**
+   ```bash
+   flutter run
+   ```
 
-1. Run all SQL migrations in the `supabase/` folder in order.
-2. Deploy edge functions:
+### Environment-Specific Notes
 
-```bash
-supabase functions deploy send-push
-supabase functions deploy generate-product-description
-supabase functions deploy create-razorpay-order
-supabase functions deploy verify-razorpay-payment
-supabase functions deploy phone-login
-```
-
-3. Set required secrets:
-
-```text
-WEBHOOK_SHARED_SECRET
-FIREBASE_SERVICE_ACCOUNT_JSON
-SUPABASE_URL
-SUPABASE_SERVICE_ROLE_KEY
-AI_API_KEY (or OPENAI_API_KEY / GROQ_API_KEY)
-AI_MODEL (optional, default: gpt-4o-mini)
-AI_BASE_URL (optional)
-AI_RATE_MAX (optional, default: 8)
-```
-
-### Required Firebase Setup
-
-1. Add `google-services.json` to `android/app/`
-2. Add `GoogleService-Info.plist` to `ios/Runner/`
-3. Enable Firebase Cloud Messaging in the Firebase console
-4. Add `order_alert` sound to `android/app/src/main/res/raw/`
-
-### Required Razorpay Setup
-
-1. Create a Razorpay account
-2. Add your Key ID and Secret to the edge function environment
-3. Configure the webhook for payment verification
+| Platform | Extra Steps |
+|----------|-------------|
+| **Android** | `minSdkVersion 24`; FCM, Razorpay, ML Kit all work out of the box |
+| **iOS** | Add `NSMicrophoneUsageDescription`, `NSCameraUsageDescription`, `NSLocationWhenInUseUsageDescription` to `Info.plist` |
+| **Windows** | CMake build via `windows/` folder; MSVC toolchain required |
+| **Web** | Not yet supported (PWA planned) |
 
 ---
 
-## Environment Configuration
-
-### Supabase Service
-
-File: `lib/services/supabase_service.dart`
-
-```dart
-static const String supabaseUrl = 'YOUR_SUPABASE_URL';
-static const String supabaseAnonKey = 'YOUR_ANON_KEY';
-```
-
-### App Constants
-
-File: `lib/utils/constants.dart`
-
-```dart
-static const String appName = 'Infinity';
-static const Color primaryColor = Color(0xFFFF5A00);
-```
-
-### Deep Links
-
-- Android: `android/app/src/main/AndroidManifest.xml`
-- iOS: `ios/Runner/Info.plist`
-- Reset password scheme: `com.duggustore.app://reset-password`
-
----
-
-## Deployment
-
-### Android
+## 🧪 Testing & Quality
 
 ```bash
-# Build APK
-flutter build apk --release
+# Static analysis
+flutter analyze
 
-# Build App Bundle
-flutter build appbundle --release
-```
-
-Notes:
-
-- `google-services.json` must be present for push notifications.
-- `geolocator_android` is pinned in `dependency_overrides` for compatibility.
-
-### iOS
-
-```bash
-flutter build ios --release
-```
-
-Notes:
-
-- Add `GoogleService-Info.plist` to the Runner target.
-- Enable push capabilities in Xcode.
-
-### Web
-
-```bash
-flutter build web --release
-```
-
-Generated output is placed in `build/web/` and may require Supabase CORS configuration depending on your deployment domain.
-
-### Edge Functions
-
-```bash
-supabase functions deploy <function-name>
-```
-
-Set secrets in the Supabase dashboard under Edge Functions → Secrets.
-
----
-
-## Testing
-
-```bash
-# Run all tests
+# Unit / widget tests
 flutter test
 
-# Run with coverage
-flutter test --coverage
-
-# Run a single file
-flutter test test/product_card_test.dart
+# Format check
+dart format --set-exit-if-changed .
 ```
 
-### Test Suites
-
-| Test File | Coverage |
-|-----------|----------|
-| `widget_test.dart` | Core widget rendering |
-| `cart_provider_test.dart` | Cart logic, stock, sync |
-| `product_card_test.dart` | Product card rendering |
-| `checkout_math_test.dart` | Delivery fee and threshold math |
-| `search_history_test.dart` | Search history behavior |
-| `theme_mode_test.dart` | Theme token logic |
-| `tokens_test.dart` | Design token validation |
-| `role_screens_test.dart` | Role-based navigation |
-| `analytics_test.dart` | Event catalog validation |
-| `error_reporter_test.dart` | Fingerprinting and throttling |
-| `visual_search_test.dart` | ML Kit integration |
-| `variant_choice_test.dart` | Variant selection logic |
-| `indian_ids_test.dart` | PAN / Aadhaar / GSTIN validation |
-| `festival_window_test.dart` | Festival-related UI logic |
+CI pipeline (planned): analyze → test → build APK/IPA → deploy to Firebase App Distribution.
 
 ---
 
-## Contributing
+## 📦 Build & Release
 
-### Code Style
+```bash
+# Android
+flutter build apk --release
+flutter build appbundle --release
 
-- Follow `flutter_lints`
-- Run `flutter analyze` before committing
-- Use `dart format .` for formatting
+# iOS
+flutter build ios --release --no-codesign  # then archive in Xcode
 
-### Architecture Principles
+# Windows
+flutter build windows --release
+```
 
-1. Keep a single source of truth for app state through providers.
-2. Treat backend logic as authoritative for money, stock, and order status.
-3. Favor graceful degradation and user-safe fallbacks.
-4. Prefer explicit models and named analytics events over ambiguous logic.
-5. Use design tokens and shared sizing rules for consistent UI behavior.
-
-### Adding a New Feature
-
-1. Define model updates in `lib/models/`
-2. Add shared state logic in `lib/providers/` when needed
-3. Create backend or external API integrations in `lib/services/`
-4. Build UI under `lib/screens/<role>/`
-5. Add localization strings in `lib/l10n/app_en.arb`
-6. Add tests in `test/`
-7. Update this README if architecture or setup changes
+Versioning follows `pubspec.yaml` (`version: 1.0.0+1`) and Git tags (`v1.0.0`). Supabase migrations are additive, timestamped, and applied via Supabase CLI.
 
 ---
 
-## License
+## 🗺 Roadmap (from CHANGELOG)
 
-This project is private and is not intended for public distribution.
-
----
-
-## Support
-
-For operational troubleshooting, review:
-
-- Supabase `app_errors` table
-- Supabase `app_events` table
-- Edge function logs in the Supabase dashboard
-- Flutter console output for client-side errors
+- [ ] Dark mode (complete token migration)
+- [ ] Hindi & regional language ARB files
+- [ ] PWA web build with service worker
+- [ ] Meilisearch for product search
+- [ ] Seller analytics dashboard
+- [ ] Delivery partner route optimization
+- [ ] Automated testing pipeline (GitHub Actions)
 
 ---
 
-## Summary
+## 📄 License
 
-Infinity is a production-style hyperlocal marketplace platform that brings together local commerce, role-based operations, secure payments, real-time tracking, and AI-assisted seller tools. It is designed to help a neighborhood marketplace scale across customers, sellers, delivery partners, and administrators within a single, maintainable Flutter application.
+Proprietary — This is an open-source project.
+
+---
+
+## 🤝 Contributing
+
+Internal team only. See `CONTRIBUTING.md` (if present) for code-style, branch strategy, and PR checklist.
+
+---
+
+## 📞 Support
+
+For issues with the codebase, contact the Infinity engineering team. For Supabase/Edge Function logs, check the Supabase dashboard → Logs → Edge Functions / Postgres.
