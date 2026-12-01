@@ -1,8 +1,8 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/models/festival.dart';
-import 'package:duggu/models/product.dart';
-import 'package:duggu/widgets/ganesh_art.dart';
+import 'package:infinity/models/festival.dart';
+import 'package:infinity/models/product.dart';
+import 'package:infinity/widgets/ganesh_art.dart';
 
 Map<String, dynamic> _row({
   String? imageUrl,
@@ -107,3 +107,4 @@ void main() {
     });
   });
 }
+

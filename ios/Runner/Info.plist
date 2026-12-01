@@ -57,12 +57,12 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.duggustore.app</string>
+			<string>com.infinitystore.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<!-- Opens the app straight to the password-reset link Supabase
 				     emails, instead of that link falling through to a browser. -->
-				<string>com.duggustore.app</string>
+				<string>com.infinitystore.app</string>
 			</array>
 		</dict>
 	</array>

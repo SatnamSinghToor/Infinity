@@ -25,7 +25,7 @@ Thank you for contributing to Infinity!
 ### Clone & Install
 ```bash
 git clone <repository-url>
-cd DUGGUSTORE-master
+cd Infinity
 flutter pub get
 flutter gen-l10n
 ```

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -653,3 +653,4 @@ class _RateUsSheetState extends State<_RateUsSheet> {
 Future<void> shareApp(AppLocalizations l10n) {
   return Share.share(l10n.helpShareMessage);
 }
+

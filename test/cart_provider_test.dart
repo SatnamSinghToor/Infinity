@@ -1,10 +1,10 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/models/cart_item.dart';
-import 'package:duggu/models/product.dart';
-import 'package:duggu/models/product_variant.dart';
-import 'package:duggu/providers/cart_provider.dart';
-import 'package:duggu/services/supabase_service.dart';
+import 'package:infinity/models/cart_item.dart';
+import 'package:infinity/models/product.dart';
+import 'package:infinity/models/product_variant.dart';
+import 'package:infinity/providers/cart_provider.dart';
+import 'package:infinity/services/supabase_service.dart';
 
 Product _product(String id,
     {String name = 'Product', double price = 100, int stock = 5}) {
@@ -135,7 +135,7 @@ void main() {
       cart.addToCart(_product('p1'));
       cart.addToCart(_product('p2'), variantId: 'v1');
       // Nothing has been loaded for a signed-in user yet, so these are guest
-      // items — the merge path reads them from the in-memory list.
+      // items â€” the merge path reads them from the in-memory list.
       expect(cart.items, hasLength(2));
       expect(cart.totalAmount, greaterThan(0));
     });
@@ -169,3 +169,4 @@ void main() {
     });
   });
 }
+

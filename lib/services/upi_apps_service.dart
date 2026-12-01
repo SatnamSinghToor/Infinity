@@ -75,7 +75,7 @@ class PaymentChoice {
 }
 
 class UpiAppsService {
-  static const MethodChannel _channel = MethodChannel('duggu/upi_apps');
+  static const MethodChannel _channel = MethodChannel('infinity/upi_apps');
 
   static Future<List<InstalledUpiApp>> installed() async {
     try {

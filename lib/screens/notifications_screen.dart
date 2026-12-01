@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
@@ -20,7 +20,7 @@ import '../widgets/pressable.dart';
 
 /// One inbox for every role. Tap a notification to mark it read and open the
 /// related order; swipe right to archive (or restore), swipe left to delete;
-/// the ⋮ menus cover mark unread, mark all read, archive all and clear all.
+/// the â‹® menus cover mark unread, mark all read, archive all and clear all.
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -665,3 +665,4 @@ class _NotificationTile extends StatelessWidget {
     );
   }
 }
+

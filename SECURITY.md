@@ -12,7 +12,7 @@
 
 **Do NOT create a public GitHub issue for security vulnerabilities.**
 
-Instead, email: **security@duggustore.app** (or your security contact)
+Instead, email: **security@infinitystore.app** (or your security contact)
 
 Include:
 - Description of the vulnerability
@@ -32,7 +32,7 @@ We will:
 ### Authentication
 - **Supabase Auth**: Email/password, Google OAuth, Phone (via edge function)
 - **Session**: Implicit flow, persisted in SharedPreferences, recovered on launch
-- **Deep Links**: Password reset via `com.duggustore.app://reset-password`
+- **Deep Links**: Password reset via `com.infinitystore.app://reset-password`
 - **Guest Mode**: Browse without account; checkout requires login
 
 ### Authorization (Database)
@@ -182,7 +182,7 @@ We will:
 
 ## Contact
 
-Security Team: **security@duggustore.app**
+Security Team: **security@infinitystore.app**
 
 PGP Key: (add if available)
 

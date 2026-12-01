@@ -1,15 +1,15 @@
 {
   "project_info": {
     "project_number": "245791582484",
-    "project_id": "duggu-store-org",
-    "storage_bucket": "duggu-store-org.firebasestorage.app"
+    "project_id": "infinity-store-org",
+    "storage_bucket": "infinity-store-org.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
         "mobilesdk_app_id": "1:245791582484:android:7665b9a96d74803382fa01",
         "android_client_info": {
-          "package_name": "com.duggustore.app"
+          "package_name": "com.infinitystore.app"
         }
       },
       "oauth_client": [],

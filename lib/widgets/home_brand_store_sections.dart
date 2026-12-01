@@ -1,5 +1,5 @@
-import 'dart:ui' show ImageFilter;
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'dart:ui' show ImageFilter;
+import 'package:infinity/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'app_network_image.dart';
@@ -86,7 +86,7 @@ List<_BrandInfo> _brandsOf(ProductProvider provider) {
     });
 }
 
-/// "Shop by Brand": one tile per brand found on products (Apple, Samsung, …).
+/// "Shop by Brand": one tile per brand found on products (Apple, Samsung, â€¦).
 /// Hidden while no product has a brand.
 class HomeBrandsSection extends StatelessWidget {
   const HomeBrandsSection({super.key});
@@ -537,3 +537,4 @@ class _StoreCard extends StatelessWidget {
     );
   }
 }
+

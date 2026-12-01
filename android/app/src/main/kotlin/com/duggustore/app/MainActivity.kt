@@ -69,7 +69,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         // Flutter re-asserts its own edge-to-edge setup when the first
         // screen paints; this puts the white strip back in charge.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "duggu/system_bars")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "infinity/system_bars")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "apply" -> {
@@ -82,7 +82,7 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "duggu/voice_sound")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "infinity/voice_sound")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "play" -> {
@@ -104,7 +104,7 @@ class MainActivity : FlutterFragmentActivity() {
         // the checkout lists each as its own payment option, with the app's
         // real launcher icon inlined as a PNG so the row shows the actual
         // brand mark, not a generic glyph.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "duggu/upi_apps")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "infinity/upi_apps")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "list" -> {

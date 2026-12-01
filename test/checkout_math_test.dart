@@ -1,8 +1,8 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/utils/checkout_math.dart';
+import 'package:infinity/utils/checkout_math.dart';
 
 /// The checkout screen shows a total before the order exists, and the server
 /// prices the order itself. That gap is where a customer can be promised one
@@ -176,3 +176,4 @@ void main() {
     expect(checkout, contains('final totalNotice = this.totalNotice;'));
   });
 }
+

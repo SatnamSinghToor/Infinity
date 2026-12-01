@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -12,7 +12,7 @@ import '../../widgets/gradient_app_bar.dart';
 import '../../widgets/role_common.dart';
 
 /// Cash Collection: the cash-on-delivery orders this rider handed over,
-/// with what was collected on each, today's total and the total overall —
+/// with what was collected on each, today's total and the total overall â€”
 /// the cash the rider is carrying for the shop.
 class DeliveryCashScreen extends StatefulWidget {
   const DeliveryCashScreen({super.key});
@@ -24,7 +24,7 @@ class DeliveryCashScreen extends StatefulWidget {
 class _DeliveryCashScreenState extends State<DeliveryCashScreen> {
   bool _isLoading = true;
 
-  /// A failed load is said out loud, with a retry — never shown as "no
+  /// A failed load is said out loud, with a retry â€” never shown as "no
   /// cash collected".
   bool _loadFailed = false;
   List<Map<String, dynamic>> _orders = [];
@@ -226,3 +226,4 @@ class _DeliveryCashScreenState extends State<DeliveryCashScreen> {
     );
   }
 }
+

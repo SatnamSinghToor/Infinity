@@ -1,5 +1,5 @@
-import 'dart:typed_data';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'dart:typed_data';
+import 'package:infinity/l10n/app_localizations.dart';
 import '../../widgets/app_network_image.dart';
 
 import 'package:flutter/material.dart';
@@ -66,7 +66,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
         for (final s in cats) {
           if (s['parent_id'] == m['id']) {
             links.add((
-              label: '${m['name']} › ${s['name']}',
+              label: '${m['name']} â€º ${s['name']}',
               value: '${m['name']}|${s['name']}',
             ));
           }
@@ -294,7 +294,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
     if (row['link_type'] != 'category' || id == null) {
       return l10n.adminBannersOpensNothing;
     }
-    return l10n.adminBannersOpens(id.replaceAll('|', ' › '));
+    return l10n.adminBannersOpens(id.replaceAll('|', ' â€º '));
   }
 
   Widget _picture(Map<String, dynamic> row) {
@@ -444,3 +444,4 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
     );
   }
 }
+

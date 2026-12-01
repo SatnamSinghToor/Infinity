@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -238,8 +238,8 @@ class _ProductCardState extends State<ProductCard> {
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(ProductCardMetrics.cardRadius),
                     ),
-                    // The canvas went flat grey-white — the exact tone the
-                    // variant strip used before — so the photo floats on a
+                    // The canvas went flat grey-white â€” the exact tone the
+                    // variant strip used before â€” so the photo floats on a
                     // plain field while the strip keeps its wash.
                     color: _footerBg,
                   ),
@@ -535,7 +535,7 @@ class _ProductCardState extends State<ProductCard> {
                 },
                 child: const Center(
                   child: Text(
-                    '−',
+                    'âˆ’',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -781,7 +781,7 @@ class _ProductCardState extends State<ProductCard> {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                '₹${_rupees(price)}',
+                'â‚¹${_rupees(price)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.poppins(
@@ -794,7 +794,7 @@ class _ProductCardState extends State<ProductCard> {
               if (hasDiscount) ...[
                 const SizedBox(width: 6),
                 Text(
-                  '₹${_rupees(mrp)}',
+                  'â‚¹${_rupees(mrp)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
@@ -904,3 +904,4 @@ class _ProductCardState extends State<ProductCard> {
   String _rupees(double value) =>
       value.toStringAsFixed(value.truncateToDouble() == value ? 0 : 2);
 }
+

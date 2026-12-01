@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/utils/tokens.dart';
+import 'package:infinity/utils/constants.dart';
+import 'package:infinity/utils/tokens.dart';
 
 void main() {
   const scale = <double>[
@@ -140,3 +141,4 @@ void main() {
     expect(seen.textPrimary, AppTokens.light.textPrimary);
   });
 }
+

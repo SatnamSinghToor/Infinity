@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -210,7 +210,7 @@ Future<void> placeOrderNow(
 
 /// Blinkit's second and last step: everything else was settled on the cart
 /// (items, coupon, tip, instructions, address), so this page only asks how
-/// to pay — the bill total on top, the ways to pay, no button of its own.
+/// to pay â€” the bill total on top, the ways to pay, no button of its own.
 class _CheckoutScreenState extends State<CheckoutScreen> {
   /// The UPI apps on this phone, card and cash: the choice itself lives in
   /// [PaymentChoice], so it survives the hop between the cart and this page
@@ -359,7 +359,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               ),
                               if (walletUsed > 0)
                                 Text(
-                                  '${l10n.checkoutWalletUsed}: -₹$walletUsed',
+                                  '${l10n.checkoutWalletUsed}: -â‚¹$walletUsed',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -391,7 +391,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${widget.address.fullName} · '
+                              '${widget.address.fullName} Â· '
                               '${widget.address.phone}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -766,3 +766,4 @@ class OrderConfirmationScreen extends StatelessWidget {
     );
   }
 }
+

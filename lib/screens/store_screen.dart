@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../widgets/app_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,7 +27,7 @@ class StoreScreen extends StatelessWidget {
       subtitle: [store['city'], store['pincode']]
           .whereType<String>()
           .where((s) => s.trim().isNotEmpty)
-          .join(' • '),
+          .join(' â€¢ '),
       source: (provider) =>
           provider.allProducts.where((p) => p.sellerId == ownerId).toList(),
       header: _StoreHeader(store: store),
@@ -216,3 +216,4 @@ class _StoreHeader extends StatelessWidget {
     );
   }
 }
+

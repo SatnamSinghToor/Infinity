@@ -23,7 +23,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.duggustore.app"
+    namespace = "com.infinitystore.app"
     compileSdk = 36
     // Highest NDK the plugins ask for; NDK releases are backward compatible,
     // so one version satisfies every plugin (jni needs 28.2.13676358).
@@ -44,7 +44,7 @@ android {
         // The app's identity on Play. It can never be changed after the
         // first upload, and the Firebase config (google-services.json) has
         // to name this same package.
-        applicationId = "com.duggustore.app"
+        applicationId = "com.infinitystore.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // 24: required by ML Kit subject segmentation (product background removal).

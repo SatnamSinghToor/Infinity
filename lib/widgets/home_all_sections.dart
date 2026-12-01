@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'app_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -18,12 +18,12 @@ import 'pressable.dart';
 
 /// What Home shows on its "All" tab, top to bottom: Bestsellers as collage
 /// cards, then one block of category tiles per main category, then shelves of
-/// products (Deals first) — all built from the store's own categories and
+/// products (Deals first) â€” all built from the store's own categories and
 /// products.
 ///
 /// It arrives as slivers rather than one box: as a box, every shelf and every
 /// card in it was built and laid out on the first frame of the page. Sizes and
-/// spacing are untouched — only when the work happens has changed.
+/// spacing are untouched â€” only when the work happens has changed.
 class HomeAllSections {
   const HomeAllSections._();
 
@@ -167,7 +167,7 @@ class _Bestsellers {
   static List<Widget> slivers(BuildContext context, List<_Group> groups) {
     final l10n = AppLocalizations.of(context);
     // The six biggest sub-categories; main categories without sub-categories
-    // (Electronics, …) stand in when there are fewer.
+    // (Electronics, â€¦) stand in when there are fewer.
     final cards = <_CollageData>[];
     for (final group in groups) {
       if (group.subs.isEmpty) {
@@ -221,7 +221,7 @@ class _CollageData {
   const _CollageData(this.title, this.parent, this.sub, this.products);
 }
 
-/// Four product photos in a 2×2 grid, "+N more" on the last, and the
+/// Four product photos in a 2Ã—2 grid, "+N more" on the last, and the
 /// category's name beneath.
 class _CollageCard extends StatelessWidget {
   final _CollageData data;
@@ -496,7 +496,7 @@ class ProductShelf extends StatelessWidget {
   }
 
   /// Cells are sized from their own width so a card's photo, pack-size line,
-  /// price and name always fit — no clipping on small phones, no dead space
+  /// price and name always fit â€” no clipping on small phones, no dead space
   /// on big ones. Whatever the card's text block needs, the photo takes the
   /// rest, so a cell is never a pixel short.
   static (double, double) _cellSize(double width, int columns) {
@@ -505,7 +505,7 @@ class ProductShelf extends StatelessWidget {
   }
 }
 
-/// The "{three thumbs} See all products ›" pill under a shelf.
+/// The "{three thumbs} See all products â€º" pill under a shelf.
 class _SeeAllTile extends StatelessWidget {
   final List<Product> products;
   final VoidCallback onTap;
@@ -586,3 +586,4 @@ class _SeeAllTile extends StatelessWidget {
     );
   }
 }
+

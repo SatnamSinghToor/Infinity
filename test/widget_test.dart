@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/main.dart';
-import 'package:duggu/services/supabase_service.dart';
-import 'package:duggu/utils/constants.dart';
+import 'package:infinity/main.dart';
+import 'package:infinity/services/supabase_service.dart';
+import 'package:infinity/utils/constants.dart';
 
 void main() {
   testWidgets('App launches with the splash screen', (tester) async {
@@ -22,7 +22,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(AppConstants.tagline), findsOneWidget);
-    expect(find.text('Getting your store ready…'), findsOneWidget);
+    expect(find.text('Getting your store readyâ€¦'), findsOneWidget);
 
     // Let the splash's timers run out so none is left pending.
     await tester.pump(const Duration(seconds: 6));
@@ -34,3 +34,4 @@ void main() {
     SupabaseService.client.auth.stopAutoRefresh();
   });
 }
+

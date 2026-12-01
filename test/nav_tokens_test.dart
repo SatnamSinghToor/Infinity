@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/utils/tokens.dart';
-import 'package:duggu/widgets/bottom_nav.dart';
-import 'package:duggu/widgets/role_bottom_nav.dart';
+import 'package:infinity/utils/tokens.dart';
+import 'package:infinity/widgets/bottom_nav.dart';
+import 'package:infinity/widgets/role_bottom_nav.dart';
 
 /// The nav bar itself: the one [Container] in a nav whose decoration carries
 /// the card radius.
@@ -69,3 +69,4 @@ void main() {
     expect(_bar(tester)?.color, Colors.white);
   });
 }
+

@@ -19,7 +19,7 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 // Must match push_service.dart's _loudChannelId — an order landing, or a run
 // getting assigned, is the one alert either side is actively waiting on, so
 // it gets routed to the phone's louder channel instead of the default one.
-const LOUD_CHANNEL_ID = "duggu_order_alert";
+const LOUD_CHANNEL_ID = "infinity_order_alert";
 
 interface ServiceAccount {
   project_id: string;

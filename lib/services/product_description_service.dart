@@ -221,7 +221,7 @@ class ProductDescriptionAi {
       words: words,
       inRange: words >= minWords,
       shortBy: words < minWords ? minWords - words : 0,
-      fromModel: map['model'] != 'duggu-composed' && map['fallback'] != true,
+      fromModel: map['model'] != 'infinity-composed' && map['fallback'] != true,
       // A deployment older than this field still marks the page as composed;
       // "no key" is the only reason that was ever silent about, so it is the
       // default rather than a blank the screen would have to explain.

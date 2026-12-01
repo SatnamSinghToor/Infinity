@@ -1,4 +1,4 @@
-package com.duggustore.duggu
+package com.infinitystore.app
 
 import io.flutter.embedding.android.FlutterActivity
 

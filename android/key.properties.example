@@ -2,13 +2,13 @@
 # git -- the keystore and its passwords must never be committed.
 #
 # Make the keystore once with:
-#   keytool -genkey -v -keystore ~/duggu-release.jks \
-#     -keyalg RSA -keysize 2048 -validity 10000 -alias duggu
+#   keytool -genkey -v -keystore ~/infinity-release.jks \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias infinity
 #
 # Without android/key.properties the release build falls back to the debug
 # key, which the Play Store rejects.
 
 storePassword=
 keyPassword=
-keyAlias=duggu
-storeFile=/absolute/path/to/duggu-release.jks
+keyAlias=infinity
+storeFile=/absolute/path/to/infinity-release.jks

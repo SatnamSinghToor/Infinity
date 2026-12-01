@@ -1,15 +1,15 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/services/product_description_service.dart';
+import 'package:infinity/services/product_description_service.dart';
 
 /// The seller's AI writer is built on one number: a description is 700 words at
 /// the shortest and 1500 at the longest. Two lines sell nothing, and a page the
 /// buyer never reaches the end of is worse than no page.
 ///
-/// The rule only holds while both halves agree about it — the app, which asks
+/// The rule only holds while both halves agree about it â€” the app, which asks
 /// for the page and shows the count under the box, and
 /// `supabase/functions/generate-product-description/index.ts`, which writes it
 /// and checks what came back. The button used to fail with "Could not generate
@@ -183,7 +183,7 @@ void main() {
     test('a composed page is not sold as the model writing', () {
       final draft = ProductDescriptionAi.draftFrom(<String, dynamic>{
         'description': page(25),
-        'model': 'duggu-composed',
+        'model': 'infinity-composed',
         'fallback': true,
       });
       expect(draft.fromModel, isFalse);
@@ -290,7 +290,7 @@ void main() {
       });
       expect(paced.problem, ProductDescriptionProblem.rateLimited);
 
-      // What the app cannot name is still not given a guess at a cause — but
+      // What the app cannot name is still not given a guess at a cause â€” but
       // what did answer is kept for the log, because "an error" on its own is
       // the sentence nobody can act on.
       final unknown = ProductDescriptionAi.failureFor(500, '<html>oops</html>');
@@ -344,7 +344,7 @@ void main() {
       expect(function, contains("'AI_AUTH'"));
       expect(function, contains('rateWindow('));
       expect(function, contains('composeFallback(input, range.minWords)'));
-      expect(function, contains("model: 'duggu-composed'"));
+      expect(function, contains("model: 'infinity-composed'"));
     });
 
     test('every code the function answers with is one the app maps', () {
@@ -462,3 +462,4 @@ void main() {
     });
   });
 }
+

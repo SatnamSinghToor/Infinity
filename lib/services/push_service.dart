@@ -34,7 +34,7 @@ class PushService {
   /// refreshes without leaving the current page.
   static VoidCallback? onPush;
 
-  static const _channelId = 'duggu_push';
+  static const _channelId = 'infinity_push';
   static const _channelName = 'Infinity updates';
 
   /// A new order landing — for the seller whose store it's for, and the
@@ -43,7 +43,7 @@ class PushService {
   /// of blending into every other update. send-push and the
   /// notify_push_on_insert trigger mark it with data.loud = 'true'
   /// (supabase/notifications_push.sql decides which titles count).
-  static const _loudChannelId = 'duggu_order_alert';
+  static const _loudChannelId = 'infinity_order_alert';
   static const _loudChannelName = 'New orders';
 
   /// Pause, three short buzzes, pause, one long one — noticeably not the

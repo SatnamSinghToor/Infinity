@@ -60,3 +60,11 @@ supabase/.temp/
 supabase/.branches/
 # Widget Preview related
 .widget_preview/
+
+# Machine-specific and regenerated build state — never version these
+android/.gradle/
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+windows/flutter/ephemeral/
+**/GeneratedPluginRegistrant.*

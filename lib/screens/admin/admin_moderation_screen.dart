@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../services/supabase_service.dart';
@@ -15,7 +15,7 @@ import 'admin_sponsored_slots_screen.dart';
 import '../../widgets/role_common.dart';
 
 /// Hub for the admin's three approval queues, each with a pending-count
-/// badge — matches how the seller/delivery "More" screens surface a
+/// badge â€” matches how the seller/delivery "More" screens surface a
 /// business's separate concerns as one readable list instead of a row of
 /// unlabeled app-bar icons.
 class AdminModerationScreen extends StatefulWidget {
@@ -261,3 +261,4 @@ class _QueueTile extends StatelessWidget {
     );
   }
 }
+

@@ -1,7 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
+﻿import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -299,7 +299,7 @@ class _LoggedInView extends StatelessWidget {
           ),
           // Logged in, but the profile row never landed: name/role/addresses
           // are still the defaults, and the role decides which home the user
-          // gets. Say so, and offer the re-read — background retries also
+          // gets. Say so, and offer the re-read â€” background retries also
           // keep trying on their own.
           if (loggedIn && authProvider.profileStale)
             Padding(
@@ -740,7 +740,7 @@ class _ProfileRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            // Bare icon — no tinted tile behind it.
+            // Bare icon â€” no tinted tile behind it.
             Icon(icon, size: 18, color: ink),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -874,8 +874,8 @@ class _ReferralRowState extends State<_ReferralRow> {
 }
 
 /// The customer deleting their own account (Play Store requires the option
-/// in the app). The server keeps the orders — they are the store's records
-/// too — but strips everything personal and closes the login for good; see
+/// in the app). The server keeps the orders â€” they are the store's records
+/// too â€” but strips everything personal and closes the login for good; see
 /// delete_my_account() in supabase/delete_my_account.sql.
 Future<void> _deleteAccount(BuildContext context, AuthProvider auth) async {
   final l10n = AppLocalizations.of(context);
@@ -928,3 +928,4 @@ Future<void> _deleteAccount(BuildContext context, AuthProvider auth) async {
     );
   }
 }
+

@@ -447,7 +447,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       await SupabaseService.client.auth.resetPasswordForEmail(
         email.trim(),
-        redirectTo: 'com.duggustore.app://reset-password',
+        redirectTo: 'com.infinitystore.app://reset-password',
       );
       return null;
     } on AuthRetryableFetchException {

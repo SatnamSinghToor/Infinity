@@ -1,11 +1,22 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../widgets/app_network_image.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
-import 'package:duggu/diwali/diwali_home.dart';
+import 'package:infinity/l10n/app_localizations.dart';
+import 'package:infinity/diwali/diwali_home.dart';
+import 'package:infinity/holi/holi_home.dart';
+import 'package:infinity/navratri/navratri_home.dart';
+import 'package:infinity/eid/eid_home.dart';
+import 'package:infinity/christmas/christmas_home.dart';
+import 'package:infinity/ganesh/ganesh_home.dart';
+import 'package:infinity/raksha/raksha_home.dart';
+import 'package:infinity/janmashtami/janmashtami_home.dart';
+import 'package:infinity/makarsankranti/makarsankranti_home.dart';
+import 'package:infinity/onam/onam_home.dart';
+import 'package:infinity/baisakhi/baisakhi_home.dart';
+import 'package:infinity/mahashivratri/mahashivratri_home.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -107,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Festival> _festivals = [];
   Festival? _festival;
 
-  /// Whether any festival is within its window (see [_visibleChips]) —
+  /// Whether any festival is within its window (see [_visibleChips]) â€”
   /// tracked so the minute clock notices the exact day it flips, not only
   /// the days something else already triggers a rebuild.
   bool _festivalNear = false;
@@ -120,9 +131,44 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// The Diwali storefront is a full-bleed Home tab of its own. Selecting its
   /// chip swaps the whole scrolling body for the festive page while keeping
-  /// the chip strip pinned, so "All" is always one tap away.
+  /// the chip strip pinned, so "All" is always one tap away. Every other
+  /// festival storefront works the same way (see [_festivalHome]).
   bool get _onDiwaliTab =>
-      context.read<ProductProvider>().selectedCategory == 'Diwali';
+      _festivalHome != null;
+
+  /// The festival storefront matching the selected chip, or null when the
+  /// chip is an everyday category. One map drives both the tab swap in
+  /// [build] and the page built by [_buildDiwaliTab].
+  Widget? get _festivalHome {
+    switch (context.read<ProductProvider>().selectedCategory) {
+      case 'Diwali':
+        return const DiwaliHomePage(showBottomNav: false);
+      case 'Holi':
+        return const HoliHomePage(showBottomNav: false);
+      case 'Navratri':
+        return const NavratriHomePage(showBottomNav: false);
+      case 'Ganesh Chaturthi':
+        return const GaneshHomePage(showBottomNav: false);
+      case 'Janmashtami':
+        return const JanmashtamiHomePage(showBottomNav: false);
+      case 'Raksha Bandhan':
+        return const RakshaHomePage(showBottomNav: false);
+      case 'Eid':
+        return const EidHomePage(showBottomNav: false);
+      case 'Christmas':
+        return const ChristmasHomePage(showBottomNav: false);
+      case 'Makar Sankranti':
+        return const MakarSankrantiHomePage(showBottomNav: false);
+      case 'Onam':
+        return const OnamHomePage(showBottomNav: false);
+      case 'Baisakhi':
+        return const BaisakhiHomePage(showBottomNav: false);
+      case 'Maha Shivratri':
+        return const MahaShivratriHomePage(showBottomNav: false);
+      default:
+        return null;
+    }
+  }
 
   bool get _dark => _night && !_onFestivalTab;
 
@@ -221,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Keeps the offer carousel current for as long as Home is open: an admin
   /// publishing, editing or reordering a banner used to only reach a
-  /// shopper's screen on their next app launch — this reflects it the
+  /// shopper's screen on their next app launch â€” this reflects it the
   /// moment it happens, the same way OrderProvider keeps a tracked order's
   /// status live.
   void _watchBanners() {
@@ -238,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
         );
   }
 
-  /// A one-off re-fetch for right after this device's own edit — the
+  /// A one-off re-fetch for right after this device's own edit â€” the
   /// realtime watch above would pick it up too, but not to wait on: the
   /// change should be back on screen the moment the editor closes, not
   /// whenever the websocket round-trip happens to land.
@@ -260,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _applyBannerRows(List<Map<String, dynamic>> rows) async {
-    // Keep only picture banners whose image actually loads — a dead link
+    // Keep only picture banners whose image actually loads â€” a dead link
     // would otherwise leave a blank box in the carousel. Offer banners
     // (with a title) are drawn by the app, so they need no check.
     final checks = await Future.wait(
@@ -433,7 +479,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // top of the bottom bar.
     final pillRoom = cartProvider.itemCount > 0 ? 70.0 : 0.0;
 
-    if (_onDiwaliTab) return _buildDiwaliTab(context);
+    if (_onDiwaliTab) return _buildDiwaliTab(context, _festivalHome!);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Status bar glyphs follow the banner behind them; the three-key strip
@@ -563,7 +609,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// The strip is the same [CategoryIconTab] family as the normal Home
   /// header, so switching between "All", "Diwali" and the other storefronts
   /// feels like one continuous Home screen rather than a pushed page.
-  Widget _buildDiwaliTab(BuildContext context) {
+  Widget _buildDiwaliTab(BuildContext context, Widget storefront) {
     final provider = context.read<ProductProvider>();
     final chips = _visibleChips;
     final l10n = AppLocalizations.of(context);
@@ -633,10 +679,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 data: MediaQuery.of(context).copyWith(
                   padding: padding.copyWith(top: 0),
                 ),
-                child: DiwaliHomePage(
-                  showBottomNav: false,
-                  onExit: () => provider.setCategory('All'),
-                ),
+                child: storefront,
               ),
             ),
           ],
@@ -917,8 +960,8 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // Pinned search bar — stays visible while the section above collapses away.
-  /// "Search for guava, Maggi, laptop…" — examples taken from what's really
+  // Pinned search bar â€” stays visible while the section above collapses away.
+  /// "Search for guava, Maggi, laptopâ€¦" â€” examples taken from what's really
   /// in the store, not a fixed list.
   String _searchHint(ProductProvider provider) {
     final names = <String>[];
@@ -1136,8 +1179,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Swipeable promo banner with dot indicators.
   Widget _buildPromoCarousel() {
-    // The offer cards keep the festival page's card shape — the same width,
-    // a touch taller than it is wide — but sit shorter than the festival
+    // The offer cards keep the festival page's card shape â€” the same width,
+    // a touch taller than it is wide â€” but sit shorter than the festival
     // page's own tall cards, so Home scrolls to its shelves sooner.
     final cardHeight =
         (MediaQuery.of(context).size.width * _promoFraction - 2 * _promoGap) *
@@ -1479,7 +1522,7 @@ class _HomeScreenState extends State<HomeScreen> {
   ///
   /// It is a sliver, not a grid inside a box: the products are then built as
   /// they scroll into view, so a long catalogue no longer has to be laid out
-  /// in one go — the first frame comes up straight away and the memory only
+  /// in one go â€” the first frame comes up straight away and the memory only
   /// holds what is on screen.
   Widget _buildProductGrid(ProductProvider productProvider) {
     final products = productProvider.filteredProducts;
@@ -1516,3 +1559,4 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
+

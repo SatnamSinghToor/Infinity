@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:duggu/models/product.dart';
-import 'package:duggu/providers/auth_provider.dart';
-import 'package:duggu/providers/cart_provider.dart';
-import 'package:duggu/providers/edit_mode_provider.dart';
-import 'package:duggu/providers/product_provider.dart';
-import 'package:duggu/providers/wishlist_provider.dart';
-import 'package:duggu/services/supabase_service.dart';
-import 'package:duggu/widgets/product_card.dart';
+import 'package:infinity/models/product.dart';
+import 'package:infinity/providers/auth_provider.dart';
+import 'package:infinity/providers/cart_provider.dart';
+import 'package:infinity/providers/edit_mode_provider.dart';
+import 'package:infinity/providers/product_provider.dart';
+import 'package:infinity/providers/wishlist_provider.dart';
+import 'package:infinity/services/supabase_service.dart';
+import 'package:infinity/widgets/product_card.dart';
 
 const _ratedThreeAndHalf = Product(
   id: 'r1',
@@ -73,3 +73,4 @@ void main() {
     expect(find.byIcon(Icons.star_rounded), findsNothing);
   });
 }
+

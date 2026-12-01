@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -27,7 +27,7 @@ class SellerReturnsScreen extends StatefulWidget {
 class _SellerReturnsScreenState extends State<SellerReturnsScreen> {
   bool _isLoading = true;
 
-  /// A failed load is said out loud, with a retry — never shown as "no
+  /// A failed load is said out loud, with a retry â€” never shown as "no
   /// returns".
   bool _loadFailed = false;
   List<Map<String, dynamic>> _returns = [];
@@ -227,3 +227,4 @@ class _SellerReturnsScreenState extends State<SellerReturnsScreen> {
     );
   }
 }
+

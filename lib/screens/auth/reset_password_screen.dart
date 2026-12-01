@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -14,7 +14,7 @@ import 'auth_style.dart';
 
 /// Where the password-reset email link lands: DeepLinkService opens this
 /// once it has turned the link into a real session, so all this screen has
-/// to do is ask for — and set — the new password.
+/// to do is ask for â€” and set â€” the new password.
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
 
@@ -223,3 +223,4 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     );
   }
 }
+

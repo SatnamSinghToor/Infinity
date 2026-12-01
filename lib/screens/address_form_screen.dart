@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -44,7 +44,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
 
   bool get _isEditing => widget.existing != null;
 
-  /// The label is stored as a code ('Home', 'Work', …) so it never changes
+  /// The label is stored as a code ('Home', 'Work', â€¦) so it never changes
   /// language in the database; only what the customer reads is translated.
   static String _labelText(AppLocalizations l10n, String code) {
     switch (code) {
@@ -379,3 +379,4 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     ));
   }
 }
+

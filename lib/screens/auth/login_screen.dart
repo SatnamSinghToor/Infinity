@@ -1,5 +1,5 @@
-import 'package:flutter/gestures.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/gestures.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -131,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: Colors.white,
         body: SafeArea(
           // The page is one plain column in one scroll view, and every
-          // measurement comes from the room this screen actually has — so
+          // measurement comes from the room this screen actually has â€” so
           // there is no size here that can come out negative or unbounded,
           // however small or fast the first frame is.
           child: LayoutBuilder(
@@ -410,3 +410,4 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+

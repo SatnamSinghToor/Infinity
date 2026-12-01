@@ -1,5 +1,5 @@
-import 'dart:async';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'dart:async';
+import 'package:infinity/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -171,8 +171,8 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() => _query = value.trim());
   }
 
-  /// Records the search once the typing stops. What people search for — and
-  /// what finds nothing — is the stocking list the shop cannot write by
+  /// Records the search once the typing stops. What people search for â€” and
+  /// what finds nothing â€” is the stocking list the shop cannot write by
   /// itself; a row per keystroke would bury it under "m", "mi", "mil".
   void _noteSearch(ProductProvider provider) {
     _logSearch?.cancel();
@@ -216,7 +216,7 @@ class _SearchScreenState extends State<SearchScreen> {
         .where((w) => w.isNotEmpty)
         .toList();
     if (words.isEmpty) return const [];
-    // (product, score, its position in the shop's own order) — the position
+    // (product, score, its position in the shop's own order) â€” the position
     // breaks ties, so `List.sort`, which is not itself stable, still keeps
     // equally-scored products in the shop's order instead of shuffling them.
     final scored = <(Product, int, int)>[];
@@ -268,7 +268,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return out.take(10).toList();
   }
 
-  /// Every word a "Did you mean…?" suggestion could point to: category
+  /// Every word a "Did you meanâ€¦?" suggestion could point to: category
   /// names, brands, and product names, each split into its own words so a
   /// query for one word of a long product name still turns up a match.
   List<String> _vocabulary(ProductProvider provider) {
@@ -562,3 +562,4 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 }
+

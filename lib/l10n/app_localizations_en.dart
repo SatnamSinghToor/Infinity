@@ -5172,4 +5172,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productTryDifferentSearch => 'Try a different search or category';
+
+  @override
+  String get commonLogout => 'Logout';
+
+  @override
+  String get commonViewAll => 'View All';
+
+  @override
+  String get adminDashTodayOrders => 'Today\'s Orders';
+
+  @override
+  String get adminDashTodayRevenue => 'Today\'s Revenue';
+
+  @override
+  String get adminDashQuickActions => 'Quick Actions';
 }

@@ -1,4 +1,4 @@
-import 'package:duggu/utils/description_sections.dart';
+﻿import 'package:infinity/utils/description_sections.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The product page shows a description in separate boxes, the way
@@ -111,3 +111,4 @@ void main() {
     expect(parts.sections, isEmpty);
   });
 }
+

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -14,7 +14,7 @@ import '../services/geocoding_service.dart';
 import '../utils/constants.dart';
 import 'pressable.dart';
 
-/// "Where should we deliver?" — opened from the address line on Home. Live
+/// "Where should we deliver?" â€” opened from the address line on Home. Live
 /// location, a pin on the map, a typed address, or (when signed in) one of
 /// the saved addresses. Works for guests too; theirs is kept on the phone.
 Future<void> showDeliveryAddressSheet(BuildContext context) {
@@ -30,7 +30,7 @@ Future<void> showDeliveryAddressSheet(BuildContext context) {
 }
 
 class _DeliveryAddressSheet extends StatefulWidget {
-  /// The screen that opened the sheet — used to push screens and show
+  /// The screen that opened the sheet â€” used to push screens and show
   /// messages after the sheet has closed.
   final BuildContext pageContext;
 
@@ -391,3 +391,4 @@ class _DeliveryAddressSheetState extends State<_DeliveryAddressSheet> {
     );
   }
 }
+

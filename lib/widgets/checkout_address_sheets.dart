@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -235,7 +235,7 @@ class _AddressRow extends StatelessWidget {
 }
 
 /// Who takes the order at the door. Asked only when the account has no
-/// name or phone yet — Blinkit's "receiver details" step. Returns the pair,
+/// name or phone yet â€” Blinkit's "receiver details" step. Returns the pair,
 /// or null when the sheet was closed.
 Future<(String, String)?> showReceiverSheet(
   BuildContext context, {
@@ -360,3 +360,4 @@ class _ReceiverSheetState extends State<_ReceiverSheet> {
     );
   }
 }
+

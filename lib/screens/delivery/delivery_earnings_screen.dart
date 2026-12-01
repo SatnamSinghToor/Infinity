@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../providers/auth_provider.dart';
@@ -78,7 +78,7 @@ class _DeliveryEarningsScreenState extends State<DeliveryEarningsScreen> {
           wallet = (earned - outstanding).clamp(0, double.infinity).toDouble();
         }
       } catch (e) {
-        // The tile shows "—" rather than a made-up number.
+        // The tile shows "â€”" rather than a made-up number.
         debugPrint('Earnings wallet lookup failed: $e');
       }
       double sum(List rows, String column) => rows.fold<double>(
@@ -259,7 +259,7 @@ class _DeliveryEarningsScreenState extends State<DeliveryEarningsScreen> {
                       children: [
                         _Tile(
                           icon: Iconsax.wallet_3,
-                          value: _wallet == null ? '—' : formatRupees(_wallet!),
+                          value: _wallet == null ? 'â€”' : formatRupees(_wallet!),
                           label: l10n.deliveryEarningsWallet,
                           onTap: () => _open(const PayoutsScreen()),
                         ),
@@ -435,3 +435,4 @@ class _Tile extends StatelessWidget {
     );
   }
 }
+

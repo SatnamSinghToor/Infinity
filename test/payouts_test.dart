@@ -1,13 +1,13 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/models/payout_request.dart';
+import 'package:infinity/models/payout_request.dart';
 
 /// Payouts are the one place in the app where money leaves towards a person
 /// rather than towards the shop, so the rule is that the app never decides the
 /// amount: it asks, the database checks, and an admin approves. These tests
-/// hold that shape in place — the SQL that checks, the screen that asks, the
+/// hold that shape in place â€” the SQL that checks, the screen that asks, the
 /// queue that decides, and the two doors that lead there.
 void main() {
   String read(String path) => File(path).readAsStringSync();
@@ -125,7 +125,7 @@ void main() {
         'user_id': 'seller-1',
         'role': 'delivery',
         'amount': 480.5,
-        'method': 'duggu@upi',
+        'method': 'infinity@upi',
         'note': 'weekly',
         'status': 'approved',
         'decision_note': 'Approved. The transfer will follow.',
@@ -156,3 +156,4 @@ void main() {
     });
   });
 }
+

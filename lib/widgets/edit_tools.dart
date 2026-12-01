@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -587,7 +587,7 @@ Future<String?> _pickLinkTarget(BuildContext context) {
     if (chip == 'All') continue;
     options.add((chip, chip));
     for (final sub in provider.subCategoriesOf(chip)) {
-      options.add(('$chip › $sub', '$chip|$sub'));
+      options.add(('$chip â€º $sub', '$chip|$sub'));
     }
   }
   return showModalBottomSheet<String>(
@@ -721,7 +721,7 @@ Future<List<EditTool>> bannerTools(
       EditTool(
         icon: Iconsax.link,
         label: l10n.editChangeWhereOpens,
-        hint: (banner?['link_id'] as String?)?.replaceAll('|', ' › '),
+        hint: (banner?['link_id'] as String?)?.replaceAll('|', ' â€º '),
         run: () async {
           final target = await _pickLinkTarget(context);
           if (target == null) return;
@@ -957,3 +957,4 @@ Future<List<EditTool>> _pageBannerTools(
       ),
   ];
 }
+

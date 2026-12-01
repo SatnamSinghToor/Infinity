@@ -1,7 +1,7 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'app_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -72,7 +72,7 @@ enum _StoreLayout {
   standard,
 }
 
-/// A store page for one of Home's chips (Electronics, Beauty, …), built from
+/// A store page for one of Home's chips (Electronics, Beauty, â€¦), built from
 /// its sub-categories. Each chip opens the way its Blinkit page does, then
 /// they share the tiles to shop by category and a shelf per sub-category.
 class ChipStoreSections extends StatelessWidget {
@@ -102,13 +102,13 @@ class ChipStoreSections extends StatelessWidget {
   static (List<String>, List<String>) _heroArt(String category) {
     switch (category) {
       case 'Pharmacy':
-        return (['💊', '🩺'], ['🌿', '🧴']);
+        return (['ðŸ’Š', 'ðŸ©º'], ['ðŸŒ¿', 'ðŸ§´']);
       case 'Kids':
-        return (['🍼', '🧸'], ['🎈', '⭐']);
+        return (['ðŸ¼', 'ðŸ§¸'], ['ðŸŽˆ', 'â­']);
       case 'Decor':
-        return (['🪴', '🕯️'], ['🛋️', '🖼️']);
+        return (['ðŸª´', 'ðŸ•¯ï¸'], ['ðŸ›‹ï¸', 'ðŸ–¼ï¸']);
       case 'Imported':
-        return (['✈️', '🍫'], ['🌍', '🧀']);
+        return (['âœˆï¸', 'ðŸ«'], ['ðŸŒ', 'ðŸ§€']);
       default:
         return (const [], const []);
     }
@@ -832,3 +832,4 @@ class _Band extends StatelessWidget {
     );
   }
 }
+

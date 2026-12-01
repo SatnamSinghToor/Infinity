@@ -10,7 +10,7 @@ import 'push_service.dart';
 
 /// The one link that would otherwise leave the app for a browser: the
 /// password-reset email, which Supabase sends as
-/// com.duggustore.app://reset-password#access_token=...&type=recovery (see
+/// com.infinitystore.app://reset-password#access_token=...&type=recovery (see
 /// AuthProvider.sendPasswordReset). Android and iOS are told to hand that
 /// scheme to this app in AndroidManifest.xml and Info.plist; this service
 /// turns the link into a session and opens ResetPasswordScreen.

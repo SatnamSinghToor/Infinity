@@ -1,7 +1,7 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -16,7 +16,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/osm_attribution.dart';
 
 /// Directions inside the app, on the same OpenStreetMap tiles the customer's
-/// own order-tracking screen already uses — a rider used to be sent out to
+/// own order-tracking screen already uses â€” a rider used to be sent out to
 /// whatever maps app happened to be on their phone (or none) for this.
 ///
 /// The road route comes from OSRM ([RouteService]) and follows the rider as
@@ -200,7 +200,7 @@ class _DeliveryNavigateScreenState extends State<DeliveryNavigateScreen> {
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.duggustore.app',
+                userAgentPackageName: 'com.infinitystore.app',
                 // OpenStreetMap has no tiles past zoom 19: stretch those
                 // instead of showing grey.
                 maxNativeZoom: 19,
@@ -426,3 +426,4 @@ class _InfoCard extends StatelessWidget {
     return '${(meters / 1000).toStringAsFixed(1)} km';
   }
 }
+

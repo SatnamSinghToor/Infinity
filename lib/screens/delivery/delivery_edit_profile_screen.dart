@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -31,7 +31,7 @@ class _DeliveryEditProfileScreenState extends State<DeliveryEditProfileScreen> {
   int _step = 0;
   bool _isLoading = true;
 
-  /// A failed load is said out loud, with a retry — never shown as empty
+  /// A failed load is said out loud, with a retry â€” never shown as empty
   /// fields a save would then write over the real ones with.
   bool _loadFailed = false;
   bool _saving = false;
@@ -299,7 +299,7 @@ class _DeliveryEditProfileScreenState extends State<DeliveryEditProfileScreen> {
         keyboard: TextInputType.phone,
         prefix: const Padding(
           padding: EdgeInsets.fromLTRB(14, 14, 8, 14),
-          child: Text('🇮🇳 +91', style: TextStyle(fontSize: 16)),
+          child: Text('ðŸ‡®ðŸ‡³ +91', style: TextStyle(fontSize: 16)),
         ),
       ),
       _label(l10n.deliveryEditAddress),
@@ -555,3 +555,4 @@ class _DeliveryEditProfileScreenState extends State<DeliveryEditProfileScreen> {
     );
   }
 }
+

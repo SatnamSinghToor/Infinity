@@ -13,7 +13,7 @@ import 'package:flutter/services.dart';
 class VoiceSound {
   const VoiceSound._();
 
-  static const _channel = MethodChannel('duggu/voice_sound');
+  static const _channel = MethodChannel('infinity/voice_sound');
   static const _start = 'assets/sounds/voice_start.wav';
   static const _done = 'assets/sounds/voice_done.wav';
 

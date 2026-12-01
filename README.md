@@ -18,6 +18,191 @@ The package name is `infinity` (see `pubspec.yaml`); the user-facing brand is **
 | **Delivery Partner** | Assigned runs with live navigation (OSM / `flutter_map`), cash collection, earnings & performance metrics, online/offline toggle, KYC documents |
 | **Admin** | Platform stats, user management (role changes, bans), category & banner editors, sponsored slots, return requests, order issues, payouts, festival assets |
 
+### 🎭 Festival Storefronts
+
+Twelve seasonal storefronts, each a self-contained folder under `lib/` with the same 13-file shape as the `lib/diwali/` reference. Selecting the chip on Home swaps the whole scrolling body for the storefront while the chip strip stays pinned; each also registers a named route.
+
+| Festival | Folder | Home chip / route |
+|----------|--------|-------------------|
+| Diwali | `lib/diwali/` | `Diwali` · `/diwali` |
+| Holi | `lib/holi/` | `Holi` · `/holi` |
+| Navratri | `lib/navratri/` | `Navratri` · `/navratri` |
+| Ganesh Chaturthi | `lib/ganesh/` | `Ganesh Chaturthi` · `/ganesh` |
+| Janmashtami | `lib/janmashtami/` | `Janmashtami` · `/janmashtami` |
+| Raksha Bandhan | `lib/raksha/` | `Raksha Bandhan` · `/raksha` |
+| Eid | `lib/eid/` | `Eid` · `/eid` |
+| Christmas | `lib/christmas/` | `Christmas` · `/christmas` |
+| Makar Sankranti | `lib/makarsankranti/` | `Makar Sankranti` · `/makarsankranti` |
+| Onam | `lib/onam/` | `Onam` · `/onam` |
+| Baisakhi | `lib/baisakhi/` | `Baisakhi` · `/baisakhi` |
+| Maha Shivratri | `lib/mahashivratri/` | `Maha Shivratri` · `/mahashivratri` |
+
+Wiring points: a chip in `lib/providers/product_provider.dart`, a `case` in `HomeScreen._festivalHome` (`lib/screens/home_screen.dart`), a route in `lib/main.dart`, and an `assets/<festival>/` entry in `pubspec.yaml`. See any `lib/<festival>/README.md` for the full checklist.
+
+---
+
+## ✨ Features A to Z
+
+Everything the app does, grouped by area. Screen names map to `lib/screens/`, application state to `lib/providers/`, and integrations to `lib/services/`.
+
+### Authentication & account
+
+| Function | Where it lives |
+|----------|----------------|
+| Email/password sign-up and sign-in | `auth_provider.signUp` / `signIn` |
+| Google OAuth sign-in | `google_auth_service` |
+| Phone + password sign-in (reuses an existing account) | `auth_provider.signInWithPhone` → Edge Function |
+| Forgot password and reset password | `screens/auth/forgot_password_screen.dart`, `reset_password_screen.dart` |
+| Breached-password screening | `pwned_password_service` (k-anonymity lookup) |
+| Session persistence and restore across restarts | `auth_provider._persistSession` / `_recoverPersistedSession` |
+| Guest mode (browse without an account) | `auth_provider.continueAsGuest` |
+| Email-verification / deep-link auth callback | `auth_provider.completeAuthCallback` |
+| Profile editing and avatar upload (camera or gallery) | `profile_screen`, `auth_provider.updateAvatar` |
+| Role switching and role upgrades | `switchRole`, `becomeSeller`, `becomeDeliveryPartner` |
+| Account deletion | RPC `delete_my_account` |
+| Referral bonus (both sides credited) | RPC `apply_referral` |
+| Seller / delivery online-offline status | `auth_provider.setOnlineStatus` |
+
+### Discovery: browsing and search
+
+- **Home** — pinned chip strip, night-sky header, banner carousel, brand stores, sponsored slots, section skeletons, edit-mode pencil overlays.
+- **Categories → sub-categories → category listing** (`categories_screen`, `category_listing_screen`) with `subCategoriesOf` / `inCategoryGroup` grouping.
+- **Brands** (`brands_screen`) and **Deals** (`deals_screen`) browse screens.
+- **Store page** (`store_screen`) with banner, logo and product grid.
+- **Product detail** (`product_detail_screen`) — image gallery, hero, **variant sheet** (`variant_sheet`), similar products, reviews, price-drop ribbon, low-stock warning, delivery ETA.
+- **Product list / grid** with shimmer skeletons (`product_grid_skeleton`).
+- **Three search paths:**
+  - **Text** — ranking helpers in `utils/search_match.dart`, recent terms persisted by `search_history`.
+  - **Voice** — `speech_to_text` capture, `flutter_tts` hints, start/end sounds (`voice_sound`), sheet UI in `widgets/voice_search_sheet.dart`.
+  - **Visual** — camera/gallery photo → `visual_search_service` using ML Kit **image labeling** + **text recognition**, then matched to the catalogue.
+- **Wishlist** — optimistic toggle with server sync, plus price-drop alerts (`wishlist_price_drop_alerts` migration).
+
+### Cart and checkout
+
+- Add to cart, **variant selection**, quantity stepper, stock-aware `canAddMore`.
+- **Server-synced cart** — `loadCart`, `syncToServer`, `retrySync` (survives restarts and offline gaps).
+- **Coupon application** with validation (minimum order value, once per account).
+- **Wallet balance** applied at checkout alongside another payment mode.
+- **Address management** — add / edit / delete / set default, **forward and reverse geocoding**, **device location**, and a **map picker** (`store_location_picker_screen` reused for delivery addresses).
+- **Three payment modes:**
+  - **Cash on Delivery**
+  - **Razorpay** — cards, UPI, netbanking, with installed-**UPI-app** discovery (`upi_apps_service`)
+  - **Infinity Wallet**
+- **Order placement** through the server-side `place_order()` RPC (pricing never trusted from the client), with optional **rider tip**.
+- **Order confirmation** screen.
+- **PDF invoice** generation and sharing (`invoice_service` → `pdf` + `share_plus`).
+- **Checkout math** — `utils/checkout_math.dart` mirrors the server price rules for a live preview.
+
+### Orders and tracking
+
+- Order history, **order detail**, and **live status** over Supabase Realtime (`watchOrderStatus`, `watchAllStatuses`).
+- **Live tracking screen** — `flutter_map` + OpenStreetMap with a real road polyline from `route_service`.
+- **ETA computation** (`delivery_eta_provider`).
+- **Order cancellation** before dispatch, with automatic wallet refund.
+- **Order support / issue reporting** (`order_support_screen`).
+- **Notification inbox** — read/unread, archive, **undo delete**, clear all, unread badge (`notification_provider`).
+
+### Notifications and push
+
+- **Firebase FCM** plus **local notifications** with a high-priority "loud" channel that wakes the screen from the background.
+- **Spoken announcement** of incoming notifications (`push_service._announce`).
+- **Device token lifecycle** — `claim_device_token` / `release_device_token` RPCs.
+- In-app inbox rows mirror the FCM payload (`notifications` table).
+
+### Wallet and payouts
+
+- Balance and **transaction history** (credits, debits, refunds, cashback).
+- `wallet_provider.debit()` for order payment.
+- **`payout_balance`** and **`request_payout`** RPCs used by both sellers and delivery partners, with request tracking (`payout_requests`).
+
+### Seller functions
+
+| Function | Notes |
+|----------|-------|
+| Dashboard | Stat cards, quick actions, store editor, recent orders, moderation queue previews |
+| Product CRUD | Add / edit / delete, multi-image picker, variants |
+| 🤖 **AI product description** | Edge Function → LLM, **700–1500 words** in structured sections (`product_description_service`) |
+| 🪄 **Background removal** | `background_removal_service` for clean product photos |
+| Product list actions | Stock edits, boost submission |
+| Order management | Status transitions: pending → confirmed → preparing → ready → out for pickup → delivered → cancelled |
+| Earnings and payouts | Balance + withdrawal requests |
+| Store profile | Banner and logo upload |
+| Store location | Map picker writing a PostGIS point |
+| Boost requests | Submit and track (`my_boost_requests_screen`) |
+| Returns | `seller_returns_screen` |
+| Reviews | `seller_reviews_screen` |
+| Business details | **PAN / GSTIN / Aadhaar** validation (`utils/indian_ids.dart`) |
+
+### Delivery partner functions
+
+- **Dashboard** with assigned runs and performance stats (`delivery_dashboard_screen`).
+- **Run stops** and order accept/complete flow (`run_stops`, `delivery_orders_screen`).
+- 🗺️ **Live navigation** — `flutter_map` + OpenStreetMap, no Google Maps key required, with road routing from `route_service`.
+- 📡 **GPS tracking lifecycle** (`location_tracking_service`) → Supabase location channel → customer sees the partner move in real time.
+- 💵 **Cash collection** and handover (`delivery_cash_screen`).
+- **Earnings** and **payout balance**.
+- **Online/offline** toggle.
+- **KYC documents** — camera or gallery upload (`kyc_documents_screen`).
+- Profile editing, settings and a "more" hub.
+
+### Admin functions
+
+| Function | Screen |
+|----------|--------|
+| Platform statistics, quick actions, recent orders, queue previews | `admin_dashboard_screen` |
+| User management — role changes, bans | `admin_users_screen` |
+| Category editor (add, rename, hide, image) | `admin_categories_screen` |
+| Banner editor with image upload | `admin_banners_screen` |
+| **Festival assets** editor | `admin_festivals_screen` |
+| Sponsored slots — approve / reject | `admin_sponsored_slots_screen` |
+| Moderation — seller boost approval | `admin_moderation_screen` |
+| Return requests | `admin_return_requests_screen` |
+| Order issues | `admin_order_issues_screen` |
+| Payout approvals | `admin_payouts_screen` |
+| Support inbox and feedback | `admin_support_screen`, `support_messages` / `app_feedback` |
+| **Edit mode** — pencil overlays on banners, chips and festivals | `edit_mode_provider`, `widgets/edit_tools.dart` |
+
+### Festival storefronts
+
+See the [Festival Storefronts](#-festival-storefronts) table above. Each of the twelve modules ships its own hero, product rails, arch categories, gift chips, diamond row, calendar, brands, square tiles, search overlay, cart panel, bottom nav and product sheet, with scroll-reveal animations, custom painters and an independent palette — 13 files per festival.
+
+### Platform and infrastructure
+
+| Area | Function |
+|------|----------|
+| **Backend** | Supabase — PostgreSQL, Auth, Storage, Realtime, Edge Functions |
+| **Edge Functions (5)** | `create-razorpay-order`, `claim-razorpay-payment`, `razorpay-webhook`, `generate-product-description`, `send-push` |
+| **Payments** | Razorpay checkout, signature verification, webhook reconciliation, `verified_payments` records |
+| **Maps / geo** | `flutter_map` + OpenStreetMap, PostGIS seller and address points, geocoding, `geolocator` |
+| **Analytics** | `analytics.dart` → `app_events` (local and server-side event log) |
+| **Error handling** | `error_reporter` — fingerprinting, rate-limited dedupe, custom `errorWidget`, `app_errors` table |
+| **Deep links** | `deep_link_service` via `app_links` for app and route linking |
+| **i18n** | ARB workflow (`l10n.yaml`), **3,000+ English strings** extracted; Hindi/regional planned |
+| **Theming** | Material 3, `AppTokens.light` / `.dark`, fonts Poppins + DiwaliSerif/Display + PlayfairDisplay |
+| **Robustness** | `safe_state` (mounted-safe callbacks), `app_lifecycle_recovery`, `pressable` (press dip + haptic tick) |
+| **External** | `url_launcher`, `share_plus`, `cached_network_image`, `flutter_local_notifications` |
+
+### Security
+
+- **RLS policies on every table**, plus `protect_profile_role()` and `protect_order_money()` triggers.
+- **Pricing enforced server-side** — `place_order()` RPC, never computed from client input alone.
+- **Razorpay signature validation** with a webhook fallback path.
+- **Role checks** at UI, provider, service and database layers.
+- **Pwned-password screening** at sign-up and password change.
+
+### Codebase size
+
+| Layer | Count |
+|-------|-------|
+| Screen files (`lib/screens/`) | 69 |
+| Providers (`lib/providers/`) | 9 |
+| Services (`lib/services/`) | 20 |
+| Shared widgets (`lib/widgets/`) | 38 |
+| Models (`lib/models/`) | 11 |
+| Festival modules | 12 × 13 files |
+| Edge functions | 5 |
+| SQL migrations | 20+ |
+
 ---
 
 ## 🏗 Architecture Overview
@@ -171,10 +356,13 @@ lib/
 ├── l10n/                             # Generated localization APIs
 │   └── app_*.arb                     # Source translations / English template
 │
-└── diwali/                           # Feature-flagged seasonal experience
-    ├── seasonal routing and home UI
-    ├── festival artwork and animations
-    └── night-sky and promotional components
+└── festival storefronts/            # One folder per festival, identical shape
+    ├── diwali/                     # Reference implementation (feature-flagged)
+    ├── holi/  navratri/  eid/  christmas/
+    ├── ganesh/  raksha/  janmashtami/
+    └── makarsankranti/  onam/  baisakhi/  mahashivratri/
+        └── config · data · home · theme · store · sections · product card
+            reveal · painters · decor cards · icons · utils · README
 ```
 
 ### Request and Data Flow
@@ -330,7 +518,7 @@ Versioning follows `pubspec.yaml` (`version: 1.0.0+1`) and Git tags (`v1.0.0`). 
 
 ## 📄 License
 
-Proprietary — This is an open-source project.
+Proprietary — all rights reserved. This is not an open-source project.
 
 ---
 

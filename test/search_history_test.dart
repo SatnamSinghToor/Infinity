@@ -1,7 +1,7 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:duggu/services/search_history.dart';
+import 'package:infinity/services/search_history.dart';
 
 void main() {
   setUp(() {
@@ -53,3 +53,4 @@ void main() {
     expect(await SearchHistory.load(), isEmpty);
   });
 }
+

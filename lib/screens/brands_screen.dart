@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
@@ -12,7 +12,7 @@ import '../widgets/gradient_app_bar.dart';
 import '../widgets/role_common.dart';
 import '../utils/safe_state.dart';
 
-/// "Shop by Brand" — lists brands from the `brands` table and filters the
+/// "Shop by Brand" â€” lists brands from the `brands` table and filters the
 /// home product grid by the tapped brand's name (products.brand is a plain
 /// text column, matched by the seller when they add a product).
 class BrandsScreen extends StatefulWidget {
@@ -79,7 +79,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
               maxLines: 1, overflow: TextOverflow.ellipsis),
           centerTitle: true),
       body: _isLoading
-          ? const RoleLoading(message: 'Loading brands…')
+          ? const RoleLoading(message: 'Loading brandsâ€¦')
           : _brands.isEmpty
               ? const RoleEmpty(
                   icon: Iconsax.shopping_bag,
@@ -145,3 +145,4 @@ class _BrandsScreenState extends State<BrandsScreen> {
     );
   }
 }
+

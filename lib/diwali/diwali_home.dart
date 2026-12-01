@@ -31,6 +31,7 @@ class DiwaliPage extends StatelessWidget {
       );
 }
 
+
 /// The festive storefront, complete with sticky header, live search, cart,
 /// bottom navigation and back-to-top. Embeddable: when [showBottomNav] is
 /// false the host app's own navigation bar remains the only one on screen.

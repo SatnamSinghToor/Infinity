@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'app_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -181,7 +181,7 @@ class FestivalSections extends StatelessWidget {
                           for (final p in products.take(8))
                             PictureCardData(
                               title: p.name,
-                              subtitle: '${formatRupees(p.price)} · ${p.unit}',
+                              subtitle: '${formatRupees(p.price)} Â· ${p.unit}',
                               imageUrl: p.imageUrl,
                               onTap: () => Navigator.push(
                                 context,
@@ -373,7 +373,7 @@ class PictureCard extends StatelessWidget {
                 ),
               ),
               // Title and subtitle stacked on their own line, full card
-              // width, with the button below rather than beside them — a
+              // width, with the button below rather than beside them â€” a
               // long name ("Pantry Essentials Sale") used to share that
               // width with the CTA pill and got squeezed down to two or
               // three letters a line.
@@ -672,3 +672,4 @@ class BannerPicture extends StatelessWidget {
     );
   }
 }
+

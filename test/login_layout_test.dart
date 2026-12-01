@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:duggu/providers/auth_provider.dart';
-import 'package:duggu/providers/product_provider.dart';
-import 'package:duggu/screens/auth/login_screen.dart';
-import 'package:duggu/services/supabase_service.dart';
+import 'package:infinity/providers/auth_provider.dart';
+import 'package:infinity/providers/product_provider.dart';
+import 'package:infinity/screens/auth/login_screen.dart';
+import 'package:infinity/services/supabase_service.dart';
 
 /// The login page is one plain column in one scroll view. These tests hold
-/// that order down: a form that can be drawn on top of itself — the button
-/// over the small print, or the small print over the button — is worse than
+/// that order down: a form that can be drawn on top of itself â€” the button
+/// over the small print, or the small print over the button â€” is worse than
 /// a slow one, and it is exactly what a page of clever nested boxes ends up
 /// doing when a phone hands it an odd size for a frame.
 Widget _host() => MultiProvider(
@@ -34,7 +34,7 @@ Widget _host() => MultiProvider(
 void main() {
   // The sign-in client keeps a ten-second refresh timer for as long as it
   // exists. It is built here, outside any test, so that timer belongs to the
-  // clock the test runner itself is on — a test body, which runs on a clock
+  // clock the test runner itself is on â€” a test body, which runs on a clock
   // of its own, has to end with nothing of its own still ticking.
   setUpAll(() => SupabaseService.client);
 
@@ -101,3 +101,4 @@ void main() {
     }
   });
 }
+

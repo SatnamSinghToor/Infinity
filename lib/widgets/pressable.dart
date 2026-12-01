@@ -20,11 +20,17 @@ class Pressable extends StatefulWidget {
   /// How far the button shrinks while held.
   final double pressedScale;
 
+  /// Tap handler for children that are not buttons themselves (a card, a
+  /// row, a tile). When set, the child is wrapped in a [GestureDetector];
+  /// button children keep handling their own taps as before.
+  final VoidCallback? onPressed;
+
   const Pressable({
     super.key,
     required this.child,
     this.enabled,
     this.pressedScale = 0.95,
+    this.onPressed,
   });
 
   @override
@@ -41,6 +47,7 @@ class _PressableState extends State<Pressable> {
   bool get _enabled {
     final explicit = widget.enabled;
     if (explicit != null) return explicit;
+    if (widget.onPressed != null) return true;
     final child = widget.child;
     if (child is ButtonStyleButton) return child.enabled;
     if (child is IconButton) return child.onPressed != null;
@@ -81,7 +88,13 @@ class _PressableState extends State<Pressable> {
         scale: _down ? widget.pressedScale : 1,
         duration: const Duration(milliseconds: 100),
         curve: Curves.easeOut,
-        child: widget.child,
+        child: widget.onPressed == null
+            ? widget.child
+            : GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onPressed,
+                child: widget.child,
+              ),
       ),
     );
   }

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -11,7 +11,7 @@ import '../../widgets/gradient_app_bar.dart';
 import '../../utils/safe_state.dart';
 import '../../widgets/role_common.dart';
 
-/// Lists individual reviews across all of a seller's products — the
+/// Lists individual reviews across all of a seller's products â€” the
 /// dashboard's stat card only ever showed the average, never the actual
 /// comments customers left.
 class SellerReviewsScreen extends StatefulWidget {
@@ -156,3 +156,4 @@ class _SellerReviewsScreenState extends State<SellerReviewsScreen> {
     );
   }
 }
+

@@ -1,7 +1,7 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -142,7 +142,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     const SizedBox(height: 12),
                     Text(
                       l10n.trackingOrderNumber(
-                        '#${order?.shortRef ?? orderId.substring(0, 8).toUpperCase()}',
+                        '#${order.shortRef}',
                       ),
                       style: const TextStyle(
                         fontSize: 16,
@@ -184,7 +184,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${item.product.name} × ${item.quantity}',
+                        '${item.product.name} Ã— ${item.quantity}',
                         style: const TextStyle(fontSize: 14),
                       ),
                     ),
@@ -439,7 +439,7 @@ class _LiveTrackingMapState extends State<_LiveTrackingMap> {
                     TileLayer(
                       urlTemplate:
                           'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'com.duggustore.app',
+                      userAgentPackageName: 'com.infinitystore.app',
                       // OpenStreetMap has no tiles past zoom 19: stretch those
                       // instead of showing grey.
                       maxNativeZoom: 19,
@@ -529,7 +529,7 @@ class _LiveTrackingMapState extends State<_LiveTrackingMap> {
   }
 }
 
-/// Who is bringing the order, with a button to call them — the first thing
+/// Who is bringing the order, with a button to call them â€” the first thing
 /// anyone wants when the rider seems lost or late.
 class _RiderCard extends StatefulWidget {
   final String riderId;
@@ -622,3 +622,4 @@ class _RiderCardState extends State<_RiderCard> {
     );
   }
 }
+

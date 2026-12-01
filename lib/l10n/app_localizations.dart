@@ -9219,6 +9219,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try a different search or category'**
   String get productTryDifferentSearch;
+
+  /// Shared: tooltip on the logout button.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get commonLogout;
+
+  /// Shared: link that opens the full list behind a preview.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get commonViewAll;
+
+  /// Admin home: label on the today's orders metric card.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Orders'**
+  String get adminDashTodayOrders;
+
+  /// Admin home: label on the today's revenue metric card.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Revenue'**
+  String get adminDashTodayRevenue;
+
+  /// Admin home: heading over the quick action tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get adminDashQuickActions;
 }
 
 class _AppLocalizationsDelegate

@@ -1,8 +1,8 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -23,7 +23,7 @@ import '../../utils/indian_ids.dart';
 import '../../widgets/form_section.dart';
 import '../../widgets/osm_attribution.dart';
 
-/// Lets a seller create/edit their public `stores` profile — name, logo,
+/// Lets a seller create/edit their public `stores` profile â€” name, logo,
 /// banner, address, delivery radius and open/closed status. `is_approved`
 /// and `rating` are shown but never written here: approval is an admin
 /// decision and rating is computed elsewhere, so this screen only ever
@@ -553,7 +553,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '· ${names[_step]}',
+                  'Â· ${names[_step]}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -608,7 +608,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
               const SizedBox(width: 8),
               _StatusChip(
                 label:
-                    '${(_store!['rating'] as num?)?.toStringAsFixed(1) ?? '0.0'} ★',
+                    '${(_store!['rating'] as num?)?.toStringAsFixed(1) ?? '0.0'} â˜…',
                 color: AppConstants.primaryColor,
               ),
             ],
@@ -845,7 +845,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                       TileLayer(
                         urlTemplate:
                             'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'com.duggustore.app',
+                        userAgentPackageName: 'com.infinitystore.app',
                       ),
                       const OsmAttribution(),
                       MarkerLayer(
@@ -1022,3 +1022,4 @@ class _StatusChip extends StatelessWidget {
     );
   }
 }
+

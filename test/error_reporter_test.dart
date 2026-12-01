@@ -1,12 +1,12 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/services/error_reporter.dart';
+import 'package:infinity/services/error_reporter.dart';
 
 /// Production has been blind: an uncaught error on a customer's phone left no
 /// trace anywhere. These tests hold the reporter to the three promises it
-/// makes — it groups the same bug together, it never floods and never leaks a
+/// makes â€” it groups the same bug together, it never floods and never leaks a
 /// guest's error, and it cannot itself take the app down.
 void main() {
   setUp(ErrorReporter.resetForTest);
@@ -46,7 +46,7 @@ void main() {
 
     test('the first report of a bug goes, the second does not', () {
       expect(ErrorReporter.allow('bug', now), isTrue);
-      // …and after the window it is allowed again, so a bug that keeps
+      // â€¦and after the window it is allowed again, so a bug that keeps
       // happening once an hour is still visible.
       expect(ErrorReporter.allow('bug', now.add(const Duration(minutes: 6))),
           isTrue);
@@ -111,3 +111,4 @@ void main() {
     });
   });
 }
+

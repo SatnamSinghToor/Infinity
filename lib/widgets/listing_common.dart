@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
@@ -124,7 +124,7 @@ class DarkStatusBar extends StatelessWidget {
 }
 
 /// Top bar in the app's plain style: a back arrow, the title with the
-/// "Delivering to…" line under it, search, and a hairline under it all.
+/// "Delivering toâ€¦" line under it, search, and a hairline under it all.
 class ListingHeader extends StatelessWidget {
   final String title;
 
@@ -343,7 +343,7 @@ class ListingFilterRow extends StatelessWidget {
   }
 }
 
-/// Floating "View cart · N items" pill; empty when the cart is empty.
+/// Floating "View cart Â· N items" pill; empty when the cart is empty.
 class ViewCartPill extends StatelessWidget {
   const ViewCartPill({super.key});
 
@@ -460,3 +460,4 @@ class ListingEmpty extends StatelessWidget {
     );
   }
 }
+

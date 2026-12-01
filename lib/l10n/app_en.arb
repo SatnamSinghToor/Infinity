@@ -6884,5 +6884,25 @@
   "productTryDifferentSearch": "Try a different search or category",
   "@productTryDifferentSearch": {
     "description": "Product grid: line under the empty heading suggesting to broaden the search."
+  },
+  "commonLogout": "Logout",
+  "@commonLogout": {
+    "description": "Shared: tooltip on the logout button."
+  },
+  "commonViewAll": "View All",
+  "@commonViewAll": {
+    "description": "Shared: link that opens the full list behind a preview."
+  },
+  "adminDashTodayOrders": "Today's Orders",
+  "@adminDashTodayOrders": {
+    "description": "Admin home: label on the today's orders metric card."
+  },
+  "adminDashTodayRevenue": "Today's Revenue",
+  "@adminDashTodayRevenue": {
+    "description": "Admin home: label on the today's revenue metric card."
+  },
+  "adminDashQuickActions": "Quick Actions",
+  "@adminDashQuickActions": {
+    "description": "Admin home: heading over the quick action tiles."
   }
 }

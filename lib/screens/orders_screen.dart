@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -195,7 +195,7 @@ class _OrderCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${order.formattedDate} · ${order.shortRef}',
+                      '${order.formattedDate} Â· ${order.shortRef}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -209,7 +209,7 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(width: 8),
               // A live status change (a seller confirming, a rider marking
               // it delivered) pops the badge in fresh rather than swapping
-              // its text in place — the same tell a chat app gives a
+              // its text in place â€” the same tell a chat app gives a
               // message that just went from sent to read.
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 260),
@@ -272,8 +272,9 @@ class _OrderCard extends StatelessWidget {
     if (order.items.isEmpty) return '';
     final first = order.items.first;
     final summary =
-        '${first.product.name} × ${first.quantity}';
+        '${first.product.name} Ã— ${first.quantity}';
     final more = order.items.length - 1;
     return more > 0 ? '$summary +$more more' : summary;
   }
 }
+

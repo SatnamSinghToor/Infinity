@@ -152,7 +152,7 @@ class PaymentService {
         final orderResponse = await SupabaseService.client.functions.invoke(
           'create-razorpay-order',
           body: {
-            'receipt': 'duggu_${DateTime.now().millisecondsSinceEpoch}',
+            'receipt': 'infinity_${DateTime.now().millisecondsSinceEpoch}',
             'coupon_code': couponCode,
             'wallet_amount': walletAmount,
             'tip': tip,

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -12,7 +12,7 @@ import '../../utils/format.dart';
 import '../../utils/safe_state.dart';
 import '../../widgets/role_common.dart';
 
-/// A seller's own sponsored_slots requests and their approval status —
+/// A seller's own sponsored_slots requests and their approval status â€”
 /// previously only visible to admins, leaving the seller with no way to
 /// tell whether a boost request was approved, rejected, or still pending.
 class MyBoostRequestsScreen extends StatefulWidget {
@@ -197,3 +197,4 @@ class _MyBoostRequestsScreenState extends State<MyBoostRequestsScreen> {
     );
   }
 }
+

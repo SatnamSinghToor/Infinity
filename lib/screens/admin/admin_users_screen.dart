@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:supabase/supabase.dart' show FunctionException;
 
@@ -199,7 +199,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                           ),
                           const SizedBox(height: AppSpacing.xxs),
                           Text(
-                            '${profile['phone'] ?? ''} · '
+                            '${profile['phone'] ?? ''} Â· '
                             '${RoleStatusChip.titled(profile['role'] as String? ?? '')}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -237,3 +237,4 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     );
   }
 }
+

@@ -1,5 +1,5 @@
-import 'dart:typed_data';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'dart:typed_data';
+import 'package:infinity/l10n/app_localizations.dart';
 import '../../widgets/app_network_image.dart';
 
 import 'package:flutter/material.dart';
@@ -23,7 +23,7 @@ import '../../widgets/pressable.dart';
 
 enum _ProductFilter { all, active, hidden, lowStock }
 
-/// The seller's full product catalog — search, filter, and every
+/// The seller's full product catalog â€” search, filter, and every
 /// per-product action (edit, replace photo, boost, hide/unhide, delete)
 /// in one place, instead of buried in a cramped dashboard list.
 class SellerProductsScreen extends StatefulWidget {
@@ -347,7 +347,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
     }
   }
 
-  /// Requests a sponsored slot for [product] — pending admin approval.
+  /// Requests a sponsored slot for [product] â€” pending admin approval.
   /// `fee_amount` is a generated column (`duration_days * 5`), so it's
   /// only shown here, never sent in the insert.
   Future<void> _requestBoost(Map<String, dynamic> product) async {
@@ -795,3 +795,4 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
     );
   }
 }
+

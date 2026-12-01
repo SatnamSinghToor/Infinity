@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../services/supabase_service.dart';
@@ -334,3 +334,4 @@ class _OrderSupportScreenState extends State<OrderSupportScreen> {
     );
   }
 }
+

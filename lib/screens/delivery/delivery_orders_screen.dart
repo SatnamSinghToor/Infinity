@@ -1,7 +1,7 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -18,7 +18,7 @@ import '../../widgets/run_stops.dart';
 import '../../widgets/pressable.dart';
 import 'delivery_navigate_screen.dart';
 
-/// Full delivery job list — "My Deliveries" (claimed, in progress) and
+/// Full delivery job list â€” "My Deliveries" (claimed, in progress) and
 /// "Available" (ready for pickup, unclaimed) as two tabs, instead of both
 /// being squeezed into the dashboard's scroll.
 class DeliveryOrdersScreen extends StatefulWidget {
@@ -31,7 +31,7 @@ class DeliveryOrdersScreen extends StatefulWidget {
 class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
   bool _isLoading = true;
 
-  /// Which runs the list shows — the row of chips across the top: 'all',
+  /// Which runs the list shows â€” the row of chips across the top: 'all',
   /// 'ready_for_pickup' (the open pool), 'out_for_delivery' (in hand) or
   /// 'delivered' (done).
   String _filter = 'all';
@@ -47,23 +47,23 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
   List<Map<String, dynamic>> _available = [];
   List<Map<String, dynamic>> _mine = [];
 
-  /// Runs this partner has already completed — there was nowhere in the app
+  /// Runs this partner has already completed â€” there was nowhere in the app
   /// a rider could look this up before.
   List<Map<String, dynamic>> _history = [];
 
-  /// The pickup store for each run, by the seller's id — a rider must know
+  /// The pickup store for each run, by the seller's id â€” a rider must know
   /// where to collect an order from before they can decide whether to take
   /// it, or find the place once they have.
   Map<String, Map<String, dynamic>> _storeByOwner = {};
 
-  /// The customer's phone, by their id — only fetched and shown for runs
+  /// The customer's phone, by their id â€” only fetched and shown for runs
   /// already claimed, not for the "Available" list, which is not this
   /// rider's delivery yet.
   Map<String, String?> _phoneByCustomer = {};
 
   /// Rows an entrance animation has already played for, so a reload from
   /// the realtime watch below doesn't replay it for a run already on
-  /// screen — only a genuinely new or newly-available one gets it.
+  /// screen â€” only a genuinely new or newly-available one gets it.
   final Set<String> _seenIds = {};
 
   StreamSubscription<List<Map<String, dynamic>>>? _availableWatch;
@@ -158,7 +158,7 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
       final historyList = List<Map<String, dynamic>>.from(history);
 
       // Best-effort: the pickup address and the customer's phone make a
-      // run easier to act on, but a run is still a run without them — a
+      // run easier to act on, but a run is still a run without them â€” a
       // failure here must not blank out orders that loaded just fine.
       final storeByOwner = <String, Map<String, dynamic>>{};
       final phoneByCustomer = <String, String?>{};
@@ -203,7 +203,7 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
       });
     } catch (_) {
       // A silent background refresh failing must not blank out a list that
-      // loaded fine a moment ago — it just tries again on the next event.
+      // loaded fine a moment ago â€” it just tries again on the next event.
       if (!silent) safeSetState(() => _loadFailed = true);
     }
     if (!silent) safeSetState(() => _isLoading = false);
@@ -213,7 +213,7 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
     final l10n = AppLocalizations.of(context);
     final userId = context.read<AuthProvider>().userId;
     try {
-      // `.select('id')` returns only the rows the update actually touched —
+      // `.select('id')` returns only the rows the update actually touched â€”
       // an empty result means another partner claimed this run first, which
       // is a different story from a network failure.
       final claimed = await SupabaseService.client
@@ -255,7 +255,7 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
           'note': 'Delivery fee',
         });
       } catch (_) {
-        // The delivery itself is done — only its earnings record is
+        // The delivery itself is done â€” only its earnings record is
         // missing. That is an admin fix, and the partner must know to ask
         // for it rather than losing the fee in silence.
         if (mounted) {
@@ -375,7 +375,7 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
   }
 
   /// One run, the way partner apps lay it out: its number and time with
-  /// where it stands, what is in it, how it is paid — and, for cash on a
+  /// where it stands, what is in it, how it is paid â€” and, for cash on a
   /// run not yet handed over, the amount to collect at the door.
   Widget _orderCard(Map<String, dynamic> o, String stage) {
     final l10n = AppLocalizations.of(context);
@@ -418,7 +418,7 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
                   ),
                 ),
               ),
-              // Where the run stands, as a pill with the stage colour —
+              // Where the run stands, as a pill with the stage colour â€”
               // the same chip the dashboard's cards use.
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -825,3 +825,4 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
     );
   }
 }
+

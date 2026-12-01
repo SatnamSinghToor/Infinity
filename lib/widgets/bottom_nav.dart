@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
@@ -30,7 +30,7 @@ class BottomNavWidget extends StatelessWidget {
     (icon: Iconsax.user, size: 20.3),
   ];
 
-  /// The labels, in the same order as [_items] — read from the string files
+  /// The labels, in the same order as [_items] â€” read from the string files
   /// (lib/l10n/app_en.arb) instead of being spelled out here, so the bar
   /// speaks whichever language the app is showing. This is the first widget
   /// to move over; the screens follow it one at a time.
@@ -139,3 +139,4 @@ class BottomNavWidget extends StatelessWidget {
     );
   }
 }
+

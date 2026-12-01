@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 class SystemBars {
   SystemBars._();
 
-  static const MethodChannel _channel = MethodChannel('duggu/system_bars');
+  static const MethodChannel _channel = MethodChannel('infinity/system_bars');
 
   static DateTime _lastCall = DateTime.fromMillisecondsSinceEpoch(0);
 

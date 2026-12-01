@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -298,7 +298,7 @@ class _CartScreenState extends State<CartScreen> {
         height: 50,
         child: Row(
           children: [
-            // Back toggle beside the "My Cart" title — lands on the Home tab.
+            // Back toggle beside the "My Cart" title â€” lands on the Home tab.
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => MainShell.tab.value = MainShell.home,
@@ -413,7 +413,7 @@ class _CartScreenState extends State<CartScreen> {
                               if (!_searching)
                                 // One merged section: the delivery header
                                 // and every item row live inside a single
-                                // white card, separated by hairlines — the
+                                // white card, separated by hairlines â€” the
                                 // gap between the old cards is gone.
                                 Container(
                                   padding: const EdgeInsets.fromLTRB(
@@ -487,7 +487,7 @@ class _CartScreenState extends State<CartScreen> {
                               // the card rests on top of it. The same inset
                               // the list reserves its bottom room by.
                               // Rides a touch higher than the nav bar's
-                              // own line — a hair of lift.
+                              // own line â€” a hair of lift.
                               bottom: bottomInset + 12,
                               child: _checkoutBar(
                                   l10n, cartProvider, authProvider),
@@ -719,7 +719,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   /// Blinkit's pinned bottom: where it is going, with Change, and the one
-  /// button — total on its left, Proceed To Pay on its right.
+  /// button â€” total on its left, Proceed To Pay on its right.
   Widget _checkoutBar(
     AppLocalizations l10n,
     CartProvider cart,
@@ -917,7 +917,7 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  // Total on its left inside, Place Order on its right —
+                  // Total on its left inside, Place Order on its right â€”
                   // one solid button, exactly like the reference shot.
                   Expanded(
                     flex: 7,
@@ -1314,7 +1314,7 @@ class _CartItemCard extends StatelessWidget {
   }
 }
 
-/// "Delivery in 12 minutes · Shipment of 3 items", above the items.
+/// "Delivery in 12 minutes Â· Shipment of 3 items", above the items.
 class _DeliveryCard extends StatelessWidget {
   final int count;
 
@@ -1330,7 +1330,7 @@ class _DeliveryCard extends StatelessWidget {
     final eta = context.watch<DeliveryEtaProvider>().label;
     final Widget content = Row(
         children: [
-          // Bare icon — no tinted tile behind it.
+          // Bare icon â€” no tinted tile behind it.
           const Icon(Iconsax.timer_1,
               color: AppConstants.successColor, size: 24),
           const SizedBox(width: 12),
@@ -1732,3 +1732,4 @@ class _Thumbnail extends StatelessWidget {
     }
   }
 }
+

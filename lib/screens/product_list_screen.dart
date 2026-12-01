@@ -119,7 +119,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
                                       width: constraints.crossAxisExtent,
                                     ),
                                     delegate: SliverChildBuilderDelegate(
-                                      childCount: products.length,
                                       (context, i) => ProductCard(
                                         product: products[i],
                                         onTap: () => Navigator.push(
@@ -131,6 +130,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                                           ),
                                         ),
                                       ),
+                                      childCount: products.length,
                                     ),
                                   );
                                 },
@@ -139,8 +139,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
               const Positioned(
                 left: 0,
                 right: 0,

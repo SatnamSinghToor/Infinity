@@ -43,7 +43,7 @@
 // Writing without a key: a request that cannot be answered by the model is
 // still answered. `composeFallback` builds the page out of what the seller
 // typed, in the same shape and within the same length rule, and says so in the
-// reply (`model: "duggu-composed"`, `fallback: true`). That is the difference
+// reply (`model: "infinity-composed"`, `fallback: true`). That is the difference
 // between a seller who can publish and a seller who saw a red banner.
 //
 // The reply then says *which* reason it was, in `fallback_reason`: `no_key`,
@@ -1068,7 +1068,7 @@ function composeFallback(input: Record<string, string>, minWords: number): Draft
     inRange: wordCount >= minWords && wordCount <= MAX_WORDS,
     shortBy: Math.max(0, minWords - wordCount),
     passes: 0,
-    model: 'duggu-composed',
+    model: 'infinity-composed',
   };
 }
 

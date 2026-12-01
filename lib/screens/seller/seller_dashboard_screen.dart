@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import '../../widgets/app_network_image.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
@@ -145,7 +145,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
     for (final p in _products) {
       final name =
           ((p['categories'] as Map?)?['name'] as String?)?.trim() ?? '';
-      final key = name.isEmpty ? '—' : name;
+      final key = name.isEmpty ? 'â€”' : name;
       counts[key] = (counts[key] ?? 0) + 1;
     }
     final list = [for (final e in counts.entries) (e.key, e.value)]
@@ -275,7 +275,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
                     label: _avgRating == null
                         ? l10n.sellerDashNoReviews
                         : l10n.sellerDashReviewCount(_ratingCount),
-                    value: _avgRating?.toStringAsFixed(1) ?? '—',
+                    value: _avgRating?.toStringAsFixed(1) ?? 'â€”',
                     icon: Iconsax.star_1,
                     tint: const Color(0xFFF2A516),
                     onTap: () => _goToTab(3),
@@ -807,3 +807,4 @@ class _CategoryCountCard extends StatelessWidget {
     );
   }
 }
+

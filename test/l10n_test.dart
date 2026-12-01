@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -60,7 +60,7 @@ void main() {
       main,
       contains('supportedLocales: AppLocalizations.supportedLocales'),
     );
-    expect(main, contains('package:duggu/l10n/app_localizations.dart'));
+    expect(main, contains('package:infinity/l10n/app_localizations.dart'));
 
     final config = read('l10n.yaml');
     expect(config, contains('arb-dir: lib/l10n'));
@@ -84,3 +84,4 @@ void main() {
     expect(arb()['@@locale'], 'en');
   });
 }
+

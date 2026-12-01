@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:duggu/models/festival.dart';
+import 'package:infinity/models/festival.dart';
 
 Festival _festival({required DateTime start, required DateTime end}) {
   return Festival(
@@ -18,7 +18,7 @@ Festival _festival({required DateTime start, required DateTime end}) {
 
 void main() {
   // A one-day festival on the 15th, for a stable, easy-to-reason-about
-  // midpoint — every check below is stated as an offset from it.
+  // midpoint â€” every check below is stated as an offset from it.
   final f = _festival(
     start: DateTime(2026, 3, 15),
     end: DateTime(2026, 3, 15),
@@ -62,3 +62,4 @@ void main() {
     });
   });
 }
+

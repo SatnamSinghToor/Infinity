@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../models/festival.dart';
@@ -505,7 +505,7 @@ class _AdminFestivalsScreenState extends State<AdminFestivalsScreen> {
     final l10n = AppLocalizations.of(context);
     final on = Festival.current([f]) != null;
     final active = row['is_active'] as bool? ?? true;
-    var dates = '${_fmt(f.start)} – ${_fmt(f.end)}';
+    var dates = '${_fmt(f.start)} â€“ ${_fmt(f.end)}';
     if (f.showPooja) dates += l10n.adminFestivalsPoojaSuffix;
     if (!active) dates += l10n.adminFestivalsOffSuffix;
     return Container(
@@ -600,3 +600,4 @@ class _AdminFestivalsScreenState extends State<AdminFestivalsScreen> {
     );
   }
 }
+

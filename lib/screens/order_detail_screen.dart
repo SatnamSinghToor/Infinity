@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -22,12 +21,12 @@ import 'order_support_screen.dart';
 import 'order_tracking_screen.dart';
 import '../widgets/pressable.dart';
 
-/// One order — opened from the orders list, or straight from a notification.
+/// One order â€” opened from the orders list, or straight from a notification.
 ///
 /// The order used to be looked for in the list that happened to be in memory,
 /// and when it was not there the screen quietly made one up: no items, a total
-/// of zero. Someone who tapped a notification before the list had loaded — or
-/// after a restart — saw that blank order, which reads as "my order is gone".
+/// of zero. Someone who tapped a notification before the list had loaded â€” or
+/// after a restart â€” saw that blank order, which reads as "my order is gone".
 /// The provider is asked instead (memory first, backend second), and the two
 /// ways of having nothing to show are kept apart: the order could not be
 /// loaded, or this account has no such order.
@@ -114,7 +113,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     // Once resolved, the order also lives in the provider's list, where
-    // watchOrderStatus keeps its status current — a seller marking it
+    // watchOrderStatus keeps its status current â€” a seller marking it
     // "preparing" or a rider marking it "out for delivery" reaches this
     // screen the moment it happens, no refresh needed.
     final live = context.watch<OrderProvider>().orders;
@@ -342,7 +341,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   /// Puts this order's items back in the cart, as they are in stock today
-  /// — the same product at today's price, never more than there is.
+  /// â€” the same product at today's price, never more than there is.
   void _orderAgain(Order order) {
     final l10n = AppLocalizations.of(context);
     final products = context.read<ProductProvider>();
@@ -927,3 +926,4 @@ class _StatusStep extends StatelessWidget {
     );
   }
 }
+

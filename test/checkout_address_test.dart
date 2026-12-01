@@ -1,20 +1,20 @@
-import 'package:flutter/material.dart';
-import 'package:duggu/l10n/app_localizations.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:duggu/models/address.dart';
-import 'package:duggu/models/product.dart';
-import 'package:duggu/providers/auth_provider.dart';
-import 'package:duggu/providers/cart_provider.dart';
-import 'package:duggu/providers/delivery_eta_provider.dart';
-import 'package:duggu/providers/order_provider.dart';
-import 'package:duggu/providers/wallet_provider.dart';
-import 'package:duggu/providers/product_provider.dart';
-import 'package:duggu/providers/wishlist_provider.dart';
-import 'package:duggu/screens/cart_screen.dart';
-import 'package:duggu/screens/checkout_screen.dart';
-import 'package:duggu/services/supabase_service.dart';
+import 'package:infinity/models/address.dart';
+import 'package:infinity/models/product.dart';
+import 'package:infinity/providers/auth_provider.dart';
+import 'package:infinity/providers/cart_provider.dart';
+import 'package:infinity/providers/delivery_eta_provider.dart';
+import 'package:infinity/providers/order_provider.dart';
+import 'package:infinity/providers/wallet_provider.dart';
+import 'package:infinity/providers/product_provider.dart';
+import 'package:infinity/providers/wishlist_provider.dart';
+import 'package:infinity/screens/cart_screen.dart';
+import 'package:infinity/screens/checkout_screen.dart';
+import 'package:infinity/services/supabase_service.dart';
 
 /// A signed-in shopper, as far as the checkout can tell.
 class _SignedIn extends AuthProvider {
@@ -168,10 +168,11 @@ void main() {
       const CheckoutScreen(address: _home, tip: 20),
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('Satnam · 7419042583'), findsOneWidget);
+    expect(find.text('Satnam Â· 7419042583'), findsOneWidget);
     await tester.tap(find.textContaining('Cash'));
     await tester.pump();
     expect(find.text('PLACE ORDER'), findsOneWidget);
     await _close(tester);
   });
 }
+
