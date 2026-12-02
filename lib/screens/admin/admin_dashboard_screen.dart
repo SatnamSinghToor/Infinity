@@ -417,6 +417,74 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   ),
                 ),
 
+              // Needs Attention Summary Banner
+              if (!_isLoading &&
+                  (_stalePendingOrders +
+                          _pendingReturns +
+                          _openIssues +
+                          _pendingPayouts +
+                          _unreadChats) >
+                      0)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  sliver: SliverToBoxAdapter(
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            tokens.primary.withValues(alpha: 0.12),
+                            tokens.primary.withValues(alpha: 0.04),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: tokens.primary.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Iconsax.warning_2,
+                            color: tokens.primary,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${_stalePendingOrders + _pendingReturns + _openIssues + _pendingPayouts + _unreadChats} items need attention',
+                                  style: AppType.bodyBold.copyWith(
+                                    color: tokens.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Returns: $_pendingReturns • Issues: $_openIssues • Payouts: $_pendingPayouts • Chats: $_unreadChats',
+                                  style: AppType.caption.copyWith(
+                                    color: tokens.textSecondary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          TextButton(
+                            onPressed: () => _navigateToScreen(
+                              const AdminModerationScreen(),
+                            ),
+                            child: const Text('Review'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
               // Store Editor Card
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
