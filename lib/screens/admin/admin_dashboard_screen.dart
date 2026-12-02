@@ -20,6 +20,7 @@ import 'admin_categories_screen.dart';
 import 'admin_moderation_screen.dart';
 import 'admin_users_screen.dart';
 import 'admin_banners_screen.dart';
+import 'admin_bg_removal_screen.dart';
 import 'admin_festivals_screen.dart';
 import 'admin_order_issues_screen.dart';
 import 'admin_payouts_screen.dart';
@@ -614,6 +615,12 @@ class _QuickActionsGrid extends StatelessWidget {
         label: l10n.adminPayoutsTitle,
         color: const Color(0xFF2F6FC9),
         onTap: () => onActionTap(const AdminPayoutsScreen()),
+      ),
+      _QuickAction(
+        icon: Iconsax.magicpen,
+        label: 'BG Remove All',
+        color: const Color(0xFF7C3AED),
+        onTap: () => onActionTap(const AdminBgRemovalScreen()),
       ),
     ];
 
