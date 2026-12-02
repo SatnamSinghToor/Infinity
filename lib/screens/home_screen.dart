@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../widgets/app_network_image.dart';
 import 'dart:ui';
@@ -172,14 +172,37 @@ class _HomeScreenState extends State<HomeScreen> {
 
   bool get _dark => _night && !_onFestivalTab;
 
-  /// The Home strip, minus the Festival chip outside its own window: a week
-  /// before the nearest festival starts, through a week after the last one
-  /// on the calendar ends. Chasing an empty page the rest of the year is
-  /// worse than a strip one chip shorter.
+  static const _festivalChipNames = {
+    'Diwali',
+    'Holi',
+    'Navratri',
+    'Ganesh Chaturthi',
+    'Janmashtami',
+    'Raksha Bandhan',
+    'Eid',
+    'Christmas',
+    'Makar Sankranti',
+    'Onam',
+    'Baisakhi',
+    'Maha Shivratri',
+  };
+
+  /// The Home strip, minus festival chips outside their own window: a week
+  /// before a festival starts, through a week after it ends. Chasing an empty
+  /// page the rest of the year is worse than a strip with only active chips.
   List<HomeChip> get _visibleChips {
-    final chips = homeChips;
-    if (_festivalNear) return chips;
-    return chips.where((c) => c.name != FestivalSections.category).toList();
+    final now = DateTime.now();
+    final activeFestivals = _festivals
+        .where((f) => f.isNear(now))
+        .map((f) => f.chipLabel.toLowerCase())
+        .toSet();
+    return homeChips.where((c) {
+      if (c.name == FestivalSections.category) return _festivalNear;
+      if (_festivalChipNames.contains(c.name)) {
+        return activeFestivals.contains(c.name.toLowerCase());
+      }
+      return true;
+    }).toList();
   }
 
   /// The header, search bar and chip strip have a fixed height, so their text

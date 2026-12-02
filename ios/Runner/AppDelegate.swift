@@ -18,10 +18,10 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    // Register the plugins against the engine's registrar. This is required
+    // Register the plugins against the engine. This is required
     // by Flutter 3.47+ because the engine must be running before plugins
     // register themselves.
-    GeneratedPluginRegistrant.register(with: flutterEngine.registrar)
+    GeneratedPluginRegistrant.register(with: flutterEngine)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }
