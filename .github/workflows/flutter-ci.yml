@@ -68,13 +68,15 @@ jobs:
 
       # One failing test used to hide the ones after it: the block above
       # annotates only the first [E], and the log/artifact hosts are not
-      # reachable from every sandbox. Re-run the suite with the JSON reporter
-      # and publish every failure, gzipped and split across a few
-      # annotations (the check-run API does serve those), so the exact words
-      # of a whole batch of failures can be read in one pass.
-      - name: List every failing test as an annotation
+      # reachable from every sandbox. Github also caps annotations at ten per
+      # check run. So re-run the suite with the JSON reporter and publish the
+      # whole digest as the *text of its own check run*, which the API serves
+      # in full (annotations cannot carry it, logs are unreachable).
+      - name: Publish the full list of failing tests
         if: failure()
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           flutter test --reporter json > /tmp/tests.json 2>&1
@@ -97,30 +99,41 @@ jobs:
                   names[event['test']['id']] = event['test']['name']
               elif kind == 'print':
                   prints.setdefault(event.get('testID'), []).append(
-                      ' '.join(l.strip() for l in str(event.get('message', '')).splitlines() if l.strip()))
+                      ' '.join(str(event.get('message', '')).split()))
               elif kind == 'error':
                   name = names.get(event.get('testID'), '?')
-                  said = [l.strip() for l in str(event.get('error', '')).splitlines() if l.strip()]
+                  said = ' '.join(str(event.get('error', '')).split())
                   # A widget test's real exception is printed, not raised:
                   # the error event only says "see exception logs above".
-                  logged = prints.get(event.get('testID'), [])[-12:]
+                  logged = prints.get(event.get('testID'), [])[-10:]
                   groups.append('TEST: {}\n{}\nLOGGED: {}'.format(
-                      name, ' '.join(said), ' | '.join(logged)))
+                      name, said, ' | '.join(logged)))
           print('FAILING TESTS: {}'.format(len(groups)))
           for group in groups:
-              print('=' * 20)
+              print('-' * 30)
               print(group)
           PY
-          gzip -9c /tmp/failures.txt | base64 -w 200 > /tmp/failures.b64
-          n=$(wc -l < /tmp/failures.b64)
-          per=$(( (n + 3) / 4 ))
-          for slice in 1 2 3 4; do
-            from=$(( (slice - 1) * per + 1 ))
-            to=$(( slice * per ))
-            [ "$from" -gt "$n" ] && continue
-            nl -ba /tmp/failures.b64 | sed -n "${from},${to}p" > /tmp/slice.txt
-            while IFS= read -r line; do echo "::error::FAIL ${line}"; done < /tmp/slice.txt
-          done
+          python3 - <<'PY' > /tmp/payload.json
+          import json
+
+          text = open('/tmp/failures.txt', encoding='utf-8').read()[:55000]
+          print(json.dumps({
+              'name': 'Failing tests digest',
+              'head_sha': __import__('os').environ['GITHUB_SHA'],
+              'status': 'completed',
+              'conclusion': 'neutral',
+              'output': {
+                  'title': 'Every failing test, in full',
+                  'summary': 'Read the whole list from this check-run\'s '
+                             'output.text through the checks API; the log '
+                             'host is not reachable from every sandbox.',
+                  'text': text,
+              },
+          }))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" \
+            --input /tmp/payload.json >/dev/null 2>&1 || true
+          head -5 /tmp/failures.txt | while IFS= read -r line; do echo "::error::${line}"; done
 
       # A failing widget test explains itself in a dump that sits above a
       # stack trace hundreds of lines long, and the log host is not reachable
@@ -359,6 +372,7 @@ jobs:
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mapfile -t dart_files < <(git diff --name-only "$BASE_SHA" "$GITHUB_SHA" -- lib test | grep -E '\.dart$' || true)
           if [ "${#dart_files[@]}" -eq 0 ]; then
@@ -367,8 +381,29 @@ jobs:
           fi
           dart format "${dart_files[@]}" >/dev/null
           git --no-pager diff -U0 -- "${dart_files[@]}" > /tmp/fmt.diff
-          gzip -9c /tmp/fmt.diff | base64 -w 200 > /tmp/fmt.b64
-          nl -ba /tmp/fmt.b64 |
+          python3 - <<'PY' > /tmp/payload.json
+          import json
+          import os
+
+          text = open('/tmp/fmt.diff', encoding='utf-8').read()[:55000]
+          print(json.dumps({
+              'name': 'Formatting diff',
+              'head_sha': os.environ['GITHUB_SHA'],
+              'status': 'completed',
+              'conclusion': 'neutral',
+              'output': {
+                  'title': 'The exact diff `dart format` wants',
+                  'summary': "Apply it with `git apply`. Read it from this "
+                             "check-run's output.text through the checks API: "
+                             'annotations cap at ten lines, and the log host '
+                             'is not reachable from every sandbox.',
+                  'text': text,
+              },
+          }))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" --input /tmp/payload.json \
+            >/dev/null 2>&1 || true
+          git --no-pager diff --stat -- "${dart_files[@]}" |
             while IFS= read -r line; do echo "::error::FMT ${line}"; done
 
   # iOS was never built anywhere: the release job only runs on main, and its
