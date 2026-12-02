@@ -18,6 +18,7 @@ import '../auth/login_screen.dart';
 import '../main_shell.dart';
 import 'admin_categories_screen.dart';
 import 'admin_moderation_screen.dart';
+import 'admin_modules_hub_screen.dart';
 import 'admin_users_screen.dart';
 import 'admin_banners_screen.dart';
 import 'admin_bg_removal_screen.dart';
@@ -689,6 +690,12 @@ class _QuickActionsGrid extends StatelessWidget {
         label: 'BG Remove All',
         color: const Color(0xFF7C3AED),
         onTap: () => onActionTap(const AdminBgRemovalScreen()),
+      ),
+      _QuickAction(
+        icon: Iconsax.cpu,
+        label: '15 Modules',
+        color: const Color(0xFF2563EB),
+        onTap: () => onActionTap(const AdminModulesHubScreen()),
       ),
     ];
 
