@@ -13,7 +13,6 @@ import 'package:infinity/providers/wallet_provider.dart';
 import 'package:infinity/providers/product_provider.dart';
 import 'package:infinity/providers/wishlist_provider.dart';
 import 'package:infinity/screens/cart_screen.dart';
-import 'package:infinity/screens/checkout_screen.dart';
 import 'package:infinity/services/supabase_service.dart';
 
 /// A signed-in shopper, as far as the checkout can tell.
