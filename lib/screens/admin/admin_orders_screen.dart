@@ -40,13 +40,15 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
   Future<void> _load() async {
     safeSetState(() => _loading = true);
     try {
-      var query = SupabaseService.client
+      final base = SupabaseService.client
           .from('orders')
           .select('id, status, total_amount, payment_method, created_at');
-      if (_selectedStatus != 'All') {
-        query = query.eq('status', _selectedStatus);
-      }
-      final rows = await query.order('created_at', ascending: false).limit(60);
+      final rows = _selectedStatus == 'All'
+          ? await base.order('created_at', ascending: false).limit(60)
+          : await base
+              .eq('status', _selectedStatus)
+              .order('created_at', ascending: false)
+              .limit(60);
       safeSetState(() => _orders = List<Map<String, dynamic>>.from(rows));
     } catch (_) {
       // Keep empty list on error
