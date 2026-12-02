@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -109,8 +109,11 @@ void main() {
       expect(
           read('lib/providers/order_provider.dart'), contains("'p_tip': tip"));
       expect(read('lib/services/payment_service.dart'), contains("'tip': tip"));
+      final cart = read('lib/screens/cart_screen.dart');
+      expect(cart, contains('tip: _tip,'));
       final checkout = read('lib/screens/checkout_screen.dart');
-      expect(checkout, contains('tip: _tip,'));
+      expect(checkout, contains('tip: tip,'));
+      expect(checkout, contains('tip: tip.toDouble(),'));
       expect(checkout, contains('tip: _tip.toDouble(),'));
       final fn = read('supabase/functions/create-razorpay-order/index.ts');
       expect(fn, contains('const MAX_TIP = 500'));
