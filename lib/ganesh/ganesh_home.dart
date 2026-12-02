@@ -101,7 +101,7 @@ class _GaneshHomePageState extends State<GaneshHomePage> {
         content: Text(
           message,
           style: GaneshText.body(12.5, color: Colors.white),
-        ),
+        , maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: GaneshColors.primary,
         duration: const Duration(milliseconds: 1700),
@@ -604,10 +604,10 @@ class _GaneshCartPanel extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: lines.isEmpty ? null : () {
                       onClose();
-                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy ganesh chaturthi!', style: GaneshText.body(12.5, color: Colors.white)), backgroundColor: GaneshColors.green, behavior: SnackBarBehavior.floating));
+                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy ganesh chaturthi!', style: GaneshText.body(12.5, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis), backgroundColor: GaneshColors.green, behavior: SnackBarBehavior.floating));
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: GaneshColors.primary, foregroundColor: Colors.white, disabledBackgroundColor: GaneshColors.border, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR GANESH CHATURTHI' : 'PROCEED TO PAY', style: GaneshText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6)),
+                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR GANESH CHATURTHI' : 'PROCEED TO PAY', style: GaneshText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
@@ -646,7 +646,7 @@ class GaneshAddControl extends StatelessWidget {
           : TextButton(
               onPressed: () => store.add(product),
               style: TextButton.styleFrom(foregroundColor: GaneshColors.primary, padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-              child: Text('ADD', style: GaneshText.body(13, color: GaneshColors.primary, weight: FontWeight.w800)),
+              child: Text('ADD', style: GaneshText.body(13, color: GaneshColors.primary, weight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
     );
   }

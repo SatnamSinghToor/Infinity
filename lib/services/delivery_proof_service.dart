@@ -47,18 +47,18 @@ class DeliveryProofService {
               },
               icon: const Icon(Icons.camera_alt_outlined),
               label: Text(
-                  photo == null ? 'Take delivery photo' : 'Photo captured'),
+                  photo == null ? 'Take delivery photo' : 'Photo captured', maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ]),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel')),
+                child: const Text('Cancel', maxLines: 1, overflow: TextOverflow.ellipsis)),
             FilledButton(
               onPressed: code.text.trim().length == 6 && photo != null
                   ? () => Navigator.pop(dialogContext, true)
                   : null,
-              child: const Text('Complete delivery'),
+              child: const Text('Complete delivery', maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),

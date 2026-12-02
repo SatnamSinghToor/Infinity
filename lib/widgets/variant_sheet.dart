@@ -191,7 +191,7 @@ class _VariantSheetState extends State<_VariantSheet> {
                             fontWeight: FontWeight.w600,
                             color: AppConstants.primaryColor,
                           ),
-                        ),
+                        , maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
                     ),
                   ],
@@ -298,7 +298,7 @@ Widget _buildAddToCartButton(List<ProductVariant> availableVariants) {
                   SnackBar(
                     content: Text(
                       '${selected.label} ${AppLocalizations.of(context).productAddedToCart}',
-                    ),
+                    , maxLines: 1, overflow: TextOverflow.ellipsis),
                     duration: const Duration(seconds: 2),
                     behavior: SnackBarBehavior.floating,
                     backgroundColor: AppConstants.primaryColor,
@@ -324,7 +324,7 @@ Widget _buildAddToCartButton(List<ProductVariant> availableVariants) {
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.3,
                 ),
-              )
+              , maxLines: 1, overflow: TextOverflow.ellipsis)
             : Text(
                 AppLocalizations.of(context).variantSheetSelectOption,
                 style: GoogleFonts.poppins(
@@ -332,7 +332,7 @@ Widget _buildAddToCartButton(List<ProductVariant> availableVariants) {
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.3,
                 ),
-              ),
+              , maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }

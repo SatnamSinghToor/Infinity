@@ -49,7 +49,7 @@ class _AdminReliabilityScreenState extends State<AdminReliabilityScreen> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppConstants.backgroundColor,
         appBar: GradientAppBar(
-            title: const Text('Marketplace reliability'), centerTitle: true),
+            title: const Text('Marketplace reliability', maxLines: 1, overflow: TextOverflow.ellipsis), centerTitle: true),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null

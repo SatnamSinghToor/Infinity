@@ -81,14 +81,14 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Cancel')),
+                      child: const Text('Cancel', maxLines: 1, overflow: TextOverflow.ellipsis)),
                   FilledButton(
                       onPressed: () {
                         final v = int.tryParse(percent.text);
                         if (v != null && v >= 1 && v <= 90)
                           Navigator.pop(ctx, (selected, v));
                       },
-                      child: const Text('Publish offer'))
+                      child: const Text('Publish offer', maxLines: 1, overflow: TextOverflow.ellipsis))
                 ],
               ),
             ));
@@ -130,14 +130,14 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
 
   void _say(String text) {
     if (mounted)
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis)));
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppConstants.backgroundColor,
         appBar: GradientAppBar(
-            title: const Text('Promotions'),
+            title: const Text('Promotions', maxLines: 1, overflow: TextOverflow.ellipsis),
             centerTitle: true,
             actions: [
               IconButton(
@@ -148,7 +148,7 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
         floatingActionButton: FloatingActionButton.extended(
             onPressed: _create,
             icon: const Icon(Icons.local_offer_outlined),
-            label: const Text('New offer')),
+            label: const Text('New offer', maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
@@ -175,7 +175,7 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
                       trailing: promo['is_active'] == true
                           ? TextButton(
                               onPressed: () => _end(promo),
-                              child: const Text('End'))
+                              child: const Text('End', maxLines: 1, overflow: TextOverflow.ellipsis))
                           : const Icon(Icons.check_circle_outline),
                     )),
                 ])),

@@ -348,7 +348,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ActionChip(
-                        label: Text(topic),
+                        label: Text(topic, maxLines: 1, overflow: TextOverflow.ellipsis),
                         onPressed: () => _askAssistant(topic),
                       ),
                     ),

@@ -58,13 +58,13 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('100 points added ₹$credit to your wallet.')),
+        SnackBar(content: Text('100 points added ₹$credit to your wallet.', maxLines: 1, overflow: TextOverflow.ellipsis)),
       );
       await _load();
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not redeem points.')),
+          const SnackBar(content: Text('Could not redeem points.', maxLines: 1, overflow: TextOverflow.ellipsis)),
         );
     }
   }
@@ -73,7 +73,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppConstants.backgroundColor,
         appBar: GradientAppBar(
-            title: const Text('Infinity Rewards'), centerTitle: true),
+            title: const Text('Infinity Rewards', maxLines: 1, overflow: TextOverflow.ellipsis), centerTitle: true),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
@@ -100,7 +100,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                                 icon: const Icon(
                                     Icons.account_balance_wallet_outlined),
                                 label: const Text(
-                                    'Redeem 100 points · ₹10 wallet credit')),
+                                    'Redeem 100 points · ₹10 wallet credit', maxLines: 1, overflow: TextOverflow.ellipsis)),
                           if (_points < 100)
                             const Text(
                                 'Collect 100 points to redeem ₹10 to your wallet.'),

@@ -101,7 +101,7 @@ class _RakshaHomePageState extends State<RakshaHomePage> {
         content: Text(
           message,
           style: RakshaText.body(12.5, color: Colors.white),
-        ),
+        , maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: RakshaColors.primary,
         duration: const Duration(milliseconds: 1700),
@@ -604,10 +604,10 @@ class _RakshaCartPanel extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: lines.isEmpty ? null : () {
                       onClose();
-                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy raksha bandhan!', style: RakshaText.body(12.5, color: Colors.white)), backgroundColor: RakshaColors.green, behavior: SnackBarBehavior.floating));
+                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy raksha bandhan!', style: RakshaText.body(12.5, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis), backgroundColor: RakshaColors.green, behavior: SnackBarBehavior.floating));
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: RakshaColors.primary, foregroundColor: Colors.white, disabledBackgroundColor: RakshaColors.border, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR RAKSHA BANDHAN' : 'PROCEED TO PAY', style: RakshaText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6)),
+                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR RAKSHA BANDHAN' : 'PROCEED TO PAY', style: RakshaText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
@@ -646,7 +646,7 @@ class RakshaAddControl extends StatelessWidget {
           : TextButton(
               onPressed: () => store.add(product),
               style: TextButton.styleFrom(foregroundColor: RakshaColors.primary, padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-              child: Text('ADD', style: RakshaText.body(13, color: RakshaColors.primary, weight: FontWeight.w800)),
+              child: Text('ADD', style: RakshaText.body(13, color: RakshaColors.primary, weight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
     );
   }

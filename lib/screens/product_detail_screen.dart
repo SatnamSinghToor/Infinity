@@ -111,7 +111,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final uid = SupabaseService.client.auth.currentUser?.id;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.productDetailPriceAlertSignIn)),
+        SnackBar(content: Text(l10n.productDetailPriceAlertSignIn, maxLines: 1, overflow: TextOverflow.ellipsis)),
       );
       return;
     }
@@ -136,14 +136,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           SnackBar(
             content: Text(_isSubscribedToPriceDrop
                 ? l10n.productDetailPriceAlertSaved
-                : l10n.productDetailPriceAlertRemoved),
+                : l10n.productDetailPriceAlertRemoved, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.productDetailPriceAlertFailed)),
+          SnackBar(content: Text(l10n.productDetailPriceAlertFailed, maxLines: 1, overflow: TextOverflow.ellipsis)),
         );
       }
     } finally {
@@ -447,7 +447,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 ),
                                 label: Text(_isSubscribedToPriceDrop
                                     ? l10n.productDetailPriceAlertOn
-                                    : l10n.productDetailPriceAlert),
+                                    : l10n.productDetailPriceAlert, maxLines: 1, overflow: TextOverflow.ellipsis),
                               ),
                               if (product.unit.trim().isNotEmpty) ...[
                                 const SizedBox(height: 8),

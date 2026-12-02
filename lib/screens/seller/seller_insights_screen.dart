@@ -101,7 +101,7 @@ class _SellerInsightsScreenState extends State<SellerInsightsScreen> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppConstants.backgroundColor,
         appBar: GradientAppBar(
-            title: const Text('Growth & demand'), centerTitle: true),
+            title: const Text('Growth & demand', maxLines: 1, overflow: TextOverflow.ellipsis), centerTitle: true),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null

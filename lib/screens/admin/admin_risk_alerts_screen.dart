@@ -47,7 +47,7 @@ class _AdminRiskAlertsScreenState extends State<AdminRiskAlertsScreen> {
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not update review.')));
+            const SnackBar(content: Text('Could not update review.', maxLines: 1, overflow: TextOverflow.ellipsis)));
     }
   }
 
@@ -55,7 +55,7 @@ class _AdminRiskAlertsScreenState extends State<AdminRiskAlertsScreen> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppConstants.backgroundColor,
         appBar:
-            GradientAppBar(title: const Text('Risk review'), centerTitle: true),
+            GradientAppBar(title: const Text('Risk review', maxLines: 1, overflow: TextOverflow.ellipsis), centerTitle: true),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
@@ -102,18 +102,18 @@ class _AdminRiskAlertsScreenState extends State<AdminRiskAlertsScreen> {
                                           Chip(
                                               label: Text(
                                                   row['status'] as String? ??
-                                                      'new')),
+                                                      'new', maxLines: 1, overflow: TextOverflow.ellipsis)),
                                           const Spacer(),
                                           if (row['status'] == 'new') ...[
                                             TextButton(
                                                 onPressed: () =>
                                                     _review(row, 'cleared'),
-                                                child: const Text('Clear')),
+                                                child: const Text('Clear', maxLines: 1, overflow: TextOverflow.ellipsis)),
                                             FilledButton(
                                                 onPressed: () =>
                                                     _review(row, 'reviewed'),
                                                 child: const Text(
-                                                    'Mark reviewed')),
+                                                    'Mark reviewed', maxLines: 1, overflow: TextOverflow.ellipsis)),
                                           ]
                                         ]),
                                       ])));

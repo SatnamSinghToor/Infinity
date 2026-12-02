@@ -909,7 +909,7 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
                             width: double.infinity,
                             child: OutlinedButton.icon(
                               icon: const Icon(Iconsax.routing),
-                              label: const Text('Optimize multi-order route'),
+                              label: const Text('Optimize multi-order route', maxLines: 1, overflow: TextOverflow.ellipsis),
                               onPressed: () =>
                                   _open(const DeliveryRoutePlanScreen()),
                             )),

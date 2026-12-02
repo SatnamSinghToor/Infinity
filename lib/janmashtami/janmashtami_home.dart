@@ -101,7 +101,7 @@ class _JanmashtamiHomePageState extends State<JanmashtamiHomePage> {
         content: Text(
           message,
           style: JanmashtamiText.body(12.5, color: Colors.white),
-        ),
+        , maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: JanmashtamiColors.primary,
         duration: const Duration(milliseconds: 1700),
@@ -604,10 +604,10 @@ class _JanmashtamiCartPanel extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: lines.isEmpty ? null : () {
                       onClose();
-                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy janmashtami!', style: JanmashtamiText.body(12.5, color: Colors.white)), backgroundColor: JanmashtamiColors.green, behavior: SnackBarBehavior.floating));
+                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy janmashtami!', style: JanmashtamiText.body(12.5, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis), backgroundColor: JanmashtamiColors.green, behavior: SnackBarBehavior.floating));
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: JanmashtamiColors.primary, foregroundColor: Colors.white, disabledBackgroundColor: JanmashtamiColors.border, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR JANMASHTAMI' : 'PROCEED TO PAY', style: JanmashtamiText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6)),
+                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR JANMASHTAMI' : 'PROCEED TO PAY', style: JanmashtamiText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
@@ -646,7 +646,7 @@ class JanmashtamiAddControl extends StatelessWidget {
           : TextButton(
               onPressed: () => store.add(product),
               style: TextButton.styleFrom(foregroundColor: JanmashtamiColors.primary, padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-              child: Text('ADD', style: JanmashtamiText.body(13, color: JanmashtamiColors.primary, weight: FontWeight.w800)),
+              child: Text('ADD', style: JanmashtamiText.body(13, color: JanmashtamiColors.primary, weight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
     );
   }

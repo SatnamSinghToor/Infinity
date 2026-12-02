@@ -921,7 +921,7 @@ class _SellerWorkspaceHero extends StatelessWidget {
           TextButton.icon(
             onPressed: onManage,
             icon: const Icon(Iconsax.edit_2, size: 16),
-            label: Text(hasStore ? 'Manage store' : 'Complete store profile'),
+            label: Text(hasStore ? 'Manage store' : 'Complete store profile', maxLines: 1, overflow: TextOverflow.ellipsis),
             style: TextButton.styleFrom(
               foregroundColor: Colors.white,
               padding: EdgeInsets.zero,
