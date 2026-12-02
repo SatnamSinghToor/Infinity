@@ -16,6 +16,7 @@ class LocationTrackingService {
   StreamSubscription<Position>? _positionSub;
   Set<String> _trackedOrderIds = {};
   String? _partnerId;
+  bool _online = false;
 
   Future<bool> _ensurePermission() async {
     if (!await Geolocator.isLocationServiceEnabled()) return false;
@@ -32,12 +33,14 @@ class LocationTrackingService {
   /// and stops once there are none.
   Future<void> syncActiveOrders(
     String partnerId,
-    Iterable<String> outForDeliveryOrderIds,
-  ) async {
+    Iterable<String> outForDeliveryOrderIds, {
+    bool isOnline = false,
+  }) async {
     _partnerId = partnerId;
+    _online = isOnline;
     _trackedOrderIds = outForDeliveryOrderIds.toSet();
 
-    if (_trackedOrderIds.isEmpty) {
+    if (_trackedOrderIds.isEmpty && !_online) {
       await _positionSub?.cancel();
       _positionSub = null;
       return;
@@ -86,16 +89,35 @@ class LocationTrackingService {
   Future<void> _broadcast(Position position) async {
     final partnerId = _partnerId;
     if (partnerId == null) return;
+    try {
+      await SupabaseService.client.from('delivery_partners').update({
+        'last_lat': position.latitude,
+        'last_lng': position.longitude,
+        'location_updated_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', partnerId);
+    } catch (e) {
+      debugPrint('Dispatch location update failed: $e');
+    }
     for (final orderId in _trackedOrderIds) {
       try {
-        await SupabaseService.client.from('delivery_tracking').upsert({
+        final values = {
           'order_id': orderId,
           'delivery_id': partnerId,
           'status': 'out_for_delivery',
           'latitude': position.latitude,
           'longitude': position.longitude,
           'updated_at': DateTime.now().toUtc().toIso8601String(),
-        }, onConflict: 'order_id');
+        };
+        final updated = await SupabaseService.client
+            .from('delivery_tracking')
+            .update(values)
+            .eq('order_id', orderId)
+            .select('order_id');
+        if (updated.isEmpty) {
+          await SupabaseService.client
+              .from('delivery_tracking')
+              .upsert(values, onConflict: 'order_id');
+        }
       } catch (e) {
         debugPrint('Location broadcast failed: $e');
       }
@@ -109,5 +131,6 @@ class LocationTrackingService {
     _positionSub = null;
     _trackedOrderIds.clear();
     _partnerId = null;
+    _online = false;
   }
 }

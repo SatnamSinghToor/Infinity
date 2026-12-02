@@ -674,6 +674,9 @@ class AuthProvider extends ChangeNotifier {
       await SupabaseService.client
           .from('profiles')
           .update({'is_online': online}).eq('id', _userId!);
+      await SupabaseService.client
+          .from('delivery_partners')
+          .update({'is_online': online}).eq('id', _userId!);
       return true;
     } catch (e) {
       debugPrint('setOnlineStatus failed: $e');

@@ -439,6 +439,29 @@ CREATE INDEX payment_methods_user_idx ON public.payment_methods(user_id);
 
 ---
 
+### Scheduled Reorders
+
+#### `public.reorder_schedules`
+```sql
+CREATE TABLE public.reorder_schedules (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  label text NOT NULL DEFAULT 'Scheduled reorder',
+  items jsonb NOT NULL DEFAULT '[]', -- [{product_id, quantity}]
+  frequency text NOT NULL CHECK (frequency IN ('weekly', 'biweekly', 'monthly')),
+  next_run_at timestamptz NOT NULL,
+  enabled boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- RLS: authenticated users may manage only rows where user_id = auth.uid()
+-- Index: (user_id, next_run_at) for enabled reminders
+```
+
+The app schedules a local device notification for each reminder. Selecting the reminder restores currently available items to the cart; checkout remains a separate customer action.
+
+---
+
 ### Notifications & Communication
 
 #### `public.notifications`
@@ -754,25 +777,11 @@ CREATE INDEX app_errors_fingerprint_idx ON app_errors(fingerprint);
 
 ---
 
-## Migration Order (supabase/ folder)
+## Versioned Migrations
 
-1. `security_fixes.sql` — Core security triggers
-2. `realtime.sql` — Realtime publication
-3. `product_variants_seller.sql` — Variant RLS fix
-4. `rider_tip.sql` — Tip column on orders
-5. `payout_requests.sql` — Seller payouts
-6. `orders_rider_access.sql` — Delivery RLS for orders
-7. `order_items_rider_access.sql` — Delivery RLS for order_items
-8. `notifications_push.sql` — Notifications + push trigger
-9. `support_messages.sql` — Support chat
-10. `delivery_contact_rls.sql` — Delivery contact access
-11. `account_exists.sql` — Account existence check
-12. `delete_my_account.sql` — Account deletion RPC
-13. `device_tokens.sql` — FCM token table
-14. `app_feedback.sql` — App feedback
-15. `app_events.sql` — Analytics events
-16. `app_errors.sql` — Error reporting
-17. `fix_search_path.sql` — Function search_path fixes
+The canonical versioned schema history is under `supabase/migrations/`. It contains 52 files: the 51 historical migrations restored from the connected project and a new migration for the phone-login helper, including the initial schema and later changes. The 51 historical versions match the connected project; the phone-login helper migration is applied to the connected project. Apply the directory with the Supabase CLI; do not infer an execution order from the standalone `supabase/*.sql` files.
+
+Root-level SQL files are retained for targeted setup and remediation tasks. Some overlap with versioned migrations, so use them only for their documented specific purpose.
 
 ---
 

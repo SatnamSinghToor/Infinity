@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -53,6 +53,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _isTogglingStockAlert = false;
   bool _isSubscribedToPriceDrop = false;
   bool _isTogglingPriceAlert = false;
+  bool? _sellerVerified;
+  double? _sellerRating;
 
   @override
   void initState() {
@@ -63,6 +65,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _loadVariants();
     _loadStockAlertState();
     _loadPriceAlertState();
+    _loadSellerTrust();
+  }
+
+  Future<void> _loadSellerTrust() async {
+    final product =
+        context.read<ProductProvider>().getProductById(widget.productId);
+    if (product == null || product.sellerId.isEmpty) return;
+    try {
+      final row = await SupabaseService.client
+          .from('stores')
+          .select('is_approved, rating')
+          .eq('owner_id', product.sellerId)
+          .maybeSingle();
+      if (!mounted || row == null) return;
+      safeSetState(() {
+        _sellerVerified = row['is_approved'] as bool? ?? false;
+        _sellerRating = (row['rating'] as num?)?.toDouble();
+      });
+    } catch (_) {
+      // Trust indicators are supplemental; product browsing remains usable.
+    }
   }
 
   Future<void> _loadPriceAlertState() async {
@@ -518,6 +541,45 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                               AppConstants.textSecondaryColor,
                                         ),
                                       ),
+                                      if (_sellerVerified == true ||
+                                          (_sellerRating ?? 0) > 0)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 5),
+                                          child: Row(
+                                            children: [
+                                              if (_sellerVerified == true) ...[
+                                                const Icon(
+                                                    Icons.verified_rounded,
+                                                    size: 15,
+                                                    color: Color(0xFF1E9E6A)),
+                                                const SizedBox(width: 4),
+                                                const Text('Platform approved',
+                                                    style: TextStyle(
+                                                        fontSize: 12,
+                                                        color:
+                                                            Color(0xFF1E9E6A),
+                                                        fontWeight:
+                                                            FontWeight.w600)),
+                                              ],
+                                              if ((_sellerRating ?? 0) > 0) ...[
+                                                if (_sellerVerified == true)
+                                                  const SizedBox(width: 10),
+                                                const Icon(Iconsax.star_1,
+                                                    size: 14,
+                                                    color: Color(0xFFF2A516)),
+                                                const SizedBox(width: 3),
+                                                Text(
+                                                    _sellerRating!
+                                                        .toStringAsFixed(1),
+                                                    style: const TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.w600)),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -1694,4 +1756,3 @@ class _LabelledText extends StatelessWidget {
     );
   }
 }
-

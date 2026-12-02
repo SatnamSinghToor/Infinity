@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../services/location_tracking_service.dart';
+import '../../services/delivery_proof_service.dart';
 import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/format.dart';
@@ -25,6 +26,7 @@ import 'delivery_earnings_screen.dart';
 import 'delivery_more_screen.dart';
 import 'delivery_navigate_screen.dart';
 import 'delivery_orders_screen.dart';
+import 'delivery_route_plan_screen.dart';
 
 /// The delivery partner's Home tab: online toggle, today's numbers, the
 /// runs in hand (with directions, a call button and "Delivered"), and the
@@ -122,7 +124,8 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
   /// [silent]: a background refresh from the live watch updates in place
   /// instead of flashing the loading screen.
   Future<void> _load({bool silent = false}) async {
-    final userId = context.read<AuthProvider>().userId;
+    final auth = context.read<AuthProvider>();
+    final userId = auth.userId;
     safeSetState(() {
       if (!silent) _isLoading = true;
       _loadFailed = false;
@@ -245,7 +248,8 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
       final outForDelivery = _mine
           .where((o) => o['status'] == 'out_for_delivery')
           .map((o) => o['id'] as String);
-      _locationTracking.syncActiveOrders(userId, outForDelivery);
+      _locationTracking.syncActiveOrders(userId, outForDelivery,
+          isOnline: auth.isOnline);
     } catch (_) {
       if (!silent) safeSetState(() => _loadFailed = true);
     }
@@ -260,7 +264,7 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
       // partner got there first, which is worth saying.
       final claimed = await SupabaseService.client
           .from('orders')
-          .update({'delivery_id': userId, 'status': 'out_for_delivery'})
+          .update({'delivery_id': userId})
           .eq('id', orderId)
           .isFilter('delivery_id', null)
           .select('id');
@@ -275,14 +279,9 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
   Future<void> _markDelivered(String orderId, int deliveryFee) async {
     final l10n = AppLocalizations.of(context);
     final partnerId = context.read<AuthProvider>().userId;
-    try {
-      await SupabaseService.client
-          .from('orders')
-          .update({'status': 'delivered'}).eq('id', orderId);
-    } catch (_) {
-      _tell(l10n.deliveryDashMarkDeliveredFailed);
+    if (!await DeliveryProofService.completeWithDialog(context, orderId))
       return;
-    }
+    // The proof RPC has already completed the order atomically.
     if (deliveryFee > 0) {
       try {
         await SupabaseService.client.from('delivery_earnings').insert({
@@ -297,6 +296,23 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
       }
     }
     _load(silent: true);
+  }
+
+  Future<void> _startDelivery(String orderId) async {
+    final userId = context.read<AuthProvider>().userId;
+    try {
+      final rows = await SupabaseService.client
+          .from('orders')
+          .update({'status': 'out_for_delivery'})
+          .eq('id', orderId)
+          .eq('delivery_id', userId)
+          .eq('status', 'ready_for_pickup')
+          .select('id');
+      if (rows.isEmpty) _tell('This order is no longer waiting for pickup.');
+      _load(silent: true);
+    } catch (_) {
+      _tell('Could not start this delivery.');
+    }
   }
 
   void _navigate(Map<String, dynamic> o) {
@@ -381,10 +397,14 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
   /// Deliveries tab uses, so a chip means the same thing everywhere.
   Widget _statusChip(String status, AppLocalizations l10n) {
     final (label, color) = switch (status) {
-      'ready_for_pickup' => (l10n.deliveryOrdersReadyForPickup,
-          AppConstants.primaryColor),
-      'delivered' => (l10n.deliveryDashDeliveredLegend,
-          AppConstants.successColor),
+      'ready_for_pickup' => (
+          l10n.deliveryOrdersReadyForPickup,
+          AppConstants.primaryColor
+        ),
+      'delivered' => (
+          l10n.deliveryDashDeliveredLegend,
+          AppConstants.successColor
+        ),
       _ => (l10n.deliveryDashOutForDelivery, const Color(0xFF1E88E5)),
     };
     return Container(
@@ -454,16 +474,19 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
               ],
               const SizedBox(width: 8),
               Expanded(
-                child: Pressable(
-                    child: ElevatedButton(
-                  onPressed: () => _markDelivered(
-                    o['id'] as String,
-                    (o['delivery_fee'] as num?)?.toInt() ?? 0,
-                  ),
-                  child: Text(l10n.deliveryDelivered,
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
-                )),
-              ),
+                  child: Pressable(
+                      child: ElevatedButton(
+                onPressed: o['status'] == 'ready_for_pickup'
+                    ? () => _startDelivery(o['id'] as String)
+                    : () => _markDelivered(o['id'] as String,
+                        (o['delivery_fee'] as num?)?.toInt() ?? 0),
+                child: Text(
+                    o['status'] == 'ready_for_pickup'
+                        ? 'Picked up · Start'
+                        : l10n.deliveryDelivered,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              ))),
             ],
           ),
         ],
@@ -620,6 +643,15 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
                   // The provider flips back if the write fails; the screen
                   // explains why the switch just returned.
                   final ok = await auth.setOnlineStatus(v);
+                  if (ok) {
+                    _locationTracking.syncActiveOrders(
+                      auth.userId,
+                      _mine
+                          .where((o) => o['status'] == 'out_for_delivery')
+                          .map((o) => o['id'] as String),
+                      isOnline: v,
+                    );
+                  }
                   if (!ok && mounted) {
                     roleSay(context, l10n.deliveryDashOnlineToggleFailed);
                   }
@@ -721,10 +753,8 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color:
-                              AppConstants.primaryColor.withOpacity(0.12),
-                          borderRadius:
-                              BorderRadius.circular(AppRadius.pill),
+                          color: AppConstants.primaryColor.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                         ),
                         child: Text(
                           date,
@@ -787,8 +817,9 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
                         _OverviewTile(
                           icon: Iconsax.wallet_3,
                           title: l10n.deliveryDashAvailableBalance,
-                          value:
-                              _balance == null ? 'â€”' : formatRupees(_balance!),
+                          value: _balance == null
+                              ? 'â€”'
+                              : formatRupees(_balance!),
                           onTap: () => _goToTab(2),
                         ),
                         _OverviewTile(
@@ -865,6 +896,18 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
                               ),
                             ),
                     ),
+                    if (_activeRuns.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              icon: const Icon(Iconsax.routing),
+                              label: const Text('Optimize multi-order route'),
+                              onPressed: () =>
+                                  _open(const DeliveryRoutePlanScreen()),
+                            )),
+                      ),
                     if (_activeRuns.isEmpty)
                       RoleEmptyNote(
                         icon: Iconsax.truck_fast,
@@ -940,8 +983,7 @@ class _OnlinePill extends StatelessWidget {
           height: 38,
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color:
-                online ? AppConstants.primaryColor : const Color(0xFFD9D9D9),
+            color: online ? AppConstants.primaryColor : const Color(0xFFD9D9D9),
             borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           child: Row(
@@ -1520,10 +1562,7 @@ class _LinePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            color.withOpacity(0.28),
-            color.withOpacity(0.02)
-          ],
+          colors: [color.withOpacity(0.28), color.withOpacity(0.02)],
         ).createShader(Rect.fromLTWH(left, 0, width, size.height)),
     );
     canvas.drawPath(
@@ -1627,8 +1666,7 @@ class _PerformanceCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: value,
                   minHeight: 9,
-                  backgroundColor:
-                      AppConstants.primaryColor.withOpacity(0.12),
+                  backgroundColor: AppConstants.primaryColor.withOpacity(0.12),
                   color: AppConstants.primaryColor,
                 ),
               ),
@@ -1660,4 +1698,3 @@ class _PerformanceCard extends StatelessWidget {
     );
   }
 }
-

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import '../../widgets/app_network_image.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -40,6 +40,9 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
   double? _avgRating;
   int _ratingCount = 0;
   double _netEarnings = 0;
+  String? _storeName;
+  bool? _storeOpen;
+  bool? _storeApproved;
 
   /// Every order the store has had, newest first; the recent list shows
   /// the first few and the chart the last week of them.
@@ -76,6 +79,11 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
           .eq('seller_id', userId)
           .order('created_at', ascending: false)
           .limit(1000);
+      final store = await SupabaseService.client
+          .from('stores')
+          .select('name, is_open, is_approved')
+          .eq('owner_id', userId)
+          .maybeSingle();
 
       final productIds =
           products.map((p) => p['id'] as String).toList(growable: false);
@@ -92,6 +100,9 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
       safeSetState(() {
         _products = List<Map<String, dynamic>>.from(products);
         _orders = List<Map<String, dynamic>>.from(orders);
+        _storeName = store?['name'] as String?;
+        _storeOpen = store?['is_open'] as bool?;
+        _storeApproved = store?['is_approved'] as bool?;
         _orderCount = _orders.length;
         _ratingCount = reviews.length;
         _avgRating = reviews.isEmpty
@@ -229,17 +240,17 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
             children: [
-              Text(
-                l10n.sellerDashHi(auth.userName),
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.sellerDashSub,
-                style: TextStyle(color: Colors.grey[600], fontSize: 13),
+              _SellerWorkspaceHero(
+                storeName: _storeName,
+                greeting: l10n.sellerDashHi(auth.userName),
+                storeOpen: _storeOpen,
+                approved: _storeApproved,
+                onManage: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const StoreProfileScreen(),
+                  ),
+                ).then((_) => _load()),
               ),
               const SizedBox(height: AppSpacing.lg),
               GridView.count(
@@ -298,6 +309,14 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               _WeekSalesCard(sales: _weekSales),
+              const SizedBox(height: AppSpacing.lg),
+              _SellerCopilotCard(
+                lowStock: _lowStockCount,
+                soldOut: _soldOutCount,
+                productCount: _products.length,
+                rating: _avgRating,
+                onTap: () => _goToTab(1),
+              ),
               if (_products.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
                 _CategoryCountCard(counts: _categoryCounts),
@@ -575,8 +594,7 @@ class _StatTile extends StatelessWidget {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: tint.withOpacity(0.12),
-                  borderRadius:
-                      BorderRadius.circular(AppRadius.button - 2),
+                  borderRadius: BorderRadius.circular(AppRadius.button - 2),
                 ),
                 child: Icon(icon, color: tint, size: 22),
               ),
@@ -808,3 +826,218 @@ class _CategoryCountCard extends StatelessWidget {
   }
 }
 
+class _SellerWorkspaceHero extends StatelessWidget {
+  final String? storeName;
+  final String greeting;
+  final bool? storeOpen;
+  final bool? approved;
+  final VoidCallback onManage;
+
+  const _SellerWorkspaceHero({
+    required this.storeName,
+    required this.greeting,
+    required this.storeOpen,
+    required this.approved,
+    required this.onManage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final name = storeName?.trim();
+    final hasStore = name != null && name.isNotEmpty;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF243B55), Color(0xFF3F7EF7)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x263F7EF7),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Iconsax.shop, color: Colors.white70, size: 17),
+              const SizedBox(width: 7),
+              Text(
+                hasStore ? name : 'SELLER WORKSPACE',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11,
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            hasStore ? greeting : 'Set up your store',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 21,
+              height: 1.2,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _SellerStatusPill(
+                icon: storeOpen == true ? Iconsax.shop : Iconsax.shop_remove,
+                label: storeOpen == null
+                    ? 'Store setup needed'
+                    : storeOpen!
+                        ? 'Open for orders'
+                        : 'Currently closed',
+                color: storeOpen == true
+                    ? const Color(0xFFB9F4D2)
+                    : const Color(0xFFFFE3B3),
+              ),
+              _SellerStatusPill(
+                icon: approved == true ? Icons.verified_rounded : Iconsax.clock,
+                label: approved == true ? 'Approved' : 'Approval pending',
+                color: approved == true
+                    ? const Color(0xFFB9F4D2)
+                    : const Color(0xFFFFE3B3),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: onManage,
+            icon: const Icon(Iconsax.edit_2, size: 16),
+            label: Text(hasStore ? 'Manage store' : 'Complete store profile'),
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SellerStatusPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _SellerStatusPill({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.14),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white24),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _SellerCopilotCard extends StatelessWidget {
+  final int lowStock;
+  final int soldOut;
+  final int productCount;
+  final double? rating;
+  final VoidCallback onTap;
+
+  const _SellerCopilotCard(
+      {required this.lowStock,
+      required this.soldOut,
+      required this.productCount,
+      required this.rating,
+      required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final currentRating = rating;
+    final headline = soldOut > 0
+        ? '$soldOut products are out of stock'
+        : lowStock > 0
+            ? '$lowStock products need restocking soon'
+            : currentRating != null && currentRating < 4.0
+                ? 'Review recent customer feedback'
+                : 'Your catalog is in good shape';
+    final detail = soldOut > 0
+        ? 'Restock them to make those listings available again.'
+        : lowStock > 0
+            ? 'A small stock update can prevent missed orders.'
+            : productCount == 0
+                ? 'Add your first product to start selling locally.'
+                : currentRating != null && currentRating < 4.0
+                    ? 'Check product details and recent reviews for improvements.'
+                    : 'Keep prices, photos and availability up to date.';
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: const Color(0xFFF2F6FF),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(Icons.auto_awesome, color: Color(0xFF3F7EF7)),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    const Text('Seller Copilot',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 15)),
+                    const SizedBox(height: 4),
+                    Text(headline,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 2),
+                    Text(detail,
+                        style:
+                            TextStyle(color: Colors.grey[700], fontSize: 12)),
+                  ])),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

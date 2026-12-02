@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
@@ -370,8 +370,46 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
     ];
     return Column(
       children: [
+        if (count('pending') > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Material(
+              color: const Color(0xFFFFF5E8),
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => safeSetState(() => _filter = 'pending'),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(
+                    children: [
+                      const Icon(Iconsax.notification,
+                          color: Color(0xFFB66A12), size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          count('pending') == 1
+                              ? '1 new order needs your attention'
+                              : '${count('pending')} new orders need your attention',
+                          style: const TextStyle(
+                            color: Color(0xFF75440B),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                      const Icon(Iconsax.arrow_right_3,
+                          color: Color(0xFFB66A12), size: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+          padding:
+              EdgeInsets.fromLTRB(16, count('pending') > 0 ? 8 : 12, 16, 6),
           child: Row(
             children: [
               Expanded(
@@ -501,7 +539,8 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                       child: ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: visibleOrders.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.listGap),
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: AppSpacing.listGap),
                         itemBuilder: (context, index) {
                           final o = visibleOrders[index];
                           final id = o['id'] as String;
@@ -611,8 +650,8 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 13,
-                                          color: AppConstants
-                                              .textSecondaryColor,
+                                          color:
+                                              AppConstants.textSecondaryColor,
                                         ),
                                       ),
                                     ),
@@ -633,8 +672,8 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                                     children: [
                                       Icon(Iconsax.location,
                                           size: 14,
-                                          color: AppConstants
-                                              .textSecondaryColor),
+                                          color:
+                                              AppConstants.textSecondaryColor),
                                       const SizedBox(width: 4),
                                       Expanded(
                                         child: Text(
@@ -642,8 +681,8 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                                               '',
                                           style: const TextStyle(
                                             fontSize: 12,
-                                            color: AppConstants
-                                                .textSecondaryColor,
+                                            color:
+                                                AppConstants.textSecondaryColor,
                                           ),
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
@@ -747,4 +786,3 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
     );
   }
 }
-

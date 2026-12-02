@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
@@ -33,6 +33,7 @@ class StoreTheme {
   Color get deep => Color.lerp(tint, accent, 0.3)!;
 
   static const _themes = {
+    'Home': StoreTheme(Color(0xFFFFF7D8), Color(0xFFE65100)),
     'Electronics': StoreTheme(Color(0xFFEDE7FF), Color(0xFF5B3FD0)),
     'Beauty': StoreTheme(Color(0xFFFFE6F0), Color(0xFFC2185B)),
     'Pharmacy': StoreTheme(Color(0xFFE4F6EC), Color(0xFF1E7F4F)),
@@ -80,14 +81,19 @@ class ChipStoreSections extends StatelessWidget {
 
   const ChipStoreSections({super.key, required this.category});
 
+  // Everyday category chips share the Electronics storefront structure. The
+  // earlier per-category layouts made adjacent chip pages feel like separate
+  // products; keep the category-specific palette and content, but use one
+  // predictable page rhythm for featured categories, deals and tiles.
   static const _layouts = {
     'Electronics': _StoreLayout.featured,
-    'Beauty': _StoreLayout.focus,
-    'Gifting': _StoreLayout.gifting,
-    'Pharmacy': _StoreLayout.hero,
-    'Kids': _StoreLayout.deals,
-    'Decor': _StoreLayout.shelfFirst,
-    'Imported': _StoreLayout.shelfFirst,
+    'Home': _StoreLayout.featured,
+    'Beauty': _StoreLayout.featured,
+    'Gifting': _StoreLayout.featured,
+    'Pharmacy': _StoreLayout.featured,
+    'Kids': _StoreLayout.featured,
+    'Decor': _StoreLayout.featured,
+    'Imported': _StoreLayout.featured,
   };
 
   /// Whether [category] has sub-categories with products in them; a chip
@@ -143,7 +149,7 @@ class ChipStoreSections extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final provider = context.watch<ProductProvider>();
     final theme = StoreTheme.of(category);
-    final layout = _layouts[category] ?? _StoreLayout.standard;
+    final layout = _layouts[category] ?? _StoreLayout.featured;
     final width = MediaQuery.sizeOf(context).width;
     final all = provider.allProducts
         .where((p) => provider.inCategoryGroup(p, category))
@@ -583,8 +589,7 @@ class _FeaturedCards extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                         // A hairline in the page's own colour: the cards
                         // should sit on the tint, not be framed by it.
-                        border:
-                            Border.all(color: accent.withOpacity(0.45)),
+                        border: Border.all(color: accent.withOpacity(0.45)),
                       ),
                       child: Stack(
                         fit: StackFit.expand,
@@ -832,4 +837,3 @@ class _Band extends StatelessWidget {
     );
   }
 }
-

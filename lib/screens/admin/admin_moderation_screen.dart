@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
@@ -13,6 +13,8 @@ import 'admin_support_screen.dart';
 import 'admin_return_requests_screen.dart';
 import 'admin_sponsored_slots_screen.dart';
 import '../../widgets/role_common.dart';
+import 'admin_reliability_screen.dart';
+import 'admin_risk_alerts_screen.dart';
 
 /// Hub for the admin's three approval queues, each with a pending-count
 /// badge â€” matches how the seller/delivery "More" screens surface a
@@ -39,6 +41,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
 
   /// Support chats with a message from the account nobody has read.
   int _unreadChats = 0;
+  int _riskAlerts = 0;
 
   @override
   void initState() {
@@ -67,6 +70,8 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
           .from('payout_requests')
           .select('id')
           .eq('status', 'pending');
+      final riskAlerts =
+          await client.from('risk_alerts').select('id').eq('status', 'new');
       // Unread messages from the account itself (not an admin's reply),
       // counted once per chat.
       final unread = await client
@@ -83,6 +88,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
         _openIssues = issues.length;
         _pendingBoosts = boosts.length;
         _pendingPayouts = payouts.length;
+        _riskAlerts = riskAlerts.length;
       });
     } catch (_) {
       safeSetState(() => _loadFailed = true);
@@ -139,6 +145,29 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                   );
                   _load();
                 },
+              ),
+              _QueueTile(
+                icon: Iconsax.shield_tick,
+                title: 'Risk review',
+                subtitle: 'Repeated claims and COD cancellation signals',
+                pendingCount: _riskAlerts,
+                onTap: () async {
+                  await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const AdminRiskAlertsScreen()));
+                  _load();
+                },
+              ),
+              _QueueTile(
+                icon: Iconsax.activity,
+                title: 'Marketplace reliability',
+                subtitle: 'Delivery, cancellation and support indicators',
+                pendingCount: 0,
+                onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const AdminReliabilityScreen())),
               ),
               _QueueTile(
                 icon: Iconsax.chart_2,
@@ -261,4 +290,3 @@ class _QueueTile extends StatelessWidget {
     );
   }
 }
-

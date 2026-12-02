@@ -1,4 +1,4 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
 import 'package:infinity/l10n/app_localizations.dart';
 import '../../widgets/app_network_image.dart';
 
@@ -102,6 +102,14 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
       }
     }).toList();
   }
+
+  int get _activeCount =>
+      _products.where((p) => p['is_active'] as bool? ?? true).length;
+  int get _hiddenCount => _products.length - _activeCount;
+  int get _stockAlertCount => _products.where((p) {
+        final stock = (p['stock'] as num?)?.toInt() ?? 0;
+        return stock <= 5;
+      }).length;
 
   Future<void> _addProduct() async {
     final saved = await Navigator.push<bool>(
@@ -553,6 +561,39 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _CatalogMetric(
+                      label: 'Live',
+                      value: _activeCount,
+                      icon: Iconsax.eye,
+                      tint: const Color(0xFF24845A),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _CatalogMetric(
+                      label: 'Stock alerts',
+                      value: _stockAlertCount,
+                      icon: Iconsax.warning_2,
+                      tint: const Color(0xFFE58A23),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _CatalogMetric(
+                      label: 'Hidden',
+                      value: _hiddenCount,
+                      icon: Iconsax.eye_slash,
+                      tint: const Color(0xFF7A6AA6),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 8),
             Expanded(
               child: products.isEmpty
@@ -570,7 +611,8 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                       child: ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                         itemCount: products.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.listGap),
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: AppSpacing.listGap),
                         itemBuilder: (context, index) {
                           final p = products[index];
                           final stock = (p['stock'] as num?)?.toInt() ?? 0;
@@ -717,8 +759,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                                                   hidden,
                                                   style: const TextStyle(
                                                     fontSize: 11,
-                                                    fontWeight:
-                                                        FontWeight.w600,
+                                                    fontWeight: FontWeight.w600,
                                                     color: AppConstants
                                                         .textSecondaryColor,
                                                   ),
@@ -796,3 +837,47 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
   }
 }
 
+class _CatalogMetric extends StatelessWidget {
+  final String label;
+  final int value;
+  final IconData icon;
+  final Color tint;
+
+  const _CatalogMetric({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.tint,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: context.tokens.border),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 17, color: tint),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('$value',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 16)),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 10, color: context.tokens.textSecondary)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+}

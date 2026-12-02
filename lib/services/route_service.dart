@@ -10,8 +10,10 @@ class RoadRoute {
   final List<ll.LatLng> points;
   final double meters;
   final double seconds;
+  final List<double> legSeconds;
 
-  const RoadRoute(this.points, this.meters, this.seconds);
+  const RoadRoute(this.points, this.meters, this.seconds,
+      {this.legSeconds = const []});
 }
 
 /// Road routes from OSRM (OpenStreetMap's routing engine), on the same map
@@ -28,10 +30,16 @@ class RouteService {
   /// The route from [from] to [to], or null when it couldn't be worked out
   /// (offline, server busy) — the caller falls back to a straight line.
   static Future<RoadRoute?> fetch(ll.LatLng from, ll.LatLng to) async {
+    return fetchWaypoints([from, to]);
+  }
+
+  /// Road route through each stop in the supplied order (first point is the
+  /// rider, remaining points are optimized pickup/drop-off stops).
+  static Future<RoadRoute?> fetchWaypoints(List<ll.LatLng> points) async {
+    if (points.length < 2) return null;
     final url = Uri.parse(
-      '$_base/${from.longitude},${from.latitude};'
-      '${to.longitude},${to.latitude}'
-      '?overview=full&geometries=geojson',
+      '$_base/${points.map((p) => '${p.longitude},${p.latitude}').join(';')}'
+      '?overview=full&geometries=geojson&steps=false',
     );
     try {
       final response = await http.get(url).timeout(const Duration(seconds: 10));
@@ -50,6 +58,9 @@ class RouteService {
         coords,
         (route['distance'] as num).toDouble(),
         (route['duration'] as num).toDouble(),
+        legSeconds: (route['legs'] as List? ?? const [])
+            .map((leg) => ((leg as Map)['duration'] as num).toDouble())
+            .toList(),
       );
     } catch (e) {
       debugPrint('Route lookup failed: $e');

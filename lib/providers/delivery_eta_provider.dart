@@ -75,6 +75,28 @@ class DeliveryEtaProvider extends ChangeNotifier {
 
   String? get storeName => _storeName;
 
+  /// A cart can contain products from several stores. Estimate each seller
+  /// independently so the customer can see split fulfillment before paying.
+  String sellerEstimateLabel(String sellerId) {
+    if (_lat == null || _lng == null) return 'Add a delivery location for ETA';
+    final stores = _stores
+        .where((s) =>
+            s.ownerId == sellerId &&
+            (s.approved || _sellersWithProducts.contains(sellerId)))
+        .toList();
+    if (stores.isEmpty) return 'Store delivery is not available';
+    stores.sort((a, b) => _haversineKm(_lat!, _lng!, a.lat, a.lng)
+        .compareTo(_haversineKm(_lat!, _lng!, b.lat, b.lng)));
+    final store = stores.first;
+    final distance = _haversineKm(_lat!, _lng!, store.lat, store.lng);
+    if (store.radiusKm > 0 && distance > store.radiusKm) {
+      return '${store.name}: outside delivery area';
+    }
+    final ride = distance * _roadFactor / _kmPerHour * 60;
+    final minutes = math.max(10, (packingMinutes + ride).ceil());
+    return '${store.name}: about $minutes min';
+  }
+
   /// "12 minutes", or null while it can't be worked out.
   String? get label => _status == DeliveryStatus.ok && _minutes != null
       ? '$_minutes ${_minutes == 1 ? 'minute' : 'minutes'}'

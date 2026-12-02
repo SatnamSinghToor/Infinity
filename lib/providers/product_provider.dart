@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
@@ -23,51 +24,34 @@ class HomeChip {
 /// The Home strip is its own fixed list of storefronts, separate from the
 /// Categories tab (which follows the category tree in the database).
 const homeChips = [
-  HomeChip('All', LucideIcons300.layoutGrid,
-      accent: Color(0xFFF97316)),
+  HomeChip('All', LucideIcons300.layoutGrid, accent: Color(0xFFF97316)),
   // The full festive storefront lives on this Home tab. It is built with
   // Flutter widgets in lib/diwali/ and needs no products from the backend.
-  HomeChip('Diwali', LucideIcons300.sparkles,
-      accent: Color(0xFFA80B4B)),
+  HomeChip('Diwali', LucideIcons300.sparkles, accent: Color(0xFFA80B4B)),
   // The other festival storefronts: same pattern, one folder each under lib/.
-  HomeChip('Holi', LucideIcons300.sparkles,
-      accent: Color(0xFFE91E63)),
-  HomeChip('Navratri', LucideIcons300.sparkles,
-      accent: Color(0xFFC62828)),
+  HomeChip('Holi', LucideIcons300.sparkles, accent: Color(0xFFE91E63)),
+  HomeChip('Navratri', LucideIcons300.sparkles, accent: Color(0xFFC62828)),
   HomeChip('Ganesh Chaturthi', LucideIcons300.sparkles,
       accent: Color(0xFFFFE65100)),
-  HomeChip('Janmashtami', LucideIcons300.sparkles,
-      accent: Color(0xFF0D47A1)),
+  HomeChip('Janmashtami', LucideIcons300.sparkles, accent: Color(0xFF0D47A1)),
   HomeChip('Raksha Bandhan', LucideIcons300.sparkles,
       accent: Color(0xFFC2185B)),
-  HomeChip('Eid', LucideIcons300.sparkles,
-      accent: Color(0xFF1B5E20)),
-  HomeChip('Christmas', LucideIcons300.sparkles,
-      accent: Color(0xFFC62828)),
+  HomeChip('Eid', LucideIcons300.sparkles, accent: Color(0xFF1B5E20)),
+  HomeChip('Christmas', LucideIcons300.sparkles, accent: Color(0xFFC62828)),
   HomeChip('Makar Sankranti', LucideIcons300.sparkles,
       accent: Color(0xFFF57C00)),
-  HomeChip('Onam', LucideIcons300.sparkles,
-      accent: Color(0xFF2E7D32)),
-  HomeChip('Baisakhi', LucideIcons300.sparkles,
-      accent: Color(0xFFD84315)),
+  HomeChip('Onam', LucideIcons300.sparkles, accent: Color(0xFF2E7D32)),
+  HomeChip('Baisakhi', LucideIcons300.sparkles, accent: Color(0xFFD84315)),
   HomeChip('Maha Shivratri', LucideIcons300.sparkles,
       accent: Color(0xFF3949AB)),
-  HomeChip('Festival', LucideIcons300.sparkles,
-      accent: Color(0xFF8B5CF6)),
-  HomeChip('Electronics', LucideIcons300.smartphone,
-      accent: Color(0xFF3B82F6)),
-  HomeChip('Beauty', LucideIcons300.brush,
-      accent: Color(0xFFEC4899)),
-  HomeChip('Pharmacy', LucideIcons300.cross,
-      accent: Color(0xFF10B981)),
-  HomeChip('Gifting', LucideIcons300.gift,
-      accent: Color(0xFFEF4444)),
-  HomeChip('Decor', LucideIcons300.home,
-      accent: Color(0xFF14B8A6)),
-  HomeChip('Kids', LucideIcons300.smile,
-      accent: Color(0xFFA855F7)),
-  HomeChip('Imported', LucideIcons300.plane,
-      accent: Color(0xFF0EA5E9)),
+  HomeChip('Festival', LucideIcons300.sparkles, accent: Color(0xFF8B5CF6)),
+  HomeChip('Electronics', LucideIcons300.smartphone, accent: Color(0xFF3B82F6)),
+  HomeChip('Beauty', LucideIcons300.brush, accent: Color(0xFFEC4899)),
+  HomeChip('Pharmacy', LucideIcons300.cross, accent: Color(0xFF10B981)),
+  HomeChip('Gifting', LucideIcons300.gift, accent: Color(0xFFEF4444)),
+  HomeChip('Decor', LucideIcons300.home, accent: Color(0xFF14B8A6)),
+  HomeChip('Kids', LucideIcons300.smile, accent: Color(0xFFA855F7)),
+  HomeChip('Imported', LucideIcons300.plane, accent: Color(0xFF0EA5E9)),
 ];
 
 class ProductProvider extends ChangeNotifier {
@@ -79,6 +63,8 @@ class ProductProvider extends ChangeNotifier {
 
   // Set when the last load from the backend failed (offline, server error).
   bool _loadFailed = false;
+  StreamSubscription<List<Map<String, dynamic>>>? _productsWatch;
+  Timer? _inventoryDebounce;
 
   // Nothing is shown until it has really been loaded — no placeholder
   // products or categories.
@@ -109,7 +95,29 @@ class ProductProvider extends ChangeNotifier {
   /// the network — and nothing is left ticking — until someone asks for a
   /// [reload].
   ProductProvider({bool autoload = true}) {
-    if (autoload) _loadFromSupabase();
+    if (autoload) {
+      _loadFromSupabase();
+      _watchInventory();
+    }
+  }
+
+  void _watchInventory() {
+    _productsWatch = SupabaseService.client
+        .from('products')
+        .stream(primaryKey: ['id']).listen((_) {
+      _inventoryDebounce?.cancel();
+      _inventoryDebounce = Timer(
+        const Duration(milliseconds: 350),
+        () => _loadFromSupabase(silent: true),
+      );
+    }, onError: (Object e) => debugPrint('Inventory realtime failed: $e'));
+  }
+
+  @override
+  void dispose() {
+    _inventoryDebounce?.cancel();
+    _productsWatch?.cancel();
+    super.dispose();
   }
 
   bool get isLoading => _isLoading;
@@ -200,10 +208,10 @@ class ProductProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _loadFromSupabase() async {
-    _isLoading = true;
+  Future<void> _loadFromSupabase({bool silent = false}) async {
+    if (!silent) _isLoading = true;
     _loadFailed = false;
-    notifyListeners();
+    if (!silent) notifyListeners();
 
     try {
       final client = SupabaseService.client;
@@ -309,7 +317,7 @@ class ProductProvider extends ChangeNotifier {
       debugPrint('Supabase product load failed: $e');
     }
 
-    _isLoading = false;
+    if (!silent) _isLoading = false;
     notifyListeners();
   }
 

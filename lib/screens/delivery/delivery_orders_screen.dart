@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../services/supabase_service.dart';
+import '../../services/delivery_proof_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/format.dart';
 import '../../utils/launch_actions.dart';
@@ -218,7 +219,7 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
       // is a different story from a network failure.
       final claimed = await SupabaseService.client
           .from('orders')
-          .update({'delivery_id': userId, 'status': 'out_for_delivery'})
+          .update({'delivery_id': userId})
           .eq('id', orderId)
           .isFilter('delivery_id', null)
           .select('id');
@@ -236,16 +237,9 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
   Future<void> _markDelivered(String orderId, int deliveryFee) async {
     final l10n = AppLocalizations.of(context);
     final partnerId = context.read<AuthProvider>().userId;
-    try {
-      await SupabaseService.client
-          .from('orders')
-          .update({'status': 'delivered'}).eq('id', orderId);
-    } catch (_) {
-      if (mounted) {
-        roleSay(context, l10n.deliveryOrdersMarkDeliveredFailed);
-      }
+    if (!await DeliveryProofService.completeWithDialog(context, orderId))
       return;
-    }
+    // The proof RPC has already completed the order atomically.
     if (deliveryFee > 0) {
       try {
         await SupabaseService.client.from('delivery_earnings').insert({
@@ -264,6 +258,24 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
       }
     }
     _load();
+  }
+
+  Future<void> _startDelivery(String orderId) async {
+    final userId = context.read<AuthProvider>().userId;
+    try {
+      final rows = await SupabaseService.client
+          .from('orders')
+          .update({'status': 'out_for_delivery'})
+          .eq('id', orderId)
+          .eq('delivery_id', userId)
+          .eq('status', 'ready_for_pickup')
+          .select('id');
+      if (rows.isEmpty && mounted)
+        roleSay(context, 'This order is no longer waiting for pickup.');
+      _load();
+    } catch (_) {
+      if (mounted) roleSay(context, 'Could not start this delivery.');
+    }
   }
 
   Future<void> _call(String? phone) async {
@@ -328,7 +340,8 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
     final all = <(Map<String, dynamic>, String)>[
       for (final o in _available) (o, 'ready_for_pickup'),
       for (final o in _mine)
-        if (o['status'] != 'cancelled') (o, 'out_for_delivery'),
+        if (o['status'] != 'cancelled')
+          (o, o['status'] as String? ?? 'out_for_delivery'),
       for (final o in _history) (o, 'delivered'),
     ];
     all.sort((a, b) => ((b.$1['created_at'] as String?) ?? '')
@@ -636,12 +649,14 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
                   child: isMine
                       ? Pressable(
                           child: ElevatedButton(
-                            onPressed: () => _markDelivered(
-                              o['id'] as String,
-                              (o['delivery_fee'] as num?)?.toInt() ?? 0,
-                            ),
+                            onPressed: stage == 'ready_for_pickup'
+                                ? () => _startDelivery(o['id'] as String)
+                                : () => _markDelivered(o['id'] as String,
+                                    (o['delivery_fee'] as num?)?.toInt() ?? 0),
                             child: Text(
-                              l10n.deliveryDelivered,
+                              stage == 'ready_for_pickup'
+                                  ? 'Picked up · Start'
+                                  : l10n.deliveryDelivered,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -825,4 +840,3 @@ class _DeliveryOrdersScreenState extends State<DeliveryOrdersScreen> {
     );
   }
 }
-
