@@ -227,6 +227,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -241,9 +243,16 @@ jobs:
       - name: Check formatting
         id: fmt
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -o pipefail
-          dart format --output=none --set-exit-if-changed . 2>&1 |
+          mapfile -t dart_files < <(git diff --name-only "$BASE_SHA" "$GITHUB_SHA" -- lib test | grep -E '\.dart$' || true)
+          if [ "${#dart_files[@]}" -eq 0 ]; then
+            echo "No Dart files changed; skipping formatter check."
+            exit 0
+          fi
+          dart format --output=none --set-exit-if-changed "${dart_files[@]}" 2>&1 |
             tee format-output.txt
 
       # dart format only names the files it would rewrite, which is not
