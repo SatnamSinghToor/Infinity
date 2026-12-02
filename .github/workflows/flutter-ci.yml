@@ -22,6 +22,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # The runner's default JDK has moved past what this Gradle wrapper can
+      # parse ("Unsupported class file major version"), so the build pins the
+      # Java the app actually targets. Gradle 8.12.1 wants 17–21; the app's
+      # compileOptions say 17.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -239,6 +249,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # The runner's default JDK has moved past what this Gradle wrapper can
+      # parse ("Unsupported class file major version"), so the build pins the
+      # Java the app actually targets. Gradle 8.12.1 wants 17–21; the app's
+      # compileOptions say 17.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -304,6 +324,16 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # The runner's default JDK has moved past what this Gradle wrapper can
+      # parse ("Unsupported class file major version"), so the build pins the
+      # Java the app actually targets. Gradle 8.12.1 wants 17–21; the app's
+      # compileOptions say 17.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -385,6 +415,16 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # The runner's default JDK has moved past what this Gradle wrapper can
+      # parse ("Unsupported class file major version"), so the build pins the
+      # Java the app actually targets. Gradle 8.12.1 wants 17–21; the app's
+      # compileOptions say 17.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
