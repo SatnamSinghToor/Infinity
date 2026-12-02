@@ -198,7 +198,8 @@ Map<String, dynamic> _row({
     'delivery_address': '12 Main Street, Ludhiana',
     'created_at': '2026-09-20T10:30:00Z',
     'delivery_id': 'del-9',
-    'order_items': items ??
+    'order_items':
+        items ??
         [
           {
             'quantity': 2,
@@ -221,4 +222,3 @@ Map<String, dynamic> _row({
   if (walletUsed != null) row['wallet_used'] = walletUsed;
   return row;
 }
-
