@@ -207,6 +207,10 @@ jobs:
             while IFS= read -r line; do echo "::error::${line}"; done
           grep "Duplicate class" apk-build.txt | sort -u | head -20 |
             while IFS= read -r line; do echo "::error::${line}"; done
+          # A Kotlin/Java compile error reads `e: file:line: message`; those
+          # lines are what the fix needs, and they sit far from the summary.
+          grep -E "^e: |^w: .*deprecat" apk-build.txt | head -30 |
+            while IFS= read -r line; do echo "::error::KOTLIN ${line}"; done
 
       # The debug APK is for one thing: somebody downloads it and puts it on a
       # phone, today. A day is long enough for that, and the short retention is
