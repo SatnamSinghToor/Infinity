@@ -10,6 +10,7 @@ import 'admin_categories_screen.dart';
 import 'admin_festivals_screen.dart';
 import 'admin_moderation_screen.dart';
 import 'admin_order_issues_screen.dart';
+import 'admin_orders_screen.dart';
 import 'admin_payouts_screen.dart';
 import 'admin_reliability_screen.dart';
 import 'admin_return_requests_screen.dart';
@@ -142,7 +143,7 @@ class _AdminModulesHubScreenState extends State<AdminModulesHubScreen> {
       subtitle: 'Order Replay, root-cause tagging & per-order P&L',
       icon: Iconsax.receipt_item,
       color: const Color(0xFFDC2626),
-      screenBuilder: () => const AdminOrderIssuesScreen(),
+      screenBuilder: () => const AdminOrdersScreen(),
       standardFeatures: const [
         'Order list with status, date, vendor, rider & payment filters',
         'Order details, timeline & live tracking',
