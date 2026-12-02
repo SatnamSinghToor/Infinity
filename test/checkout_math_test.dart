@@ -107,7 +107,9 @@ void main() {
 
     test('reaches the server and the payment the same way', () {
       expect(
-          read('lib/providers/order_provider.dart'), contains("'p_tip': tip"));
+        read('lib/providers/order_provider.dart'),
+        contains("'p_tip': tip"),
+      );
       expect(read('lib/services/payment_service.dart'), contains("'tip': tip"));
       final cart = read('lib/screens/cart_screen.dart');
       expect(cart, contains('tip: _tip,'));
@@ -131,10 +133,10 @@ void main() {
     test('a coupon the server left out is caught', () {
       const subtotal = 500.0;
       const deliveryFee = 29.0;
-      final discount = couponDiscountFor(
-        const {'discount_percent': 10, 'max_discount': 100},
-        subtotal,
-      );
+      final discount = couponDiscountFor(const {
+        'discount_percent': 10,
+        'max_discount': 100,
+      }, subtotal);
       final promised = payableTotalFor(
         subtotal: subtotal,
         deliveryFee: deliveryFee,
@@ -151,7 +153,10 @@ void main() {
 
   test('the cart and checkout promise with the shared arithmetic', () {
     final cart = read('lib/screens/cart_screen.dart');
-    expect(cart, contains('couponDiscountFor(_appliedCoupon, cart.totalAmount)'));
+    expect(
+      cart,
+      contains('couponDiscountFor(_appliedCoupon, cart.totalAmount)'),
+    );
     expect(cart, contains('walletUseFor('));
     expect(cart, contains('final total = payableTotalFor('));
 
@@ -183,4 +188,3 @@ void main() {
     expect(checkout, contains('final totalNotice = this.totalNotice;'));
   });
 }
-

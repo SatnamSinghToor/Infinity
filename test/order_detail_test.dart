@@ -127,8 +127,8 @@ void main() {
     // The delivery row says FREE only when there is nothing to charge.
     expect(screen, contains('l10n.orderDetailFree'));
     expect(screen, contains('isGreen: order.deliveryFee <= 0'));
-    // The heading is the order's own status, not a fixed "Order Placed".
-    expect(screen, contains('l10n.orderDetailStatusWith(order.statusLabel)'));
+    // The status row uses the order's own status, not a fixed label.
+    expect(screen, contains('l10n.orderDetailStatusLabel, order.statusLabel'));
     expect(screen, isNot(contains("'Order Placed'")));
     final arb = read('lib/l10n/app_en.arb');
     expect(arb, contains('Wallet Applied'));
