@@ -156,7 +156,9 @@ class _AdminBgRemovalScreenState extends State<AdminBgRemovalScreen> {
 
     return Scaffold(
       backgroundColor: AppConstants.backgroundColor,
-      appBar: const GradientAppBar(title: 'Batch Background Removal'),
+      appBar: GradientAppBar(
+        title: const Text('Batch Background Removal'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
