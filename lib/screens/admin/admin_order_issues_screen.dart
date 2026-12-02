@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
@@ -44,6 +44,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
       final rows = await SupabaseService.client
           .from('order_issues')
           .select()
+          .order('priority', ascending: true)
           .order('created_at', ascending: false);
       safeSetState(() => _issues = List<Map<String, dynamic>>.from(rows));
     } catch (_) {
@@ -171,6 +172,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                     final i = _issues[index];
                     final id = i['id'] as String;
                     final status = i['status'] as String? ?? 'open';
+                    final priority = i['priority'] as String? ?? 'normal';
                     final isUpdating = _updatingIds.contains(id);
 
                     return RoleCard(
@@ -197,6 +199,25 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Row(children: [
+                            RoleStatusChip(
+                              label:
+                                  '${priority.toUpperCase()} · ${i['category'] ?? 'general'}',
+                              color: priority == 'high'
+                                  ? AppConstants.dangerColor
+                                  : AppConstants.primaryColor,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                                child: Text(
+                              i['sla_due_at'] == null
+                                  ? 'SLA not set'
+                                  : 'Due ${DateTime.tryParse(i['sla_due_at'] as String)?.toLocal().toString().substring(0, 16) ?? 'soon'}',
+                              style: TextStyle(
+                                  fontSize: 11, color: Colors.grey[600]),
+                            )),
+                          ]),
                           if ((i['description'] as String?)?.isNotEmpty ==
                               true) ...[
                             const SizedBox(height: AppSpacing.sm),
@@ -266,4 +287,3 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
     );
   }
 }
-

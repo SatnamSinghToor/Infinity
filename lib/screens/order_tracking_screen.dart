@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
@@ -351,6 +351,7 @@ class _LiveTrackingMapState extends State<_LiveTrackingMap> {
   ll.LatLng? _from;
   ll.LatLng? _to;
   DateTime? _updatedAt;
+  int? _etaMinutes;
   bool _mapReady = false;
 
   /// Re-draws the "Xs ago" badge; the position itself arrives by stream.
@@ -379,6 +380,7 @@ class _LiveTrackingMapState extends State<_LiveTrackingMap> {
     _updatedAt =
         DateTime.tryParse(row['updated_at'] as String? ?? '')?.toLocal() ??
             DateTime.now();
+    _etaMinutes = (row['eta_minutes'] as num?)?.toInt();
     if (_to == next) return;
     _from = _to ?? next;
     _to = next;
@@ -520,6 +522,20 @@ class _LiveTrackingMapState extends State<_LiveTrackingMap> {
                     ),
                   ),
                 ),
+                if (_etaMinutes != null)
+                  Positioned(
+                    right: 10,
+                    top: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: Text('ETA · $_etaMinutes min',
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                  ),
               ],
             );
           },
@@ -569,8 +585,7 @@ class _RiderCardState extends State<_RiderCard> {
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor:
-                    AppConstants.primaryColor.withOpacity(0.12),
+                backgroundColor: AppConstants.primaryColor.withOpacity(0.12),
                 child: const Icon(Iconsax.truck_fast,
                     color: AppConstants.primaryColor),
               ),
@@ -622,4 +637,3 @@ class _RiderCardState extends State<_RiderCard> {
     );
   }
 }
-

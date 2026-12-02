@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'app_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../providers/order_provider.dart';
 import '../providers/product_provider.dart';
+import '../providers/wishlist_provider.dart';
 import '../screens/category_listing_screen.dart';
 import '../screens/orders_screen.dart';
 import '../screens/product_detail_screen.dart';
@@ -46,6 +47,29 @@ class HomeAllSections {
           if (p.isAvailable && (p.imageUrl ?? '').isNotEmpty) p,
     ];
 
+    // Lightweight on-device personalization: order history seeds a category
+    // preference, then wishlist categories and highly rated in-stock items
+    // fill the shelf. No recommendation data leaves the device.
+    final preferredCategories = <String>{
+      for (final p in buyAgain) p.category.toLowerCase(),
+      for (final p in context.watch<WishlistProvider>().wishlistedProducts)
+        p.category.toLowerCase(),
+    };
+    final pickedForYou = provider.allProducts
+        .where((p) =>
+            p.isAvailable &&
+            (p.imageUrl ?? '').isNotEmpty &&
+            !buyAgain.any((b) => b.id == p.id))
+        .toList()
+      ..sort((a, b) {
+        int score(Product p) =>
+            (preferredCategories.contains(p.category.toLowerCase()) ? 100 : 0) +
+            (p.rating * 10).round() +
+            (p.discountPercent > 0 ? 8 : 0) +
+            (p.stock > 0 && p.stock <= 10 ? 3 : 0);
+        return score(b).compareTo(score(a));
+      });
+
     return [
       // The top padding of the box this used to be.
       const SliverToBoxAdapter(child: SizedBox(height: 6)),
@@ -60,6 +84,15 @@ class HomeAllSections {
           MaterialPageRoute(builder: (_) => const OrdersScreen()),
         ),
       ),
+      if (pickedForYou.length >= 3)
+        ...ProductShelf.slivers(
+          context,
+          title: 'Picked for you',
+          subtitle: 'Based on your shopping and popular local picks',
+          products: pickedForYou.take(6).toList(),
+          minCount: 3,
+          onSeeAll: () => _seeAll(context, groups.first.name),
+        ),
       ..._Bestsellers.slivers(context, groups),
       for (final group in groups)
         if (group.subs.isNotEmpty)
@@ -274,8 +307,7 @@ class _CollageCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color:
-                                const Color(0xFFEEF1F8).withOpacity(0.95),
+                            color: const Color(0xFFEEF1F8).withOpacity(0.95),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
@@ -586,4 +618,3 @@ class _SeeAllTile extends StatelessWidget {
     );
   }
 }
-

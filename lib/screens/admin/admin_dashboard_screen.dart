@@ -43,6 +43,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _orderCount = 0;
   int _todayOrders = 0;
   int _todayRevenue = 0;
+  List<double> _weeklyRevenue = List<double>.filled(7, 0);
+  int _stalePendingOrders = 0;
   Map<String, int> _roleCounts = {};
   List<Map<String, dynamic>> _recentOrders = [];
 
@@ -85,13 +87,41 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       final endOfDay = startOfDay.add(const Duration(days: 1));
       final todayOrdersResult = await client
           .from('orders')
-          .select('id, total_amount')
+          .select('id, total_amount, status')
           .gte('created_at', startOfDay.toIso8601String())
           .lt('created_at', endOfDay.toIso8601String());
       int todayRevenue = 0;
       for (final o in todayOrdersResult) {
+        if (o['status'] == 'cancelled') continue;
         todayRevenue += (o['total_amount'] as num?)?.toInt() ?? 0;
       }
+
+      // Seven-day trend and operationally stale orders.
+      final weekStart =
+          DateUtils.dateOnly(now).subtract(const Duration(days: 6));
+      final weekRows = await client
+          .from('orders')
+          .select('total_amount, created_at, status')
+          .gte('created_at', weekStart.toIso8601String());
+      final weeklyRevenue = List<double>.filled(7, 0);
+      for (final row in weekRows) {
+        if (row['status'] == 'cancelled') continue;
+        final at = DateTime.tryParse(row['created_at'] as String? ?? '');
+        if (at == null) continue;
+        final ago = DateUtils.dateOnly(now)
+            .difference(DateUtils.dateOnly(at.toLocal()))
+            .inDays;
+        if (ago >= 0 && ago < 7) {
+          weeklyRevenue[6 - ago] +=
+              (row['total_amount'] as num?)?.toDouble() ?? 0;
+        }
+      }
+      final stale = await client
+          .from('orders')
+          .select('id')
+          .eq('status', 'pending')
+          .lt('created_at',
+              now.subtract(const Duration(hours: 24)).toIso8601String());
 
       // Recent orders (last 10)
       final recent = await client
@@ -129,6 +159,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         _orderCount = orderCount;
         _todayOrders = todayOrdersResult.length;
         _todayRevenue = todayRevenue;
+        _weeklyRevenue = weeklyRevenue;
+        _stalePendingOrders = stale.length;
         _roleCounts = {'seller': sellerCount, 'delivery': deliveryCount};
         _recentOrders = List<Map<String, dynamic>>.from(recent);
         _pendingReturns = returns.length;
@@ -157,9 +189,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   void _goToTab(int index) {
     if (index == 0) return;
-    final screen = index == 1
-        ? const AdminUsersScreen()
-        : const AdminModerationScreen();
+    final screen =
+        index == 1 ? const AdminUsersScreen() : const AdminModerationScreen();
     Navigator.push(context, MaterialPageRoute(builder: (_) => screen))
         .then((_) => _load());
   }
@@ -180,7 +211,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       extendBody: true,
       appBar: GradientAppBar(
         title: Text(l10n.adminDashTitle,
-            maxLines: 1, overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: AppType.appBarTitle.copyWith(color: tokens.textPrimary)),
         centerTitle: true,
         actions: [
@@ -310,6 +342,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
               ),
 
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                sliver: SliverToBoxAdapter(
+                  child: _AdminOperationsCard(
+                    weeklyRevenue: _weeklyRevenue,
+                    staleOrders: _stalePendingOrders,
+                    openIssues: _openIssues,
+                    pendingPayouts: _pendingPayouts,
+                  ),
+                ),
+              ),
+
               // Quick Actions
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -319,7 +363,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     children: [
                       Text(
                         l10n.adminDashQuickActions,
-                        style: AppType.heading.copyWith(color: tokens.textPrimary),
+                        style:
+                            AppType.heading.copyWith(color: tokens.textPrimary),
                       ),
                       const SizedBox(height: 12),
                       _QuickActionsGrid(onActionTap: _navigateToScreen),
@@ -341,10 +386,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           children: [
                             Text(
                               l10n.adminModerationTitle,
-                              style: AppType.heading.copyWith(color: tokens.textPrimary),
+                              style: AppType.heading
+                                  .copyWith(color: tokens.textPrimary),
                             ),
                             TextButton(
-                              onPressed: () => _navigateToScreen(const AdminModerationScreen()),
+                              onPressed: () => _navigateToScreen(
+                                  const AdminModerationScreen()),
                               child: Text(
                                 l10n.commonViewAll,
                                 style: TextStyle(
@@ -385,7 +432,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     icon: Iconsax.category,
                     title: l10n.adminDashCategories,
                     subtitle: l10n.adminDashCategoriesSub,
-                    onTap: () => _navigateToScreen(const AdminCategoriesScreen()),
+                    onTap: () =>
+                        _navigateToScreen(const AdminCategoriesScreen()),
                   ),
                 ),
               ),
@@ -402,7 +450,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         children: [
                           Text(
                             l10n.adminDashRecentOrders,
-                            style: AppType.heading.copyWith(color: tokens.textPrimary),
+                            style: AppType.heading
+                                .copyWith(color: tokens.textPrimary),
                           ),
                           TextButton(
                             onPressed: () {
@@ -516,7 +565,8 @@ class _StatCard extends StatelessWidget {
               ),
               if (trend != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: (trendPositive ? tokens.success : tokens.danger)
                         .withOpacity(0.12),
@@ -1066,8 +1116,7 @@ class _RecentOrderCard extends StatelessWidget {
         } else if (diff.inDays < 7) {
           formattedDate = '${diff.inDays}d ago';
         } else {
-          formattedDate =
-              '${date.day}/${date.month}/${date.year}';
+          formattedDate = '${date.day}/${date.month}/${date.year}';
         }
       } catch (_) {
         formattedDate = '';
@@ -1153,3 +1202,97 @@ class _RecentOrderCard extends StatelessWidget {
   }
 }
 
+class _AdminOperationsCard extends StatelessWidget {
+  final List<double> weeklyRevenue;
+  final int staleOrders;
+  final int openIssues;
+  final int pendingPayouts;
+
+  const _AdminOperationsCard(
+      {required this.weeklyRevenue,
+      required this.staleOrders,
+      required this.openIssues,
+      required this.pendingPayouts});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final peak = weeklyRevenue.fold<double>(1, (a, b) => a > b ? a : b);
+    final labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final today = DateTime.now();
+    final start = DateUtils.dateOnly(today).subtract(const Duration(days: 6));
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+          color: tokens.card,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: tokens.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Operations · 7-day revenue',
+            style: AppType.heading.copyWith(color: tokens.textPrimary)),
+        const SizedBox(height: 14),
+        SizedBox(
+            height: 74,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              for (var i = 0; i < weeklyRevenue.length; i++)
+                Expanded(
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                  child: Align(
+                                      alignment: Alignment.bottomCenter,
+                                      child: FractionallySizedBox(
+                                          heightFactor:
+                                              (weeklyRevenue[i] / peak)
+                                                  .clamp(0.08, 1)
+                                                  .toDouble(),
+                                          child: Container(
+                                              decoration: BoxDecoration(
+                                                  color: tokens.primary,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          5)))))),
+                              const SizedBox(height: 5),
+                              Text(
+                                  labels[(start.add(Duration(days: i)).weekday -
+                                          1) %
+                                      7],
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      color: tokens.textSecondary)),
+                            ]))),
+            ])),
+        const SizedBox(height: 14),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          _OpsPill(label: '$staleOrders pending >24h', alert: staleOrders > 0),
+          _OpsPill(label: '$openIssues open issues', alert: openIssues > 0),
+          _OpsPill(
+              label: '$pendingPayouts payouts queued',
+              alert: pendingPayouts > 0),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _OpsPill extends StatelessWidget {
+  final String label;
+  final bool alert;
+  const _OpsPill({required this.label, required this.alert});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+            color: alert ? const Color(0xFFFFF1E9) : const Color(0xFFEAF7EF),
+            borderRadius: BorderRadius.circular(20)),
+        child: Text(label,
+            style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color:
+                    alert ? const Color(0xFFB8561D) : const Color(0xFF237A4B))),
+      );
+}

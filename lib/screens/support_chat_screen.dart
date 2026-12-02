@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
@@ -38,6 +38,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
   /// with nothing in it.
   bool _loadFailed = false;
   bool _sending = false;
+  final List<Map<String, dynamic>> _assistantMessages = [];
   StreamSubscription<List<Map<String, dynamic>>>? _watch;
 
   late final String _me = context.read<AuthProvider>().userId;
@@ -138,6 +139,23 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     safeSetState(() => _sending = false);
   }
 
+  void _askAssistant(String topic) {
+    final key = topic.toLowerCase();
+    final answer = key.contains('track')
+        ? 'Open Orders in your profile and choose an order to see its live status and delivery updates.'
+        : key.contains('cancel')
+            ? 'Open the order details page. If cancellation is still available, you can cancel there; otherwise contact our support team.'
+            : key.contains('return')
+                ? 'Open the delivered order and choose Return or Report an issue. The available options depend on the item and order status.'
+                : 'Check the payment status in Order details. If you were charged but the order is missing, share the payment reference with our support team.';
+    safeSetState(() => _assistantMessages.add({
+          'assistant': true,
+          'body': answer,
+          'created_at': DateTime.now().toIso8601String(),
+        }));
+    _toBottom();
+  }
+
   static String _two(int n) => n.toString().padLeft(2, '0');
 
   String _time(DateTime t) {
@@ -181,7 +199,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
 
   Widget _bubble(Map<String, dynamic> m) {
     final tokens = context.tokens;
-    final mine = m['sender_id'] == _me;
+    final assistant = m['assistant'] == true;
+    final mine = !assistant && m['sender_id'] == _me;
     final read = m['read_at'] != null;
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
@@ -212,6 +231,12 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (assistant) ...[
+                const Text('Infinity quick help',
+                    style:
+                        TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                const SizedBox(height: 5),
+              ],
               Text(
                 (m['body'] as String?) ?? '',
                 style: TextStyle(
@@ -266,6 +291,9 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       items.add(_bubble(m));
       last = at;
     }
+    for (final m in _assistantMessages) {
+      items.add(_bubble(m));
+    }
     return Scaffold(
       backgroundColor: tokens.surface,
       appBar: AppBar(
@@ -291,7 +319,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
               onRetry: _load,
               loadingMessage: l10n.supportChatLoading,
               errorTitle: l10n.supportChatLoadFailed,
-              child: _messages.isEmpty
+              child: _messages.isEmpty && _assistantMessages.isEmpty
                   ? RoleEmpty(
                       icon: Iconsax.message_text,
                       title: l10n.supportChatEmptyTitle,
@@ -304,6 +332,29 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                     ),
             ),
           ),
+          if (widget.threadId == null)
+            SizedBox(
+              height: 44,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final topic in [
+                    'Track order',
+                    'Cancel order',
+                    'Returns',
+                    'Payment'
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ActionChip(
+                        label: Text(topic),
+                        onPressed: () => _askAssistant(topic),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           SafeArea(
             top: false,
             child: Padding(
@@ -376,4 +427,3 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     );
   }
 }
-

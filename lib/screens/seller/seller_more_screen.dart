@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +14,8 @@ import 'business_details_screen.dart';
 import 'my_boost_requests_screen.dart';
 import 'seller_earnings_screen.dart';
 import 'seller_returns_screen.dart';
+import 'seller_insights_screen.dart';
+import 'seller_promotions_screen.dart';
 import 'seller_reviews_screen.dart';
 import 'store_profile_screen.dart';
 
@@ -49,6 +51,18 @@ class SellerMoreScreen extends StatelessWidget {
           PartnerGroup(
             title: l10n.sellerMoreSectionBusiness,
             rows: [
+              PartnerRow(
+                icon: Iconsax.chart_success,
+                title: 'Growth & demand',
+                subtitle: 'Product funnel and restock estimates',
+                onTap: () => open(const SellerInsightsScreen()),
+              ),
+              PartnerRow(
+                icon: Iconsax.discount_shape,
+                title: 'Promotions',
+                subtitle: 'Publish and manage product offers',
+                onTap: () => open(const SellerPromotionsScreen()),
+              ),
               PartnerRow(
                 icon: Iconsax.shop,
                 title: l10n.sellerMoreStore,
@@ -158,4 +172,3 @@ class SellerMoreScreen extends StatelessWidget {
     );
   }
 }
-

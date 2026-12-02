@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../screens/notifications_screen.dart';
 import 'supabase_service.dart';
@@ -57,6 +59,7 @@ class PushService {
   static final FlutterTts _tts = FlutterTts();
   static bool _localReady = false;
   static bool _ttsReady = false;
+  static bool _timeZonesReady = false;
   static bool _started = false;
   static String? _token;
   static StreamSubscription<dynamic>? _authSub;
@@ -136,7 +139,64 @@ class PushService {
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
+    await _local
+        .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
     _localReady = true;
+  }
+
+  /// A local reminder only; it never creates or charges an order.
+  static Future<void> scheduleReorderReminder({
+    required String scheduleId,
+    required String label,
+    required DateTime at,
+  }) async {
+    try {
+      await _prepareLocal();
+      if (!_timeZonesReady) {
+        tz_data.initializeTimeZones();
+        _timeZonesReady = true;
+      }
+      await _local.zonedSchedule(
+        id: _reorderNotificationId(scheduleId),
+        title: 'Time to reorder',
+        body:
+            'Your $label reminder is due. Open Profile > Scheduled reorders to review it.',
+        scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channelId,
+            _channelName,
+            channelDescription: 'Order, delivery and account updates.',
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: 'reorder:$scheduleId',
+      );
+    } catch (e) {
+      debugPrint('reorder reminder scheduling failed: ${e.runtimeType}');
+    }
+  }
+
+  static Future<void> cancelReorderReminder(String scheduleId) async {
+    try {
+      await _local.cancel(id: _reorderNotificationId(scheduleId));
+    } catch (e) {
+      debugPrint('reorder reminder cancellation failed: ${e.runtimeType}');
+    }
+  }
+
+  static int _reorderNotificationId(String scheduleId) {
+    final compact = scheduleId.replaceAll('-', '');
+    final prefix = compact.substring(0, compact.length.clamp(1, 7).toInt());
+    final parsed = int.tryParse(prefix, radix: 16);
+    if (parsed != null) return parsed;
+    return scheduleId.codeUnits
+            .fold<int>(0, (value, unit) => value * 31 + unit) &
+        0x7fffffff;
   }
 
   /// The heads-up itself. Also runs on the background isolate, where
@@ -225,8 +285,8 @@ class PushService {
       loud: loud,
       hasOrderId: data['order_id'] is String,
     );
-    final title = (push?.title ?? data['title'] as String? ?? fallbackTitle)
-        .trim();
+    final title =
+        (push?.title ?? data['title'] as String? ?? fallbackTitle).trim();
     var body = (push?.body ?? data['body'] as String? ?? fallbackBody).trim();
     // A title with no body reads like a bug on the lock screen — the
     // type's own sentence is at least an explanation of what happened.
@@ -252,12 +312,16 @@ class PushService {
             : ('Order update', 'Open the app to see your order details.');
       case 'delivery':
         return loud
-            ? ('New delivery assigned',
-                'Open the app to see the delivery details.')
+            ? (
+                'New delivery assigned',
+                'Open the app to see the delivery details.'
+              )
             : ('Delivery update', 'Open the app to see your delivery status.');
       case 'stock':
-        return ('Back in stock',
-            'A product on your alert list is available again.');
+        return (
+          'Back in stock',
+          'A product on your alert list is available again.'
+        );
       case 'promo':
       case 'promotion':
         return ('New offer', 'Open the app to see what is on sale.');

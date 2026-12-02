@@ -1,4 +1,4 @@
-﻿import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:infinity/l10n/app_localizations.dart';
@@ -23,6 +23,8 @@ import 'payment_methods_screen.dart';
 import 'root_router.dart';
 import 'wallet_screen.dart';
 import 'wishlist_screen.dart';
+import 'scheduled_reorders_screen.dart';
+import 'loyalty_screen.dart';
 import '../widgets/pressable.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -319,6 +321,12 @@ class _LoggedInView extends StatelessWidget {
                   onTap: () => open(const OrdersScreen()),
                 ),
               if (!loggedIn || customer) ...[
+                if (loggedIn && customer)
+                  _ProfileRow(
+                    icon: Iconsax.timer_1,
+                    label: 'Scheduled reorders',
+                    onTap: () => open(const ScheduledReordersScreen()),
+                  ),
                 if (loggedIn)
                   _ProfileRow(
                     icon: Iconsax.location,
@@ -330,6 +338,12 @@ class _LoggedInView extends StatelessWidget {
                     icon: Iconsax.wallet_3,
                     label: l10n.profileMyWallet,
                     onTap: () => open(const WalletScreen()),
+                  ),
+                if (loggedIn && customer)
+                  _ProfileRow(
+                    icon: Iconsax.medal_star,
+                    label: 'Infinity Rewards',
+                    onTap: () => open(const LoyaltyScreen()),
                   ),
                 if (loggedIn)
                   _ProfileRow(
@@ -928,4 +942,3 @@ Future<void> _deleteAccount(BuildContext context, AuthProvider auth) async {
     );
   }
 }
-

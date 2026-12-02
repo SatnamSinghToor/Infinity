@@ -58,6 +58,40 @@ $$;
 
 revoke all on function public.notify_restock() from public, anon, authenticated;
 
+create or replace function public.notify_price_drop()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  old_effective_price numeric := coalesce(old.discount_price, old.price);
+  new_effective_price numeric := coalesce(new.discount_price, new.price);
+begin
+  if new.is_active is true and new_effective_price < old_effective_price then
+    insert into public.notifications (user_id, type, title, message, product_id)
+    select pa.user_id,
+           'PROMO',
+           'Price dropped',
+           new.name || ' is now ₹' || trim(to_char(new_effective_price, 'FM999999990.00')) || '.',
+           new.id
+      from public.price_alerts pa
+     where pa.product_id = new.id;
+
+    delete from public.price_alerts where product_id = new.id;
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.notify_price_drop() from public, anon, authenticated;
+
+drop trigger if exists products_notify_price_drop on public.products;
+create trigger products_notify_price_drop
+  after update of price, discount_price on public.products
+  for each row execute function public.notify_price_drop();
+
 -- Account deletion pseudonymizes the auth user instead of removing it, so
 -- subscriptions need explicit cleanup along with the existing alerts.
 create or replace function public.delete_my_account()
@@ -123,40 +157,4 @@ end;
 $$;
 
 revoke all on function public.delete_my_account() from public, anon;
-grant execute on function public.delete_my_account() to authenticated;
-
-create or replace function public.notify_price_drop()
-returns trigger
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  old_effective_price numeric := coalesce(old.discount_price, old.price);
-  new_effective_price numeric := coalesce(new.discount_price, new.price);
-begin
-  if new.is_active is true and new_effective_price < old_effective_price then
-    insert into public.notifications (user_id, type, title, message, product_id)
-    select pa.user_id,
-           'PROMO',
-           'Price dropped',
-           new.name || ' is now ₹' || trim(to_char(new_effective_price, 'FM999999990.00')) || '.',
-           new.id
-      from public.price_alerts pa
-     where pa.product_id = new.id;
-
-    -- One alert per subscription. A shopper can opt in again from the
-    -- product page if they want to follow its next price change too.
-    delete from public.price_alerts where product_id = new.id;
-  end if;
-
-  return new;
-end;
-$$;
-
-revoke all on function public.notify_price_drop() from public, anon, authenticated;
-
-drop trigger if exists products_notify_price_drop on public.products;
-create trigger products_notify_price_drop
-  after update of price, discount_price on public.products
-  for each row execute function public.notify_price_drop();
+grant execute on function public.delete_my_account() to authenticated;\n

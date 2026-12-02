@@ -207,9 +207,23 @@ AI_RATE_MAX (optional, default 8)
 ```
 
 **Behavior**:
-- Looks up email for phone in `profiles`
+- Uses the service-role-only `auth_email_for_phone` database helper to look up email for a unique phone in `profiles`
 - Performs `signInWithPassword` server-side
 - Returns session for client to recover
+
+---
+
+### 6. `claim-razorpay-payment`
+
+**Called from**: `PaymentService` after a Razorpay checkout error, to recover a payment that Razorpay captured but the mobile callback lost.
+
+**Auth**: Signed-in user JWT. The function checks the payment with Razorpay and records a verified payment for `place_order`.
+
+### 7. `admin-delete-user`
+
+**Called from**: Admin user management when permanently deleting an account.
+
+**Auth**: Caller JWT is checked against the `profiles` role; only an admin can delete another user, and self-deletion is rejected. The service-role credential stays in the function environment.
 
 ---
 

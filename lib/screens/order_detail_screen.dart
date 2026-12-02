@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
@@ -161,6 +161,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       maxLines: 1, overflow: TextOverflow.ellipsis),
                 )),
               ),
+            ],
+            if (order.status == 'out_for_delivery') ...[
+              const SizedBox(height: 12),
+              _CustomerDeliveryCode(orderId: order.id),
             ],
             const SizedBox(height: 16),
             _buildSection(l10n.orderDetailSectionInfo),
@@ -399,7 +403,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     // The solid orange slab read as one heavy block; a plain card with a
     // small status pill carries the same facts at a third of the weight.
     final cancelled = order.status == 'cancelled';
-    final ink = cancelled ? AppConstants.dangerColor : AppConstants.primaryColor;
+    final ink =
+        cancelled ? AppConstants.dangerColor : AppConstants.primaryColor;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       decoration: BoxDecoration(
@@ -927,3 +932,41 @@ class _StatusStep extends StatelessWidget {
   }
 }
 
+class _CustomerDeliveryCode extends StatefulWidget {
+  final String orderId;
+  const _CustomerDeliveryCode({required this.orderId});
+  @override
+  State<_CustomerDeliveryCode> createState() => _CustomerDeliveryCodeState();
+}
+
+class _CustomerDeliveryCodeState extends State<_CustomerDeliveryCode> {
+  late final Future<dynamic> _code = SupabaseService.client.rpc(
+    'customer_delivery_code',
+    params: {'p_order_id': widget.orderId},
+  );
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<dynamic>(
+        future: _code,
+        builder: (context, snapshot) {
+          if (!snapshot.hasData || snapshot.data is! String) {
+            return const SizedBox.shrink();
+          }
+          return Card(
+            color: const Color(0xFFFFF4E8),
+            child: ListTile(
+              leading: const Icon(Icons.lock_outline,
+                  color: AppConstants.primaryColor),
+              title: const Text('Share this code at handoff'),
+              subtitle:
+                  const Text('The rider will enter it to complete delivery.'),
+              trailing: Text(snapshot.data as String,
+                  style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2)),
+            ),
+          );
+        },
+      );
+}

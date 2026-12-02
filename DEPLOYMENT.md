@@ -40,36 +40,21 @@ From Dashboard → Settings → API:
 - **Anon Key**: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`
 - **Service Role Key**: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...` (keep secret!)
 
-### 3. Run Migrations
+### 3. Run Versioned Migrations
+
+The checked-in `supabase/migrations/` directory contains the 51 restored historical migrations plus the new phone-login helper migration for the current schema history. Use these files as the canonical database change sequence.
+
 ```bash
-# Link local to remote
+# Link local tooling to the intended project
 supabase link --project-ref <project-ref>
 
-# Push all migrations in order
+# Apply any migrations not yet recorded by that project
 supabase db push
-
-# Or run individually in order:
-supabase migration up --include-all
 ```
 
-**Migration Order** (from `supabase/` folder):
-1. `security_fixes.sql`
-2. `realtime.sql`
-3. `product_variants_seller.sql`
-4. `rider_tip.sql`
-5. `payout_requests.sql`
-6. `orders_rider_access.sql`
-7. `order_items_rider_access.sql`
-8. `notifications_push.sql`
-9. `support_messages.sql`
-10. `delivery_contact_rls.sql`
-11. `account_exists.sql`
-12. `delete_my_account.sql`
-13. `device_tokens.sql`
-14. `app_feedback.sql`
-15. `app_events.sql`
-16. `app_errors.sql`
-17. `fix_search_path.sql`
+For a fresh local Supabase stack, use `supabase start` followed by `supabase db reset` to apply the tracked chain. Do not run the standalone `supabase/*.sql` files as a second migration sequence; those are retained for specific manual/remediation operations and can overlap the versioned history.
+
+The 51 restored historical versions match the connected project. The new phone-login helper migration has been applied to the connected project; its idempotent definition tracks the helper that was already present and preserves service-role-only execution. Review `supabase migration list` before using this chain with any other project.
 
 ### 4. Create Storage Buckets
 ```sql
@@ -88,14 +73,10 @@ CREATE POLICY "Avatar read" ON storage.objects
 ```
 
 ### 5. Deploy Edge Functions
-```bash
-# Deploy all
-supabase functions deploy send-push
-supabase functions deploy generate-product-description
-supabase functions deploy create-razorpay-order
-supabase functions deploy verify-razorpay-payment
-supabase functions deploy phone-login
-```
+
+Deploy all checked-in functions under supabase/functions/:
+
+    supabase functions deploy
 
 ### 6. Set Function Secrets
 Dashboard → Edge Functions → Secrets (or CLI):
@@ -492,7 +473,7 @@ jobs:
       - run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
       - run: supabase db push
       - run: |
-          for fn in send-push generate-product-description create-razorpay-order verify-razorpay-payment phone-login; do
+          for fn in send-push generate-product-description create-razorpay-order claim-razorpay-payment verify-razorpay-payment razorpay-webhook phone-login admin-delete-user; do
             supabase functions deploy $fn
           done
       - name: Set secrets
