@@ -315,6 +315,12 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      # The repository predates the formatter: most files it would rewrite
+      # are legacy, and rewriting them here would bury a real change in tens
+      # of thousands of reflowed lines. So the rule is the one that can
+      # actually be enforced: a file that was already formatted at the base
+      # commit must stay formatted. A file the formatter was never happy with
+      # is left alone until somebody reformats it on purpose.
       - name: Check formatting
         id: fmt
         shell: bash
@@ -322,12 +328,28 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -o pipefail
-          mapfile -t dart_files < <(git diff --name-only "$BASE_SHA" "$GITHUB_SHA" -- lib test | grep -E '\.dart$' || true)
-          if [ "${#dart_files[@]}" -eq 0 ]; then
-            echo "No Dart files changed; skipping formatter check."
+          mapfile -t changed < <(git diff --name-only "$BASE_SHA" "$GITHUB_SHA" -- lib test | grep -E '\.dart$' || true)
+          to_check=()
+          rm -rf /tmp/base && mkdir -p /tmp/base
+          for file in "${changed[@]}"; do
+            # What the file looked like before this branch touched it.
+            mkdir -p "/tmp/base/$(dirname "$file")"
+            if ! git show "$BASE_SHA:$file" > "/tmp/base/$file" 2>/dev/null; then
+              # A file this branch adds is new code: it must be formatted.
+              to_check+=("$file")
+              continue
+            fi
+            if dart format --output=none --set-exit-if-changed "/tmp/base/$file" >/dev/null 2>&1; then
+              to_check+=("$file")
+            fi
+          done
+          if [ "${#to_check[@]}" -eq 0 ]; then
+            echo "Every changed Dart file was already unformatted; nothing to check."
             exit 0
           fi
-          dart format --output=none --set-exit-if-changed "${dart_files[@]}" 2>&1 |
+          printf '%s\n' "${to_check[@]}" > /tmp/checked.txt
+          cat /tmp/checked.txt
+          dart format --output=none --set-exit-if-changed "${to_check[@]}" 2>&1 |
             tee format-output.txt
 
       # dart format only names the files it would rewrite, which is not
@@ -380,9 +402,22 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          mapfile -t dart_files < <(git diff --name-only "$BASE_SHA" "$GITHUB_SHA" -- lib test | grep -E '\.dart$' || true)
+          set -e
+          mapfile -t changed < <(git diff --name-only "$BASE_SHA" "$GITHUB_SHA" -- lib test | grep -E '\.dart$' || true)
+          dart_files=()
+          rm -rf /tmp/base && mkdir -p /tmp/base
+          for file in "${changed[@]}"; do
+            mkdir -p "/tmp/base/$(dirname "$file")"
+            if ! git show "$BASE_SHA:$file" > "/tmp/base/$file" 2>/dev/null; then
+              dart_files+=("$file")
+              continue
+            fi
+            if dart format --output=none --set-exit-if-changed "/tmp/base/$file" >/dev/null 2>&1; then
+              dart_files+=("$file")
+            fi
+          done
           if [ "${#dart_files[@]}" -eq 0 ]; then
-            echo "No changed Dart files to format."
+            echo "No changed Dart file was formatted at the base commit."
             exit 0
           fi
           dart format "${dart_files[@]}" >/dev/null
@@ -393,10 +428,11 @@ jobs:
           import subprocess
 
           diff = open('/tmp/fmt.diff', encoding='utf-8').read()
-          text = ('These files are changed on this branch, so the formatter '
-                  'check looks at them; this is exactly what `dart format` '
-                  'would write.\n\nJoin the parts in order and `git apply` '
-                  'the result.\n\n')
+          notes = ('These files were already formatted at the base commit, so '
+                   'the formatter check holds them (and any file this branch '
+                   'adds) to it. This is exactly what `dart format` would '
+                   'write.\n\nJoin the parts in order and `git apply` the '
+                   'result.\n\n')
           chunks = []
           current = ''
           for line in diff.splitlines(keepends=True):
@@ -414,7 +450,7 @@ jobs:
                   'conclusion': 'neutral',
                   'output': {
                       'title': 'Part {} of {}'.format(index, total),
-                      'summary': text,
+                      'summary': notes,
                       'text': chunk,
                   },
               }

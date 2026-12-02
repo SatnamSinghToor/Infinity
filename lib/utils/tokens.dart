@@ -199,7 +199,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
     surfaceAlt: Color(0xFFF2F2F2),
     card: Color(0xFFFFFFFF),
     field: Color(0xFFFFFFFF),
-    textPrimary: Color(0xFF1A1A1A),
+    // The same near-black as `AppConstants.textPrimaryColor`, so a migrated
+    // screen and an un-migrated one beside it print the same ink.
+    textPrimary: Color(0xFF20252E),
     textSecondary: Color(0xFF6E6E6E),
     border: Color(0xFFEBEBEB),
     primary: Color(0xFFFF7A1A),
