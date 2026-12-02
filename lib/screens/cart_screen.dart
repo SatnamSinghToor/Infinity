@@ -885,15 +885,21 @@ class _CartScreenState extends State<CartScreen> {
                                 child: _methodIcon(),
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                'PAY USING',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.4,
-                                  color: context.tokens.textPrimary,
+                              // Flexible: a long method name ('Cash on
+                              // Delivery') beside a fixed-width total is
+                              // wider than a small phone's bar, and an
+                              // overflowing Row is a red screen.
+                              Flexible(
+                                child: Text(
+                                  'PAY USING',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.4,
+                                    color: context.tokens.textPrimary,
+                                  ),
                                 ),
                               ),
                               const Icon(Iconsax.arrow_up_2_copy, size: 10),
@@ -946,31 +952,37 @@ class _CartScreenState extends State<CartScreen> {
                                 )
                               : Row(
                                   children: [
-                                    Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          formatRupees(total),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 15.5,
-                                            fontWeight: FontWeight.w700,
+                                    // Flexible: the amount and the label share
+                                    // the button with 'PLACE ORDER' and its
+                                    // arrow, so neither may claim its natural
+                                    // width at the expense of the other.
+                                    Flexible(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            formatRupees(total),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 15.5,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
-                                        ),
-                                        Text(
-                                          l10n.cartTotalLabel,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 0.6,
+                                          Text(
+                                            l10n.cartTotalLabel,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.6,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                     const Spacer(),
                                     Flexible(
