@@ -387,28 +387,46 @@ jobs:
           fi
           dart format "${dart_files[@]}" >/dev/null
           git --no-pager diff -U0 -- "${dart_files[@]}" > /tmp/fmt.diff
-          python3 - <<'PY' > /tmp/payload.json
+          python3 - <<'PY'
           import json
           import os
+          import subprocess
 
-          text = open('/tmp/fmt.diff', encoding='utf-8').read()[:55000]
-          print(json.dumps({
-              'name': 'Formatting diff',
-              'head_sha': os.environ['GITHUB_SHA'],
-              'status': 'completed',
-              'conclusion': 'neutral',
-              'output': {
-                  'title': 'The exact diff `dart format` wants',
-                  'summary': "Apply it with `git apply`. Read it from this "
-                             "check-run's output.text through the checks API: "
-                             'annotations cap at ten lines, and the log host '
-                             'is not reachable from every sandbox.',
-                  'text': text,
-              },
-          }))
+          diff = open('/tmp/fmt.diff', encoding='utf-8').read()
+          text = ('These files are changed on this branch, so the formatter '
+                  'check looks at them; this is exactly what `dart format` '
+                  'would write.\n\nJoin the parts in order and `git apply` '
+                  'the result.\n\n')
+          chunks = []
+          current = ''
+          for line in diff.splitlines(keepends=True):
+              if len(current) + len(line) > 38000:
+                  chunks.append(current)
+                  current = ''
+              current += line
+          chunks.append(current)
+          total = len(chunks)
+          for index, chunk in enumerate(chunks, 1):
+              payload = {
+                  'name': 'Formatting diff {}/{}'.format(index, total),
+                  'head_sha': os.environ['GITHUB_SHA'],
+                  'status': 'completed',
+                  'conclusion': 'neutral',
+                  'output': {
+                      'title': 'Part {} of {}'.format(index, total),
+                      'summary': text,
+                      'text': chunk,
+                  },
+              }
+              subprocess.run(
+                  ['gh', 'api',
+                   'repos/{}/check-runs'.format(os.environ['GITHUB_REPOSITORY']),
+                   '--input', '-'],
+                  input=json.dumps(payload).encode(),
+                  check=False,
+              )
+          print('Published {} formatting diff parts.'.format(total))
           PY
-          gh api "repos/$GITHUB_REPOSITORY/check-runs" --input /tmp/payload.json \
-            >/dev/null 2>&1 || true
           git --no-pager diff --stat -- "${dart_files[@]}" |
             while IFS= read -r line; do echo "::error::FMT ${line}"; done
 

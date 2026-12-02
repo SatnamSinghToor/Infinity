@@ -101,7 +101,7 @@ class _BaisakhiHomePageState extends State<BaisakhiHomePage> {
         content: Text(
           message,
           style: BaisakhiText.body(12.5, color: Colors.white),
-        , maxLines: 1, overflow: TextOverflow.ellipsis),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: BaisakhiColors.primary,
         duration: const Duration(milliseconds: 1700),

@@ -970,7 +970,7 @@ class _FilterChip extends StatelessWidget {
               color: selected ? Colors.white : DiwaliColors.ink2,
               weight: FontWeight.w600,
             ),
-          , maxLines: 1, overflow: TextOverflow.ellipsis),
+          maxLines: 1, overflow: TextOverflow.ellipsis),
           backgroundColor: selected ? DiwaliColors.wine600 : Colors.white,
           side: BorderSide(
             color: selected ? DiwaliColors.wine600 : DiwaliColors.line,

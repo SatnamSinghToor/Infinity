@@ -101,7 +101,7 @@ class _JanmashtamiHomePageState extends State<JanmashtamiHomePage> {
         content: Text(
           message,
           style: JanmashtamiText.body(12.5, color: Colors.white),
-        , maxLines: 1, overflow: TextOverflow.ellipsis),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: JanmashtamiColors.primary,
         duration: const Duration(milliseconds: 1700),

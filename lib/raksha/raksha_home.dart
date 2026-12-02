@@ -101,7 +101,7 @@ class _RakshaHomePageState extends State<RakshaHomePage> {
         content: Text(
           message,
           style: RakshaText.body(12.5, color: Colors.white),
-        , maxLines: 1, overflow: TextOverflow.ellipsis),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: RakshaColors.primary,
         duration: const Duration(milliseconds: 1700),

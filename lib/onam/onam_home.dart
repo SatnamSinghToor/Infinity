@@ -101,7 +101,7 @@ class _OnamHomePageState extends State<OnamHomePage> {
         content: Text(
           message,
           style: OnamText.body(12.5, color: Colors.white),
-        , maxLines: 1, overflow: TextOverflow.ellipsis),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: OnamColors.primary,
         duration: const Duration(milliseconds: 1700),

@@ -101,7 +101,7 @@ class _HoliHomePageState extends State<HoliHomePage> {
         content: Text(
           message,
           style: HoliText.body(12.5, color: Colors.white),
-        , maxLines: 1, overflow: TextOverflow.ellipsis),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: HoliColors.primary,
         duration: const Duration(milliseconds: 1700),

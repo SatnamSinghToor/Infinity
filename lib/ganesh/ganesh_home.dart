@@ -101,7 +101,7 @@ class _GaneshHomePageState extends State<GaneshHomePage> {
         content: Text(
           message,
           style: GaneshText.body(12.5, color: Colors.white),
-        , maxLines: 1, overflow: TextOverflow.ellipsis),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: GaneshColors.primary,
         duration: const Duration(milliseconds: 1700),

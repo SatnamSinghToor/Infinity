@@ -101,7 +101,7 @@ class _MakarSankrantiHomePageState extends State<MakarSankrantiHomePage> {
         content: Text(
           message,
           style: MakarSankrantiText.body(12.5, color: Colors.white),
-        , maxLines: 1, overflow: TextOverflow.ellipsis),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: MakarSankrantiColors.primary,
         duration: const Duration(milliseconds: 1700),
