@@ -196,7 +196,8 @@ class _HomeScreenState extends State<HomeScreen> {
         .where((f) => f.isNear(now))
         .map((f) => f.chipLabel.toLowerCase())
         .toSet();
-    return homeChips.where((c) {
+    final chips = homeChips;
+    return chips.where((c) {
       if (c.name == FestivalSections.category) return _festivalNear;
       if (_festivalChipNames.contains(c.name)) {
         return activeFestivals.contains(c.name.toLowerCase());

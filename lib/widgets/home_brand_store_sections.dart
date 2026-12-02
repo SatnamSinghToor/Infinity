@@ -1,4 +1,4 @@
-﻿import 'dart:ui' show ImageFilter;
+import 'dart:ui' show ImageFilter;
 import 'package:infinity/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
@@ -64,17 +64,25 @@ class _BrandInfo {
 /// The brands that products in the store actually carry (taken from each
 /// product's `brand`), most products first. Empty until sellers fill in a
 /// brand on their products.
-List<_BrandInfo> _brandsOf(ProductProvider provider) {
+List<_BrandInfo> _brandsOf(
+  ProductProvider provider,
+  Map<String, String> brandLogos,
+) {
   final byKey = <String, _BrandInfo>{};
   for (final product in provider.allProducts) {
     final brand = product.brand?.trim();
     if (brand == null || brand.isEmpty) continue;
-    final info =
-        byKey.putIfAbsent(brand.toLowerCase(), () => _BrandInfo(brand));
+    final key = brand.toLowerCase();
+    final info = byKey.putIfAbsent(key, () => _BrandInfo(brand));
     info.count++;
-    final url = product.imageUrl;
-    if (info.imageUrl == null && url != null && url.isNotEmpty) {
-      info.imageUrl = url;
+    final logoUrl = brandLogos[key];
+    if (logoUrl != null && logoUrl.isNotEmpty) {
+      info.imageUrl = logoUrl;
+    } else {
+      final url = product.imageUrl;
+      if (info.imageUrl == null && url != null && url.isNotEmpty) {
+        info.imageUrl = url;
+      }
     }
   }
   return byKey.values.toList()
@@ -88,13 +96,51 @@ List<_BrandInfo> _brandsOf(ProductProvider provider) {
 
 /// "Shop by Brand": one tile per brand found on products (Apple, Samsung, …).
 /// Hidden while no product has a brand.
-class HomeBrandsSection extends StatelessWidget {
+class HomeBrandsSection extends StatefulWidget {
   const HomeBrandsSection({super.key});
+
+  @override
+  State<HomeBrandsSection> createState() => _HomeBrandsSectionState();
+}
+
+class _HomeBrandsSectionState extends State<HomeBrandsSection> {
+  Map<String, String> _brandLogos = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBrandLogos();
+  }
+
+  Future<void> _loadBrandLogos() async {
+    try {
+      final rows = await SupabaseService.client
+          .from('brands')
+          .select('name, logo_url')
+          .eq('is_active', true);
+      final map = <String, String>{};
+      for (final row in rows) {
+        final name = (row['name'] as String?)?.trim();
+        final logo = (row['logo_url'] as String?)?.trim();
+        if (name != null &&
+            name.isNotEmpty &&
+            logo != null &&
+            logo.isNotEmpty) {
+          map[name.toLowerCase()] = logo;
+        }
+      }
+      if (mounted && map.isNotEmpty) {
+        setState(() => _brandLogos = map);
+      }
+    } catch (_) {
+      // Falls back to product images if the brands table is unreachable.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final brands = _brandsOf(context.watch<ProductProvider>());
+    final brands = _brandsOf(context.watch<ProductProvider>(), _brandLogos);
     if (brands.isEmpty) return const SizedBox.shrink();
 
     return Padding(
