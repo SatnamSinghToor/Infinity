@@ -92,8 +92,10 @@ void main() {
 
   test('a cart that could not sync says so and can resend', () {
     final provider = read('lib/providers/cart_provider.dart');
-    expect(provider, contains('bool _syncFailed = false;'));
-    expect(provider, contains('bool get syncFailed => _syncFailed;'));
+    // The flag is exposed to subclasses (and tests) under its internal name,
+    // because a private field cannot be set from another library.
+    expect(provider, contains('bool syncFailedInternal = false;'));
+    expect(provider, contains('bool get syncFailed => syncFailedInternal;'));
     expect(provider, contains('retrySync'));
 
     final screen = read('lib/screens/cart_screen.dart');

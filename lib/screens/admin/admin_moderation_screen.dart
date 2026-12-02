@@ -17,7 +17,7 @@ import 'admin_reliability_screen.dart';
 import 'admin_risk_alerts_screen.dart';
 
 /// Hub for the admin's three approval queues, each with a pending-count
-/// badge â€” matches how the seller/delivery "More" screens surface a
+/// badge — matches how the seller/delivery "More" screens surface a
 /// business's separate concerns as one readable list instead of a row of
 /// unlabeled app-bar icons.
 class AdminModerationScreen extends StatefulWidget {

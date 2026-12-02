@@ -73,7 +73,7 @@ enum _StoreLayout {
   standard,
 }
 
-/// A store page for one of Home's chips (Electronics, Beauty, â€¦), built from
+/// A store page for one of Home's chips (Electronics, Beauty, …), built from
 /// its sub-categories. Each chip opens the way its Blinkit page does, then
 /// they share the tiles to shop by category and a shelf per sub-category.
 class ChipStoreSections extends StatelessWidget {
@@ -108,13 +108,13 @@ class ChipStoreSections extends StatelessWidget {
   static (List<String>, List<String>) _heroArt(String category) {
     switch (category) {
       case 'Pharmacy':
-        return (['ðŸ’Š', 'ðŸ©º'], ['ðŸŒ¿', 'ðŸ§´']);
+        return (['💊', '🩺'], ['🌿', '🧴']);
       case 'Kids':
-        return (['ðŸ¼', 'ðŸ§¸'], ['ðŸŽˆ', 'â­']);
+        return (['🍼', '🧸'], ['🎈', '⭐']);
       case 'Decor':
-        return (['ðŸª´', 'ðŸ•¯ï¸'], ['ðŸ›‹ï¸', 'ðŸ–¼ï¸']);
+        return (['🪴', '🕯️'], ['🛋️', '🖼️']);
       case 'Imported':
-        return (['âœˆï¸', 'ðŸ«'], ['ðŸŒ', 'ðŸ§€']);
+        return (['✈️', '🍫'], ['🌍', '🧀']);
       default:
         return (const [], const []);
     }
@@ -314,7 +314,7 @@ class ChipStoreSections extends StatelessWidget {
                   fontSize: 23,
                   fontStyle: FontStyle.italic,
                   // Bold, not semi-bold: it is the italic face the app ships.
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: theme.accent,
                 ),
               ),

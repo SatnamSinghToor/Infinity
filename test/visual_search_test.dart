@@ -6,7 +6,7 @@ import 'package:infinity/services/visual_search_service.dart';
 
 /// The photo search reads what is printed on a pack and what the picture looks
 /// like, on the phone. Both engines can refuse to run the first time on a
-/// device with no internet â€” ML Kit still has to fetch its model â€” and when
+/// device with no internet — ML Kit still has to fetch its model — and when
 /// that happened the app answered "try a clearer picture", which sends the
 /// customer off to take another photo that fails in exactly the same way.
 ///

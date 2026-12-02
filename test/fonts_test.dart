@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:infinity/utils/app_fonts.dart';
 
 /// The fonts ship inside the app and the package is forbidden to download
-/// one â€” which is only safe while every face the code asks for is really in
+/// one — which is only safe while every face the code asks for is really in
 /// the bundle. A weight without its file would not fail a build; it would
 /// quietly draw in the system font on every customer's phone. So the test
 /// reads the code the way the package does and checks the folder.
@@ -68,7 +68,7 @@ void main() {
         final body = src.substring(m.end, i - 1);
         expect(body.contains('textStyle:'), isFalse,
             reason: '${entity.path}: a textStyle passed to GoogleFonts may '
-                'carry a weight this test cannot see â€” ask for the weight '
+                'carry a weight this test cannot see — ask for the weight '
                 'explicitly');
         final italic = body.contains('FontStyle.italic');
         final weights = <int>{};

@@ -158,11 +158,11 @@ void main() {
 
   group('diwaliRupees', () {
     test('uses Indian digit grouping', () {
-      expect(diwaliRupees(0), 'â‚¹0');
-      expect(diwaliRupees(499), 'â‚¹499');
-      expect(diwaliRupees(1499), 'â‚¹1,499');
-      expect(diwaliRupees(123456), 'â‚¹1,23,456');
-      expect(diwaliRupees(12345678), 'â‚¹1,23,45,678');
+      expect(diwaliRupees(0), '₹0');
+      expect(diwaliRupees(499), '₹499');
+      expect(diwaliRupees(1499), '₹1,499');
+      expect(diwaliRupees(123456), '₹1,23,456');
+      expect(diwaliRupees(12345678), '₹1,23,45,678');
     });
   });
 

@@ -33,9 +33,9 @@ class StoreLocationResult {
 }
 
 /// Full-screen map for placing the store pin. Three ways to set it:
-///  * live location â€” the GPS button jumps the map to where the seller is,
-///  * manual address â€” type an address/area/pincode and search,
-///  * map pin â€” pan the map under the fixed centre pin to fine-tune.
+///  * live location — the GPS button jumps the map to where the seller is,
+///  * manual address — type an address/area/pincode and search,
+///  * map pin — pan the map under the fixed centre pin to fine-tune.
 /// Pops with a [StoreLocationResult] when confirmed.
 class StoreLocationPickerScreen extends StatefulWidget {
   /// Existing pin, if the store already has one.
@@ -64,7 +64,7 @@ class StoreLocationPickerScreen extends StatefulWidget {
 }
 
 class _StoreLocationPickerScreenState extends State<StoreLocationPickerScreen> {
-  // Centre of India â€” only the starting view when nothing is known yet.
+  // Centre of India — only the starting view when nothing is known yet.
   static const _defaultCenter = ll.LatLng(20.5937, 78.9629);
 
   final _map = MapController();
@@ -261,7 +261,7 @@ class _StoreLocationPickerScreenState extends State<StoreLocationPickerScreen> {
               const OsmAttribution(),
             ],
           ),
-          // Fixed centre pin â€” the map moves under it.
+          // Fixed centre pin — the map moves under it.
           IgnorePointer(
             child: Center(
               child: Padding(

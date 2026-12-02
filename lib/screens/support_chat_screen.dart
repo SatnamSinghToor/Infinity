@@ -34,7 +34,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
   List<Map<String, dynamic>> _messages = [];
   bool _isLoading = true;
 
-  /// A failed load is said out loud, with a retry â€” never shown as a chat
+  /// A failed load is said out loud, with a retry — never shown as a chat
   /// with nothing in it.
   bool _loadFailed = false;
   bool _sending = false;

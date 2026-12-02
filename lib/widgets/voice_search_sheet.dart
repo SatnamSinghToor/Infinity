@@ -32,8 +32,8 @@ class VoiceSearchResult {
 }
 
 /// The "search by voice or photo" sheet: tips on top, Upload and Speak at the
-/// bottom. Speaking builds a shopping list â€” every item said is added with
-/// its product photo â€” and keeps listening until done. Null means it was
+/// bottom. Speaking builds a shopping list — every item said is added with
+/// its product photo — and keeps listening until done. Null means it was
 /// dismissed.
 Future<VoiceSearchResult?> showVoiceSearchSheet(BuildContext context) async {
   const duration = Duration(milliseconds: 420);
@@ -100,15 +100,15 @@ class _VoiceSearchSheetState extends State<_VoiceSearchSheet>
   static const _ink = Color(0xFF1B1B1B);
 
   static List<(String, String)> _tips(AppLocalizations l10n) => [
-        ('ðŸ…', l10n.voiceTipTomatoes),
-        ('ðŸ“·', l10n.voiceTipPhoto),
-        ('ðŸ¥›', l10n.voiceTipMilkEggs),
-        ('ðŸª', l10n.voiceTipBiscuits),
+        ('🍅', l10n.voiceTipTomatoes),
+        ('📷', l10n.voiceTipPhoto),
+        ('🥛', l10n.voiceTipMilkEggs),
+        ('🍪', l10n.voiceTipBiscuits),
       ];
 
-  // "milk and eggs", "milk, eggs", "doodh aur ande" â†’ separate items.
+  // "milk and eggs", "milk, eggs", "doodh aur ande" → separate items.
   static final _splitter = RegExp(
-    r'\s*(?:,|\band\b|\baur\b|\bplus\b|à¤”à¤°)\s*',
+    r'\s*(?:,|\band\b|\baur\b|\bplus\b|और)\s*',
     caseSensitive: false,
   );
 
@@ -132,7 +132,7 @@ class _VoiceSearchSheetState extends State<_VoiceSearchSheet>
   /// two statuses (`notListening`, then `done`) and can deliver the final
   /// result more than once; without a way to tell "this stretch" from "the
   /// last one", each echo added the same item again and started a second
-  /// listener on top of the first â€” "Biscuit" twice for one "biscuit".
+  /// listener on top of the first — "Biscuit" twice for one "biscuit".
   int _session = 0;
 
   /// Whether the current stretch has already been closed or has already
@@ -446,8 +446,8 @@ class _VoiceSearchSheetState extends State<_VoiceSearchSheet>
           onTap: () => Navigator.pop(context),
         ),
         const SizedBox(height: 14),
-        // The panel changes height when the first item lands (tips â†’ list)
-        // and when the list is cleared (list â†’ tips). AnimatedSize glides
+        // The panel changes height when the first item lands (tips → list)
+        // and when the list is cleared (list → tips). AnimatedSize glides
         // between the two instead of snapping. It is not an AnimatedContainer
         // on purpose: that would tween the height between a number and null,
         // and halfway through the child is already the full-height Column
@@ -634,7 +634,7 @@ class _VoiceSearchSheetState extends State<_VoiceSearchSheet>
                   Padding(
                     padding: const EdgeInsets.only(top: 14),
                     child: Text(
-                      '$_heardâ€¦',
+                      '$_heard…',
                       style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontStyle: FontStyle.italic,
@@ -1131,7 +1131,7 @@ class _VoiceSearchSheetState extends State<_VoiceSearchSheet>
 
 /// The glow along the bottom of the sheet while it listens: a few soft,
 /// coloured light pools drifting side to side, fading out towards the top,
-/// and swelling with the voice ([level] is the latest mic level, 0â€“1).
+/// and swelling with the voice ([level] is the latest mic level, 0–1).
 class _ListeningGlowPainter extends CustomPainter {
   final double phase;
   final double level;

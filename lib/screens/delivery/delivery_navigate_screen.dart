@@ -16,7 +16,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/osm_attribution.dart';
 
 /// Directions inside the app, on the same OpenStreetMap tiles the customer's
-/// own order-tracking screen already uses â€” a rider used to be sent out to
+/// own order-tracking screen already uses — a rider used to be sent out to
 /// whatever maps app happened to be on their phone (or none) for this.
 ///
 /// The road route comes from OSRM ([RouteService]) and follows the rider as

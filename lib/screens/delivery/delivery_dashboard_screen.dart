@@ -30,7 +30,7 @@ import 'delivery_route_plan_screen.dart';
 
 /// The delivery partner's Home tab: online toggle, today's numbers, the
 /// runs in hand (with directions, a call button and "Delivered"), and the
-/// orders waiting for pickup â€” with the store to collect from and what the
+/// orders waiting for pickup — with the store to collect from and what the
 /// run pays. Kept live: a new order, or one claimed by someone else, shows
 /// up here without a pull-to-refresh.
 class DeliveryDashboardScreen extends StatefulWidget {
@@ -209,7 +209,7 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
         debugPrint('Dashboard store/contact lookup failed: $e');
       }
 
-      // Best-effort too: without it the tile says "â€”", not a wrong number.
+      // Best-effort too: without it the tile says "—", not a wrong number.
       double? balance;
       try {
         final rows = await SupabaseService.client.rpc('payout_balance');
@@ -279,8 +279,14 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
   Future<void> _markDelivered(String orderId, int deliveryFee) async {
     final l10n = AppLocalizations.of(context);
     final partnerId = context.read<AuthProvider>().userId;
-    if (!await DeliveryProofService.completeWithDialog(context, orderId))
+    final outcome = await DeliveryProofService.attempt(context, orderId);
+    if (outcome == DeliveryProofOutcome.cancelled) return;
+    if (outcome == DeliveryProofOutcome.failed) {
+      // The code was wrong, the photo would not upload, or the RPC refused:
+      // either way the order is not delivered, and the partner must hear it.
+      _tell(l10n.deliveryOrdersMarkDeliveredFailed);
       return;
+    }
     // The proof RPC has already completed the order atomically.
     if (deliveryFee > 0) {
       try {
@@ -393,7 +399,7 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
   }
 
   /// Where a run stands, as a small pill: orange while it waits to be
-  /// picked up, blue on the way, green delivered â€” the same colours the
+  /// picked up, blue on the way, green delivered — the same colours the
   /// Deliveries tab uses, so a chip means the same thing everywhere.
   Widget _statusChip(String status, AppLocalizations l10n) {
     final (label, color) = switch (status) {
@@ -572,7 +578,7 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
   List<Map<String, dynamic>> get _activeRuns =>
       _mine.where((o) => o['status'] != 'cancelled').toList();
 
-  /// Hi, name, email â€” and the Online switch, as the partner apps put it.
+  /// Hi, name, email — and the Online switch, as the partner apps put it.
   Widget _header(AppLocalizations l10n, AuthProvider auth) {
     final name = auth.userName.trim();
     final first = name.isEmpty ? '' : name.split(' ').first;
@@ -818,7 +824,7 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
                           icon: Iconsax.wallet_3,
                           title: l10n.deliveryDashAvailableBalance,
                           value: _balance == null
-                              ? 'â€”'
+                              ? '—'
                               : formatRupees(_balance!),
                           onTap: () => _goToTab(2),
                         ),
@@ -857,8 +863,8 @@ class _DeliveryDashboardScreenState extends State<DeliveryDashboardScreen> {
                           ? l10n.deliveryDashNoReviews
                           : l10n.deliveryDashReviewCount(_ratingCount),
                       rightValue: _avgRating == null
-                          ? 'â€”'
-                          : 'â˜… ${_avgRating!.toStringAsFixed(1)}',
+                          ? '—'
+                          : '★ ${_avgRating!.toStringAsFixed(1)}',
                     ),
                     _sectionTitle(l10n.deliveryDashEarningsChart),
                     _EarningsChart(

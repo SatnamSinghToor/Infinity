@@ -11,7 +11,7 @@ import '../../widgets/role_common.dart';
 import '../../widgets/pressable.dart';
 
 /// Admin queue for `return_requests`. Approving/rejecting only updates
-/// `status`/`refund_amount`/`resolved_at` â€” the RLS policy on this table
+/// `status`/`refund_amount`/`resolved_at` — the RLS policy on this table
 /// requires the underlying order to still be `delivered` and within its
 /// 10-day window even for admin updates, so an approve/reject on a stale
 /// request can fail; that surfaces as a plain error rather than crashing.

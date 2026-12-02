@@ -27,7 +27,7 @@ class StoreScreen extends StatelessWidget {
       subtitle: [store['city'], store['pincode']]
           .whereType<String>()
           .where((s) => s.trim().isNotEmpty)
-          .join(' â€¢ '),
+          .join(' • '),
       source: (provider) =>
           provider.allProducts.where((p) => p.sellerId == ownerId).toList(),
       header: _StoreHeader(store: store),

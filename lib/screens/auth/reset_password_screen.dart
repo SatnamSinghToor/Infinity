@@ -14,7 +14,7 @@ import 'auth_style.dart';
 
 /// Where the password-reset email link lands: DeepLinkService opens this
 /// once it has turned the link into a real session, so all this screen has
-/// to do is ask for â€” and set â€” the new password.
+/// to do is ask for — and set — the new password.
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
 

@@ -12,11 +12,11 @@ import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../utils/constants.dart';
 
-/// A single, consistent add / Â± quantity button used by every product card,
+/// A single, consistent add / ± quantity button used by every product card,
 /// shelf, cart row, voice-search row and the product-detail page.
 ///
 /// When the product is not in the cart it shows an "ADD" button. When it is
-/// in the cart it shows a âˆ’ quantity + stepper. Cards use the solid primary
+/// in the cart it shows a − quantity + stepper. Cards use the solid primary
 /// fill; large placements (the product page's buy bar) pass [outline] for a
 /// white chip with an orange border, and a taller [height]. Product cards
 /// pass [bagButton] for the square orange button with a shopping bag on it
@@ -24,7 +24,7 @@ import '../utils/constants.dart';
 class CartAction extends StatelessWidget {
   final Product product;
 
-  /// When true the widget never shows the ADD state â€” used in the cart screen
+  /// When true the widget never shows the ADD state — used in the cart screen
   /// and other places where the item is guaranteed to already be in the cart.
   final bool alwaysShowStepper;
 
@@ -32,8 +32,8 @@ class CartAction extends StatelessWidget {
   final bool enabled;
 
   /// Explicit width override. When null the standard [_width] is used. A
-  /// [bagButton]'s ADD state ignores it â€” that button is square, one [height]
-  /// on a side â€” and takes this width only once the Â± stepper appears, so
+  /// [bagButton]'s ADD state ignores it — that button is square, one [height]
+  /// on a side — and takes this width only once the ± stepper appears, so
   /// [addWidth] is there for the cases where the ADD state should be wider
   /// too (the three-across shelf's full-width pill).
   final double? width;
@@ -49,7 +49,7 @@ class CartAction extends StatelessWidget {
   final bool outline;
 
   /// The product-card look: a square orange button carrying a shopping bag
-  /// in place of the word ADD, with the same orange behind the Â± stepper.
+  /// in place of the word ADD, with the same orange behind the ± stepper.
   final bool bagButton;
 
   /// With [bagButton]: the ADD state is a white square with an orange
@@ -61,7 +61,7 @@ class CartAction extends StatelessWidget {
   /// the +, the way the shelves say there is a choice to make.
   final int options;
 
-  /// Replaces what ADD does â€” the product card opens the Choose Variant
+  /// Replaces what ADD does — the product card opens the Choose Variant
   /// sheet here for a product sold in several sizes.
   final VoidCallback? onChoose;
 
@@ -124,7 +124,7 @@ class CartAction extends StatelessWidget {
     final popped = _Pop(key: ValueKey(adding), child: child);
     // A card's square bag grows into a wider stepper. That room is held
     // for it from the start, bag on its right-hand edge, so tapping ADD
-    // never takes width from the name and price beside it â€” they used to
+    // never takes width from the name and price beside it — they used to
     // shrink to fit the moment the stepper appeared.
     final stepperWidth = width;
     if (bagButton &&
@@ -302,13 +302,13 @@ class CartAction extends StatelessWidget {
     required VoidCallback onPlus,
   }) {
     // The quantity label and the gaps around it sit inside this card; if a
-    // tap lands on them it must stop here â€” otherwise it falls through to
+    // tap lands on them it must stop here — otherwise it falls through to
     // whatever wrapped the button (product cards open their detail page).
     //
     // It is also a roller, like a volume wheel with its numbers printed on
-    // it: while a finger turns it, the âˆ’ and + give way to a strip of
+    // it: while a finger turns it, the − and + give way to a strip of
     // numbers that rolls with the finger, and whichever number reaches the
-    // middle is the quantity. The âˆ’ and + still work as plain taps.
+    // middle is the quantity. The − and + still work as plain taps.
     final countStyle = GoogleFonts.poppins(
       fontSize: _large ? 15 : 13,
       fontWeight: FontWeight.w600,
@@ -336,7 +336,7 @@ class CartAction extends StatelessWidget {
     );
   }
 
-  /// Every âˆ’ / + fills its third of the pill, so there is no dead spot
+  /// Every − / + fills its third of the pill, so there is no dead spot
   /// between the icon and the quantity where a tap could slip past to the
   /// card behind the button.
   Widget _stepButton(IconData icon, VoidCallback onTap) {
@@ -479,8 +479,8 @@ class _PopState extends State<_Pop> with SingleTickerProviderStateMixin {
 /// quantities across its face, with the finger, the way a time picker's
 /// wheel moves: pushing it left brings the bigger numbers in from the
 /// right (+1 for every notch), pushing it right brings the smaller ones in
-/// (âˆ’1). Each step ticks under the finger. While it is still, it shows the
-/// usual âˆ’ quantity + controls. A tap anywhere that is not âˆ’ or + stops
+/// (−1). Each step ticks under the finger. While it is still, it shows the
+/// usual − quantity + controls. A tap anywhere that is not − or + stops
 /// here rather than falling through to the card behind it.
 class _Roller extends StatefulWidget {
   final int quantity;

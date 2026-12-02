@@ -15,7 +15,7 @@ import '../utils/tokens.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 /// Shared KYC document upload screen for both sellers and delivery
-/// partners â€” the two tables (seller_documents / delivery_partner_documents)
+/// partners — the two tables (seller_documents / delivery_partner_documents)
 /// share the same doc_type/status shape, just a different owner column,
 /// table name, and private storage bucket.
 class KycDocumentsScreen extends StatefulWidget {
@@ -262,7 +262,7 @@ class _KycDocumentsScreenState extends State<KycDocumentsScreen> {
   @override
   Widget build(BuildContext context) {
     // Every document reads as "not uploaded yet" when the list is empty, so a
-    // load that failed has to say so â€” otherwise someone whose PAN is already
+    // load that failed has to say so — otherwise someone whose PAN is already
     // on file is asked to upload it again. Same shape as the other screens
     // that guard their body: its own Scaffold, one item, a way back.
     final l10n = AppLocalizations.of(context);

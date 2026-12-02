@@ -238,8 +238,8 @@ class _ProductCardState extends State<ProductCard> {
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(ProductCardMetrics.cardRadius),
                     ),
-                    // The canvas went flat grey-white â€” the exact tone the
-                    // variant strip used before â€” so the photo floats on a
+                    // The canvas went flat grey-white — the exact tone the
+                    // variant strip used before — so the photo floats on a
                     // plain field while the strip keeps its wash.
                     color: _footerBg,
                   ),
@@ -535,7 +535,7 @@ class _ProductCardState extends State<ProductCard> {
                 },
                 child: const Center(
                   child: Text(
-                    'âˆ’',
+                    '−',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -781,7 +781,7 @@ class _ProductCardState extends State<ProductCard> {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                'â‚¹${_rupees(price)}',
+                '₹${_rupees(price)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.poppins(
@@ -794,7 +794,7 @@ class _ProductCardState extends State<ProductCard> {
               if (hasDiscount) ...[
                 const SizedBox(width: 6),
                 Text(
-                  'â‚¹${_rupees(mrp)}',
+                  '₹${_rupees(mrp)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(

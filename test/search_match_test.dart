@@ -30,7 +30,7 @@ void main() {
       expect(wordMatches('meggi', 'maggi'), isTrue);
     });
 
-    test('a short word does not fuzzy-match â€” only an exact hit counts', () {
+    test('a short word does not fuzzy-match — only an exact hit counts', () {
       // "tea" is 3 letters, under the fuzzy-match floor, so it must not
       // match "toa" (a different, unrelated word) just because it is close.
       expect(wordMatches('tea', 'toa'), isFalse);

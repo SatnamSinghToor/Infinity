@@ -42,8 +42,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final _stockController = TextEditingController(text: '0');
   final _descriptionController = TextEditingController();
 
-  /// The other sizes this product is sold in (500 GM, 1 KGâ€¦), each with its
-  /// own price, MRP and stock â€” what the buyer picks from in the Choose
+  /// The other sizes this product is sold in (500 GM, 1 KG…), each with its
+  /// own price, MRP and stock — what the buyer picks from in the Choose
   /// Variant sheet.
   final List<_VariantDraft> _variants = [];
 
@@ -57,7 +57,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   String? _selectedBrandName;
 
   // A product is sold under the seller's own business name (their store
-  // name) unless they pick a company brand (Apple, Samsungâ€¦).
+  // name) unless they pick a company brand (Apple, Samsung…).
   String? _myStoreName;
   bool _useCompanyBrand = false;
   List<String> _highlights = [];
@@ -84,7 +84,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   /// Whether the last answer from the AI writer fell short of the 700-word
   /// floor. The floor is the whole point of the feature
   /// (`ProductDescriptionAi.minWords` / `.maxWords`), so a page that ran out of
-  /// the writer's time budget is said aloud instead of passed off as finished â€”
+  /// the writer's time budget is said aloud instead of passed off as finished —
   /// and the button becomes "Add more with AI", because another tap continues
   /// from what is already in the box. It clears itself once the count is there,
   /// whoever got it there.
@@ -126,7 +126,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       if (urls.isEmpty && main != null && main.isNotEmpty) urls.add(main);
       _photos.addAll(urls.map((u) => _PhotoSlot(url: u)));
       // The stored list is `dynamic`, and a cast of the whole list only
-      // throws when the chips paint it â€” in the middle of the screen.
+      // throws when the chips paint it — in the middle of the screen.
       _highlights =
           ProductDescriptionAi.highlightsFrom(existing['about_highlights']);
     }
@@ -201,7 +201,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   /// Keeps the word count under the description box live, and lets the
-  /// "still short" notice go away as soon as the page reaches 700 words â€”
+  /// "still short" notice go away as soon as the page reaches 700 words —
   /// whether the writer got it there or the seller did.
   void _onDescriptionChanged() {
     final words = ProductDescriptionAi.countWords(_descriptionController.text);
@@ -341,7 +341,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       );
     }
     // A field that opens the picker, and says both where the product goes and
-    // the group that sits in: "Toys & Games Â· Kids".
+    // the group that sits in: "Toys & Games · Kids".
     final tree = _categoryTree;
     final chosen = tree.byId[_selectedCategoryId];
     final group = chosen == null ? null : tree.parentOf(chosen);
@@ -368,7 +368,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   children: [
                     if (group != null)
                       TextSpan(
-                        text: '  Â·  ${group.name}',
+                        text: '  ·  ${group.name}',
                         style: TextStyle(
                           fontSize: 14,
                           color: AppConstants.textSecondaryColor,
@@ -384,7 +384,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   /// Brand names to suggest: the `brands` table plus brands already used on
-  /// products, without duplicates (ignoring case), Aâ€“Z.
+  /// products, without duplicates (ignoring case), A–Z.
   List<String> _brandSuggestions() {
     final byKey = <String, String>{};
     for (final name in AppConstants.popularBrands) {
@@ -557,7 +557,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   /// Grey for a page inside the rule, the app's own colour for one the writer
-  /// left under it â€” so the seller sees the gap without a dialog about it.
+  /// left under it — so the seller sees the gap without a dialog about it.
   TextStyle _descriptionStatusStyle() {
     if (!_descriptionShort) {
       return const TextStyle(
@@ -579,7 +579,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   /// opposite of the first version of this button, where an answer without a
   /// `description` in it wrote an empty string over what had just been typed.
   /// What the writer is asked for is 700 to 1500 words, and a reply under the
-  /// floor is reported as such â€” with a second tap that continues from the
+  /// floor is reported as such — with a second tap that continues from the
   /// page instead of starting it again.
   Future<void> _generateDescription() async {
     final l10n = AppLocalizations.of(context);
@@ -646,7 +646,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   /// One sentence per reason the writer can give, in the seller's language and
-  /// about their world â€” the status code stays in the log. `message` is what
+  /// about their world — the status code stays in the log. `message` is what
   /// the function itself said; its refusals are written for a person, so they
   /// are shown as they are.
   String _describeFailure(
@@ -851,7 +851,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                 keyboardType: TextInputType.number,
                                 decoration: InputDecoration(
                                   labelText: l10n.addProductPriceLabel,
-                                  prefixText: 'â‚¹',
+                                  prefixText: '₹',
                                   isDense: true,
                                   border: const OutlineInputBorder(),
                                 ),
@@ -864,7 +864,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                 keyboardType: TextInputType.number,
                                 decoration: InputDecoration(
                                   labelText: l10n.addProductMrpLabel,
-                                  prefixText: 'â‚¹',
+                                  prefixText: '₹',
                                   isDense: true,
                                   border: const OutlineInputBorder(),
                                 ),
@@ -1215,7 +1215,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ),
               )
             else
-              // Type any company brand (Apple, Samsung, Amulâ€¦); known ones are
+              // Type any company brand (Apple, Samsung, Amul…); known ones are
               // suggested. Customers see these under "Shop by Brand" on Home.
               Autocomplete<String>(
                 initialValue: TextEditingValue(text: _selectedBrandName ?? ''),
@@ -1258,7 +1258,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: l10n.addProductPriceLabel,
-                      prefixText: 'â‚¹',
+                      prefixText: '₹',
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -1270,7 +1270,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: l10n.addProductMrpLabel,
-                      prefixText: 'â‚¹',
+                      prefixText: '₹',
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -1315,7 +1315,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 Pressable(
                     child: TextButton.icon(
                   // A description this long is not written in a second, so the
-                  // writer keeps the button to itself while it works â€” and
+                  // writer keeps the button to itself while it works — and
                   // saving during a run would store half a page.
                   onPressed: _aiBlocked ? null : _generateDescription,
                   icon: _isGeneratingDescription

@@ -14,9 +14,9 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../widgets/pressable.dart';
 import '../../utils/tokens.dart';
 
-/// Reads `orders.commission_amount` / `seller_payout` â€” both already
+/// Reads `orders.commission_amount` / `seller_payout` — both already
 /// computed by the `set_order_commission` trigger whenever an order is
-/// marked delivered â€” and totals them for this seller. No new backend
+/// marked delivered — and totals them for this seller. No new backend
 /// logic needed, just a screen to see what was previously invisible.
 class SellerEarningsScreen extends StatefulWidget {
   const SellerEarningsScreen({super.key});

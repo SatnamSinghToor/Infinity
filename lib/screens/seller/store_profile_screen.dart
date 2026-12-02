@@ -23,7 +23,7 @@ import '../../utils/indian_ids.dart';
 import '../../widgets/form_section.dart';
 import '../../widgets/osm_attribution.dart';
 
-/// Lets a seller create/edit their public `stores` profile â€” name, logo,
+/// Lets a seller create/edit their public `stores` profile — name, logo,
 /// banner, address, delivery radius and open/closed status. `is_approved`
 /// and `rating` are shown but never written here: approval is an admin
 /// decision and rating is computed elsewhere, so this screen only ever
@@ -553,7 +553,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Â· ${names[_step]}',
+                  '· ${names[_step]}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -608,7 +608,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
               const SizedBox(width: 8),
               _StatusChip(
                 label:
-                    '${(_store!['rating'] as num?)?.toStringAsFixed(1) ?? '0.0'} â˜…',
+                    '${(_store!['rating'] as num?)?.toStringAsFixed(1) ?? '0.0'} ★',
                 color: AppConstants.primaryColor,
               ),
             ],

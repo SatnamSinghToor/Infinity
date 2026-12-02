@@ -168,7 +168,7 @@ void main() {
       const CheckoutScreen(address: _home, tip: 20),
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('Satnam Â· 7419042583'), findsOneWidget);
+    expect(find.text('Satnam · 7419042583'), findsOneWidget);
     await tester.tap(find.textContaining('Cash'));
     await tester.pump();
     expect(find.text('PLACE ORDER'), findsOneWidget);

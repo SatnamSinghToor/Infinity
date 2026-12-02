@@ -11,7 +11,7 @@ import '../../widgets/gradient_app_bar.dart';
 import '../../utils/safe_state.dart';
 import '../../widgets/role_common.dart';
 
-/// Lists individual reviews across all of a seller's products â€” the
+/// Lists individual reviews across all of a seller's products — the
 /// dashboard's stat card only ever showed the average, never the actual
 /// comments customers left.
 class SellerReviewsScreen extends StatefulWidget {

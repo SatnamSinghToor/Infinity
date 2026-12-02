@@ -135,7 +135,7 @@ void main() {
       cart.addToCart(_product('p1'));
       cart.addToCart(_product('p2'), variantId: 'v1');
       // Nothing has been loaded for a signed-in user yet, so these are guest
-      // items â€” the merge path reads them from the in-memory list.
+      // items — the merge path reads them from the in-memory list.
       expect(cart.items, hasLength(2));
       expect(cart.totalAmount, greaterThan(0));
     });

@@ -45,7 +45,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
   bool _loadFailed = false;
 
   /// Which orders the list shows: 'active' (still to be handled), 'all',
-  /// or one status â€” the row of chips across the top.
+  /// or one status — the row of chips across the top.
   String _filter = 'active';
 
   final _searchController = TextEditingController();
@@ -58,7 +58,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
 
   /// Rows an entrance animation has already played for, so a background
   /// reload from the realtime watch doesn't replay it for an order already
-  /// on screen â€” only a genuinely new or newly-changed one gets it.
+  /// on screen — only a genuinely new or newly-changed one gets it.
   final Set<String> _seenIds = {};
 
   StreamSubscription<List<Map<String, dynamic>>>? _watch;
@@ -73,7 +73,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
 
   /// A new order landing, or its status changing from elsewhere (the
   /// customer cancelling, a rider marking it delivered), used to only reach
-  /// this screen on the next pull-to-refresh â€” this turns either into an
+  /// this screen on the next pull-to-refresh — this turns either into an
   /// immediate, silent reload.
   void _watchLive() {
     final userId = context.read<AuthProvider>().userId;
@@ -123,7 +123,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
       safeSetState(() => _orders = List<Map<String, dynamic>>.from(rows));
     } catch (_) {
       // A silent background refresh failing must not blank out a list that
-      // loaded fine a moment ago â€” it just tries again on the next event.
+      // loaded fine a moment ago — it just tries again on the next event.
       if (!silent) safeSetState(() => _loadFailed = true);
     }
     if (!silent) safeSetState(() => _isLoading = false);
@@ -235,7 +235,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
 
   /// "5 min ago", "3 h ago", or the date once it is older than a day.
   /// The card's title: the first product's name, plus how many others are in
-  /// the same order â€” the order id used to sit here, but a shopper's own
+  /// the same order — the order id used to sit here, but a shopper's own
   /// item is what a seller is scanning the list for, not the id.
   String _leadName(List items, AppLocalizations l10n) {
     final first = items.isEmpty
@@ -352,7 +352,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
 
   String _rangeLabel(DateTimeRange r) {
     String d(DateTime t) => '${t.day}/${t.month}';
-    return '${d(r.start)} â€“ ${d(r.end)}';
+    return '${d(r.start)} – ${d(r.end)}';
   }
 
   /// Search, the dates, and a chip per status with how many orders it has.
@@ -591,7 +591,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                                             const SizedBox(height: 2),
                                             Text(
                                               '${_ago(l10n, o['created_at'] as String?)}'
-                                              ' Â· ${l10n.sellerOrdersItemCount(units)}',
+                                              ' · ${l10n.sellerOrdersItemCount(units)}',
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppConstants
@@ -645,7 +645,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                                       padding: const EdgeInsets.only(bottom: 2),
                                       child: Text(
                                         '${item['product_name'] ?? l10n.sellerOrdersItemFallback}'
-                                        ' Ã— ${item['quantity']}',
+                                        ' × ${item['quantity']}',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(

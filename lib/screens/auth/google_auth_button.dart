@@ -8,13 +8,13 @@ import '../../utils/tokens.dart';
 import '../../widgets/pressable.dart';
 import '../root_router.dart';
 
-/// An "or" line, then "Continue with Google" â€” the same shape and height as
+/// An "or" line, then "Continue with Google" — the same shape and height as
 /// the screen's own primary button (`AppControl.lg`, 16-radius corners),
 /// just outlined instead of filled, so it reads as a second way in rather
 /// than competing with the first.
 ///
 /// Renders as nothing at all until Google sign-in is actually configured
-/// (see [GoogleAuthService.isConfigured]) â€” a build with no Google Cloud
+/// (see [GoogleAuthService.isConfigured]) — a build with no Google Cloud
 /// client set up yet must not show a button that can only ever fail.
 class GoogleAuthButton extends StatefulWidget {
   const GoogleAuthButton({super.key});
@@ -42,7 +42,7 @@ class _GoogleAuthButtonState extends State<GoogleAuthButton> {
       return;
     }
     // A plain cancel (the account picker closed with nothing chosen)
-    // leaves auth.error null on purpose â€” nothing to say about that.
+    // leaves auth.error null on purpose — nothing to say about that.
     final err = auth.error;
     if (err != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -52,7 +52,7 @@ class _GoogleAuthButtonState extends State<GoogleAuthButton> {
 
   @override
   Widget build(BuildContext context) {
-    // Nothing to show until the build actually has a Google Cloud client â€”
+    // Nothing to show until the build actually has a Google Cloud client —
     // `--dart-define=GOOGLE_SERVER_CLIENT_ID=...` turns the button on.
     if (!GoogleAuthService.isConfigured) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
@@ -120,10 +120,10 @@ class _GoogleAuthButtonState extends State<GoogleAuthButton> {
   }
 }
 
-/// A plain "G" badge â€” there's no Google logo asset in this app, and this
+/// A plain "G" badge — there's no Google logo asset in this app, and this
 /// stays legible next to the button's own text without pulling in an icon
 /// font just for one glyph. Google's own blue is the one brand colour that
-/// has to stay literal â€” it is what makes the badge read as "Google" at a
+/// has to stay literal — it is what makes the badge read as "Google" at a
 /// glance, the same reason the app's own primary orange isn't a token.
 class _GoogleG extends StatelessWidget {
   final Color border;

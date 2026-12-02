@@ -9,7 +9,7 @@ import 'package:infinity/widgets/role_common.dart';
 
 /// The seller's, the delivery partner's and the admin's screens are three
 /// areas of one app, and these tests hold them to that: one look for the
-/// numbers, one way of saying "loading", "nothing here" and "that failed" â€”
+/// numbers, one way of saying "loading", "nothing here" and "that failed" —
 /// and no screen that quietly swallows a failed load, which is how a seller
 /// ends up staring at an empty shop that is not actually empty.
 void main() {
@@ -164,7 +164,7 @@ void main() {
       }
     }
     expect(problems, isEmpty,
-        reason: 'A request that failed is not an empty list. Say so â€” a flag '
+        reason: 'A request that failed is not an empty list. Say so — a flag '
             'the screen can show, or a line the user can read.');
   });
 

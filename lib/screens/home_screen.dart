@@ -118,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Festival> _festivals = [];
   Festival? _festival;
 
-  /// Whether any festival is within its window (see [_visibleChips]) â€”
+  /// Whether any festival is within its window (see [_visibleChips]) —
   /// tracked so the minute clock notices the exact day it flips, not only
   /// the days something else already triggers a rebuild.
   bool _festivalNear = false;
@@ -267,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Keeps the offer carousel current for as long as Home is open: an admin
   /// publishing, editing or reordering a banner used to only reach a
-  /// shopper's screen on their next app launch â€” this reflects it the
+  /// shopper's screen on their next app launch — this reflects it the
   /// moment it happens, the same way OrderProvider keeps a tracked order's
   /// status live.
   void _watchBanners() {
@@ -284,7 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
         );
   }
 
-  /// A one-off re-fetch for right after this device's own edit â€” the
+  /// A one-off re-fetch for right after this device's own edit — the
   /// realtime watch above would pick it up too, but not to wait on: the
   /// change should be back on screen the moment the editor closes, not
   /// whenever the websocket round-trip happens to land.
@@ -306,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _applyBannerRows(List<Map<String, dynamic>> rows) async {
-    // Keep only picture banners whose image actually loads â€” a dead link
+    // Keep only picture banners whose image actually loads — a dead link
     // would otherwise leave a blank box in the carousel. Offer banners
     // (with a title) are drawn by the app, so they need no check.
     final checks = await Future.wait(
@@ -960,8 +960,8 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // Pinned search bar â€” stays visible while the section above collapses away.
-  /// "Search for guava, Maggi, laptopâ€¦" â€” examples taken from what's really
+  // Pinned search bar — stays visible while the section above collapses away.
+  /// "Search for guava, Maggi, laptop…" — examples taken from what's really
   /// in the store, not a fixed list.
   String _searchHint(ProductProvider provider) {
     final names = <String>[];
@@ -1179,8 +1179,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Swipeable promo banner with dot indicators.
   Widget _buildPromoCarousel() {
-    // The offer cards keep the festival page's card shape â€” the same width,
-    // a touch taller than it is wide â€” but sit shorter than the festival
+    // The offer cards keep the festival page's card shape — the same width,
+    // a touch taller than it is wide — but sit shorter than the festival
     // page's own tall cards, so Home scrolls to its shelves sooner.
     final cardHeight =
         (MediaQuery.of(context).size.width * _promoFraction - 2 * _promoGap) *
@@ -1522,7 +1522,7 @@ class _HomeScreenState extends State<HomeScreen> {
   ///
   /// It is a sliver, not a grid inside a box: the products are then built as
   /// they scroll into view, so a long catalogue no longer has to be laid out
-  /// in one go â€” the first frame comes up straight away and the memory only
+  /// in one go — the first frame comes up straight away and the memory only
   /// holds what is on screen.
   Widget _buildProductGrid(ProductProvider productProvider) {
     final products = productProvider.filteredProducts;

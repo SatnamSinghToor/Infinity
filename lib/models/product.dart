@@ -170,7 +170,10 @@ class Product {
         if (v is Map<String, dynamic>) {
           try {
             variants.add(ProductVariant.fromMap(v));
-          } catch (_) {}
+          } catch (_) {
+            // A malformed variant row is skipped: the product still sells at
+            // its own price rather than vanishing from the catalogue.
+          }
         }
       }
     }

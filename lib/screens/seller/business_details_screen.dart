@@ -17,7 +17,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 /// Collects the payout/compliance details `sellers` has columns for
 /// (PAN, GST, FSSAI, bank account, UPI) but the onboarding flow
-/// (`AuthProvider.becomeSeller`) never asked for â€” it only captured
+/// (`AuthProvider.becomeSeller`) never asked for — it only captured
 /// business/owner name. Never writes `status`/`rejection_reason`: those
 /// are review-controlled columns guarded by a DB trigger.
 class BusinessDetailsScreen extends StatefulWidget {
@@ -426,7 +426,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Â· ${names[_step]}',
+                  '· ${names[_step]}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

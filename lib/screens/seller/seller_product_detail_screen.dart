@@ -20,7 +20,7 @@ import '../../widgets/pressable.dart';
 /// with Edit and Hide/Show at the bottom. Takes the raw product row directly
 /// (rather than routing through ProductProvider, which only loads
 /// `is_active = true` products) so a hidden/inactive product still opens
-/// correctly here â€” and then re-reads the row, because some callers hand
+/// correctly here — and then re-reads the row, because some callers hand
 /// over only the few columns their own list needed.
 ///
 /// It used to be read-only: a photo, a price and "No description added."
@@ -566,7 +566,7 @@ class _SellerProductDetailScreenState extends State<SellerProductDetailScreen> {
             dense: true,
             icon: Iconsax.box,
             label: l10n.sellerProductDetailSold,
-            value: loading ? 'â€¦' : '$_sold',
+            value: loading ? '…' : '$_sold',
           ),
         ),
         const SizedBox(width: 8),
@@ -575,7 +575,7 @@ class _SellerProductDetailScreenState extends State<SellerProductDetailScreen> {
             dense: true,
             icon: Iconsax.wallet_money,
             label: l10n.sellerProductDetailRevenue,
-            value: loading ? 'â€¦' : formatRupees(_revenue),
+            value: loading ? '…' : formatRupees(_revenue),
           ),
         ),
         const SizedBox(width: 8),
@@ -585,7 +585,7 @@ class _SellerProductDetailScreenState extends State<SellerProductDetailScreen> {
             icon: Iconsax.star,
             label: l10n.sellerProductDetailRating,
             value: _isLoadingReviews
-                ? 'â€¦'
+                ? '…'
                 : rating == null
                     ? l10n.sellerProductDetailNoRating
                     : rating.toStringAsFixed(1),

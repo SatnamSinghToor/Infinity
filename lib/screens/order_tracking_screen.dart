@@ -184,7 +184,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${item.product.name} Ã— ${item.quantity}',
+                        '${item.product.name} × ${item.quantity}',
                         style: const TextStyle(fontSize: 14),
                       ),
                     ),
@@ -545,7 +545,7 @@ class _LiveTrackingMapState extends State<_LiveTrackingMap> {
   }
 }
 
-/// Who is bringing the order, with a button to call them â€” the first thing
+/// Who is bringing the order, with a button to call them — the first thing
 /// anyone wants when the rider seems lost or late.
 class _RiderCard extends StatefulWidget {
   final String riderId;
