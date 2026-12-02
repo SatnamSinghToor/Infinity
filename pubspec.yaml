@@ -3,7 +3,9 @@ description: "A new Flutter project."
 publish_to: 'none'
 version: 1.0.0+1
 environment:
-  sdk: ^3.5.0
+  # The resolved google_sign_in and Flutter plugin set in pubspec.lock require
+  # Dart 3.13+ (Flutter 3.47+). Keep CI and local toolchains on this floor.
+  sdk: ^3.13.0
 dependencies:
   flutter:
     sdk: flutter
