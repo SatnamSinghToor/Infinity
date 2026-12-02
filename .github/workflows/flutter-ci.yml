@@ -66,6 +66,41 @@ jobs:
             emit "$(grep -E "error|warning" analyze-output.txt | head -20)"
           fi
 
+      # One failing test used to hide the ones after it: the block above
+      # annotates only the first [E], and the log/artifact hosts are not
+      # reachable from every sandbox. Re-run the suite with the JSON reporter
+      # and publish one annotation per failing test, so a whole batch of
+      # stale expectations can be fixed in one pass.
+      - name: List every failing test as an annotation
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          flutter test --reporter json > /tmp/tests.json 2>&1
+          python3 - <<'PY' > /tmp/failures.txt
+          import json
+
+          names = {}
+          for raw in open('/tmp/tests.json'):
+              raw = raw.strip()
+              if not raw.startswith('{'):
+                  continue
+              try:
+                  event = json.loads(raw)
+              except ValueError:
+                  continue
+              kind = event.get('type')
+              if kind == 'testStart':
+                  names[event['test']['id']] = event['test']['name']
+              elif kind == 'error':
+                  lines = [l.strip() for l in event.get('error', '').splitlines() if l.strip()]
+                  name = names.get(event.get('testID'), '?')
+                  print('{}: {}'.format(name, ' / '.join(lines[:6]))[:900])
+          PY
+          head -40 /tmp/failures.txt | while IFS= read -r line; do
+            echo "::error::${line}"
+          done
+
       # A failing widget test explains itself in a dump that sits above a
       # stack trace hundreds of lines long, and the log host is not reachable
       # from every sandbox. Re-running the layout test by itself puts that
