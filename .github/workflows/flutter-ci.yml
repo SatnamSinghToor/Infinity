@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main, master]
 
+# Read for the checkout, write for the check runs the failure digests are
+# published into (see "Publish the full list of failing tests" below).
+permissions:
+  contents: read
+  checks: write
+
 jobs:
   build:
     name: Build and Test
