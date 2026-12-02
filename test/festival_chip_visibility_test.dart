@@ -10,7 +10,7 @@ void main() {
     final src = File('lib/screens/home_screen.dart').readAsStringSync();
     expect(src, contains('List<HomeChip> get _visibleChips'));
     expect(src, contains('final chips = homeChips;'));
-    expect(src, contains('if (_festivalNear) return chips;'));
+    expect(src, contains('_festivalChipNames.contains'));
     expect(src, contains('itemCount: chips.length + 1,'));
     // The minute clock (already ticking for the night theme) also notices
     // the exact day the window opens or closes, not just when something
