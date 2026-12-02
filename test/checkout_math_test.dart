@@ -149,11 +149,15 @@ void main() {
     });
   });
 
-  test('the checkout promises with the shared arithmetic', () {
-    final checkout = read('lib/screens/checkout_screen.dart');
+  test('the cart and checkout promise with the shared arithmetic', () {
+    final cart = read('lib/screens/cart_screen.dart');
+    expect(cart, contains('couponDiscountFor(_appliedCoupon, cart.totalAmount)'));
+    expect(cart, contains('walletUseFor('));
+    expect(cart, contains('final total = payableTotalFor('));
 
-    expect(checkout, contains('couponDiscountFor(_appliedCoupon, subtotal)'));
-    expect(checkout, contains('return walletUseFor('));
+    final checkout = read('lib/screens/checkout_screen.dart');
+    expect(checkout, contains('couponDiscountFor(coupon, subtotal)'));
+    expect(checkout, contains('walletUseFor('));
     expect(checkout, contains('final promisedTotal = payableTotalFor('));
     // No second copy of the coupon sum: that is how the two drift apart.
     expect(checkout, isNot(contains('final maxDiscount =')));

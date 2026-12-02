@@ -274,11 +274,8 @@ jobs:
             echo "Found TODO/FIXME comments"
             exit 1
           fi
-  # The diff dart format wants is longer than a single check run's annotation
-  # budget carries, and a sandbox that cannot run the formatter has no other
-  # way to see it. So run the formatter again here and publish the diff
-  # gzipped, base64ed and split three ways: one check run per slice, each of
-  # which a sandbox can read back, join and unzip into the exact edit.
+  # If formatting fails, publish the exact diff for only the changed Dart
+  # files. This avoids churning unrelated legacy formatting across the app.
   fmt-report:
     name: Format report
     runs-on: ubuntu-latest
@@ -286,14 +283,11 @@ jobs:
     needs: code-quality
     if: always() && needs.code-quality.result == 'failure'
 
-    strategy:
-      fail-fast: false
-      matrix:
-        slice: [1, 2, 3]
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -305,18 +299,20 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Publish slice ${{ matrix.slice }}
+      - name: Publish changed-file format diff
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          dart format . >/dev/null
-          git --no-pager diff -U0 -- lib test > /tmp/fmt.diff
+          mapfile -t dart_files < <(git diff --name-only "$BASE_SHA" "$GITHUB_SHA" -- lib test | grep -E '\.dart$' || true)
+          if [ "${#dart_files[@]}" -eq 0 ]; then
+            echo "No changed Dart files to format."
+            exit 0
+          fi
+          dart format "${dart_files[@]}" >/dev/null
+          git --no-pager diff -U0 -- "${dart_files[@]}" > /tmp/fmt.diff
           gzip -9c /tmp/fmt.diff | base64 -w 200 > /tmp/fmt.b64
-          n=$(wc -l < /tmp/fmt.b64)
-          per=$(( (n + 2) / 3 ))
-          from=$(( (${{ matrix.slice }} - 1) * per + 1 ))
-          to=$(( ${{ matrix.slice }} * per ))
-          echo "::error::FMT slice ${{ matrix.slice }}: encoded lines ${from}-${to} of ${n}; $(git --no-pager diff --shortstat -- lib test)"
-          nl -ba /tmp/fmt.b64 | sed -n "${from},${to}p" |
+          nl -ba /tmp/fmt.b64 |
             while IFS= read -r line; do echo "::error::FMT ${line}"; done
 
   # iOS was never built anywhere: the release job only runs on main, and its
