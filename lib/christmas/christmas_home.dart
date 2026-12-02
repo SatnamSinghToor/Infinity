@@ -101,7 +101,7 @@ class _ChristmasHomePageState extends State<ChristmasHomePage> {
         content: Text(
           message,
           style: ChristmasText.body(12.5, color: Colors.white),
-        ),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: ChristmasColors.primary,
         duration: const Duration(milliseconds: 1700),
@@ -604,10 +604,10 @@ class _ChristmasCartPanel extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: lines.isEmpty ? null : () {
                       onClose();
-                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy christmas!', style: ChristmasText.body(12.5, color: Colors.white)), backgroundColor: ChristmasColors.green, behavior: SnackBarBehavior.floating));
+                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy christmas!', style: ChristmasText.body(12.5, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis), backgroundColor: ChristmasColors.green, behavior: SnackBarBehavior.floating));
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: ChristmasColors.primary, foregroundColor: Colors.white, disabledBackgroundColor: ChristmasColors.border, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR CHRISTMAS' : 'PROCEED TO PAY', style: ChristmasText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6)),
+                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR CHRISTMAS' : 'PROCEED TO PAY', style: ChristmasText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
@@ -646,7 +646,7 @@ class ChristmasAddControl extends StatelessWidget {
           : TextButton(
               onPressed: () => store.add(product),
               style: TextButton.styleFrom(foregroundColor: ChristmasColors.primary, padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-              child: Text('ADD', style: ChristmasText.body(13, color: ChristmasColors.primary, weight: FontWeight.w800)),
+              child: Text('ADD', style: ChristmasText.body(13, color: ChristmasColors.primary, weight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
     );
   }

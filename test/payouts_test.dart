@@ -7,7 +7,7 @@ import 'package:infinity/models/payout_request.dart';
 /// Payouts are the one place in the app where money leaves towards a person
 /// rather than towards the shop, so the rule is that the app never decides the
 /// amount: it asks, the database checks, and an admin approves. These tests
-/// hold that shape in place â€” the SQL that checks, the screen that asks, the
+/// hold that shape in place — the SQL that checks, the screen that asks, the
 /// queue that decides, and the two doors that lead there.
 void main() {
   String read(String path) => File(path).readAsStringSync();

@@ -594,7 +594,7 @@ class _HeroTopBar extends StatelessWidget {
                       onPressed: () => Navigator.of(sheetContext).pop(),
                       icon: const Icon(Icons.chat_bubble_outline_rounded,
                           size: 17),
-                      label: const Text('Chat with us'),
+                      label: const Text('Chat with us', maxLines: 1, overflow: TextOverflow.ellipsis),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: DiwaliColors.wine600,
                         side: const BorderSide(color: DiwaliColors.wine600),
@@ -606,7 +606,7 @@ class _HeroTopBar extends StatelessWidget {
                     child: ElevatedButton.icon(
                       onPressed: () => Navigator.of(sheetContext).pop(),
                       icon: const Icon(Icons.call_outlined, size: 17),
-                      label: const Text('Call us'),
+                      label: const Text('Call us', maxLines: 1, overflow: TextOverflow.ellipsis),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: DiwaliColors.wine600,
                         foregroundColor: Colors.white,
@@ -970,7 +970,7 @@ class _FilterChip extends StatelessWidget {
               color: selected ? Colors.white : DiwaliColors.ink2,
               weight: FontWeight.w600,
             ),
-          ),
+          maxLines: 1, overflow: TextOverflow.ellipsis),
           backgroundColor: selected ? DiwaliColors.wine600 : Colors.white,
           side: BorderSide(
             color: selected ? DiwaliColors.wine600 : DiwaliColors.line,

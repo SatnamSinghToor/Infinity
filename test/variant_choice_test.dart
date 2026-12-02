@@ -68,7 +68,8 @@ void main() {
       final cart = CartProvider();
       cart.chooseVariant(_oats,
           variantId: 'v900', variantName: '900 GM', variantPrice: 176.4);
-      expect(cart.getQuantity('oats'), 1);
+      // A line is keyed by product and size, so the size is part of the ask.
+      expect(cart.getQuantity('oats', variantId: 'v900'), 1);
       expect(cart.variantIdOf('oats'), 'v900');
       expect(cart.totalAmount, 176.4);
     });
@@ -79,7 +80,7 @@ void main() {
           variantId: 'v900', variantName: '900 GM', variantPrice: 176.4);
       cart.chooseVariant(_oats,
           variantId: 'v900', variantName: '900 GM', variantPrice: 176.4);
-      expect(cart.getQuantity('oats'), 2);
+      expect(cart.getQuantity('oats', variantId: 'v900'), 2);
     });
 
     test('another size switches the one line to it, from one', () {
@@ -91,7 +92,7 @@ void main() {
           variantId: 'v400', variantName: '400 GM', variantPrice: 88.2);
       expect(cart.items, hasLength(1));
       expect(cart.variantIdOf('oats'), 'v400');
-      expect(cart.getQuantity('oats'), 1);
+      expect(cart.getQuantity('oats', variantId: 'v400'), 1);
       expect(cart.totalAmount, 88.2);
     });
   });

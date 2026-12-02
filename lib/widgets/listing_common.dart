@@ -124,7 +124,7 @@ class DarkStatusBar extends StatelessWidget {
 }
 
 /// Top bar in the app's plain style: a back arrow, the title with the
-/// "Delivering toâ€¦" line under it, search, and a hairline under it all.
+/// "Delivering to…" line under it, search, and a hairline under it all.
 class ListingHeader extends StatelessWidget {
   final String title;
 
@@ -343,7 +343,7 @@ class ListingFilterRow extends StatelessWidget {
   }
 }
 
-/// Floating "View cart Â· N items" pill; empty when the cart is empty.
+/// Floating "View cart · N items" pill; empty when the cart is empty.
 class ViewCartPill extends StatelessWidget {
   const ViewCartPill({super.key});
 

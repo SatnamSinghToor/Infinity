@@ -246,7 +246,7 @@ class _AddButton extends StatelessWidget {
           child: Text(
             'ADD',
             style: MahaShivratriText.body(13, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.5),
-          ),
+          maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       );
 }

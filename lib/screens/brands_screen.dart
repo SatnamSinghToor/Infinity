@@ -12,7 +12,7 @@ import '../widgets/gradient_app_bar.dart';
 import '../widgets/role_common.dart';
 import '../utils/safe_state.dart';
 
-/// "Shop by Brand" â€” lists brands from the `brands` table and filters the
+/// "Shop by Brand" — lists brands from the `brands` table and filters the
 /// home product grid by the tapped brand's name (products.brand is a plain
 /// text column, matched by the seller when they add a product).
 class BrandsScreen extends StatefulWidget {
@@ -79,7 +79,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
               maxLines: 1, overflow: TextOverflow.ellipsis),
           centerTitle: true),
       body: _isLoading
-          ? const RoleLoading(message: 'Loading brandsâ€¦')
+          ? const RoleLoading(message: 'Loading brands…')
           : _brands.isEmpty
               ? const RoleEmpty(
                   icon: Iconsax.shopping_bag,

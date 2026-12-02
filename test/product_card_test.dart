@@ -97,7 +97,7 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(ProductCard.stepperKey), findsOneWidget);
-    expect(find.text('âˆ’'), findsOneWidget);
+    expect(find.text('−'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -114,7 +114,7 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(ProductCard.stepperKey), findsOneWidget);
-    expect(find.text('âˆ’'), findsOneWidget);
+    expect(find.text('−'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

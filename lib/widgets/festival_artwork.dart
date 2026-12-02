@@ -204,7 +204,7 @@ class BhogFeastsSection extends StatelessWidget {
                         style: GoogleFonts.playfairDisplay(
                           fontSize: 31,
                           height: 1.12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: const Color(0xFFC4531A),
                         ),
                       ),

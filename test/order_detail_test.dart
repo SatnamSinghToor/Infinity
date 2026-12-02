@@ -1,16 +1,16 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:infinity/models/order.dart';
 
 /// The order detail screen is the screen a customer opens when something has
-/// gone wrong â€” "where is my order". It used to answer with an order it made
+/// gone wrong — "where is my order". It used to answer with an order it made
 /// up: when the id was not in the list in memory it built an empty one with a
 /// total of zero, and the real "Order Not Found" branch underneath was dead
 /// (`order.id != orderId` can never be true when the stand-in's id *is* the
 /// orderId). That is exactly the case that happens when a notification opens
-/// the order before any list has loaded â€” the customer sees a blank order and
+/// the order before any list has loaded — the customer sees a blank order and
 /// reads it as "my order is gone". The same screen also printed "Delivery Fee
 /// FREE" whatever the server had charged.
 ///
@@ -127,8 +127,8 @@ void main() {
     // The delivery row says FREE only when there is nothing to charge.
     expect(screen, contains('l10n.orderDetailFree'));
     expect(screen, contains('isGreen: order.deliveryFee <= 0'));
-    // The heading is the order's own status, not a fixed "Order Placed".
-    expect(screen, contains('l10n.orderDetailStatusWith(order.statusLabel)'));
+    // The status row uses the order's own status, not a fixed label.
+    expect(screen, contains('l10n.orderDetailStatusLabel, order.statusLabel'));
     expect(screen, isNot(contains("'Order Placed'")));
     final arb = read('lib/l10n/app_en.arb');
     expect(arb, contains('Wallet Applied'));
@@ -168,7 +168,7 @@ void main() {
     expect(profile, contains('l10n.profileReferralFailed'));
     expect(
       read('lib/l10n/app_en.arb'),
-      contains("Couldn't load your friends code â€” tap to retry"),
+      contains("Couldn't load your friends code — tap to retry"),
     );
   });
 
@@ -198,7 +198,8 @@ Map<String, dynamic> _row({
     'delivery_address': '12 Main Street, Ludhiana',
     'created_at': '2026-09-20T10:30:00Z',
     'delivery_id': 'del-9',
-    'order_items': items ??
+    'order_items':
+        items ??
         [
           {
             'quantity': 2,
@@ -221,4 +222,3 @@ Map<String, dynamic> _row({
   if (walletUsed != null) row['wallet_used'] = walletUsed;
   return row;
 }
-

@@ -44,6 +44,16 @@ class RoleStatCard extends StatelessWidget {
   final String value;
   final IconData icon;
 
+  /// The glyph's colour, for the screens that tell their tiles apart. Defaults
+  /// to the brand orange.
+  final Color? color;
+
+  /// An optional line under the value, e.g. '+12%' or a quiet 'vs last week'.
+  final String? trend;
+
+  /// Whether [trend] is good news. A trend in the red still draws red.
+  final bool trendPositive;
+
   /// The four-across rows on a phone: smaller type and padding, so the row
   /// fits without the labels ever running out of the tile.
   final bool dense;
@@ -53,6 +63,9 @@ class RoleStatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
+    this.color,
+    this.trend,
+    this.trendPositive = true,
     this.dense = false,
   });
 
@@ -69,7 +82,7 @@ class RoleStatCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: AppConstants.primaryColor, size: dense ? 20 : 24),
+          Icon(icon, color: color ?? AppConstants.primaryColor, size: dense ? 20 : 24),
           SizedBox(height: dense ? 5 : 6),
           Text(
             value,
@@ -90,6 +103,19 @@ class RoleStatCard extends StatelessWidget {
               fontSize: dense ? 10 : 12,
             ),
           ),
+          if (trend != null)
+            Text(
+              trend!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: trendPositive
+                    ? AppConstants.successColor
+                    : AppConstants.dangerColor,
+                fontSize: dense ? 9 : 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
         ],
       ),
     );

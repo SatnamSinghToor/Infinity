@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../services/supabase_service.dart';
-import '../../utils/constants.dart';
+import '../../utils/tokens.dart';
 import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/role_common.dart';
 
 class AdminRiskAlertsScreen extends StatefulWidget {
   const AdminRiskAlertsScreen({super.key});
@@ -12,6 +13,7 @@ class AdminRiskAlertsScreen extends StatefulWidget {
 
 class _AdminRiskAlertsScreenState extends State<AdminRiskAlertsScreen> {
   bool _loading = true;
+  bool _loadFailed = false;
   List<Map<String, dynamic>> _alerts = [];
   @override
   void initState() {
@@ -30,9 +32,17 @@ class _AdminRiskAlertsScreenState extends State<AdminRiskAlertsScreen> {
         setState(() {
           _alerts = List<Map<String, dynamic>>.from(rows);
           _loading = false;
+          _loadFailed = false;
         });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      // "No risk alerts" and "the alerts could not be read" are different
+      // sentences, and an admin must be able to tell them apart.
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadFailed = true;
+        });
+      }
     }
   }
 
@@ -47,18 +57,28 @@ class _AdminRiskAlertsScreenState extends State<AdminRiskAlertsScreen> {
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not update review.')));
+            const SnackBar(content: Text('Could not update review.', maxLines: 1, overflow: TextOverflow.ellipsis)));
     }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppConstants.backgroundColor,
+        // The shared palette, not the constants: this screen was the last
+        // one added to the pile of screens naming their own colours.
+        backgroundColor: context.tokens.surface,
         appBar:
-            GradientAppBar(title: const Text('Risk review'), centerTitle: true),
+            GradientAppBar(title: const Text('Risk review', maxLines: 1, overflow: TextOverflow.ellipsis), centerTitle: true),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
+            : _loadFailed
+                ? RoleError(
+                    title: "Couldn't load the risk alerts",
+                    onRetry: () {
+                      setState(() => _loading = true);
+                      _load();
+                    },
+                  )
+                : RefreshIndicator(
                 onRefresh: _load,
                 child: _alerts.isEmpty
                     ? ListView(children: const [
@@ -93,27 +113,27 @@ class _AdminRiskAlertsScreenState extends State<AdminRiskAlertsScreen> {
                                         Text(row['details'] as String? ?? ''),
                                         Text(
                                             'Customer ${row['subject_user_id']} · ${row['order_id'] ?? 'No linked order'}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                                 fontSize: 11,
-                                                color: AppConstants
-                                                    .textSecondaryColor)),
+                                                color: context
+                                                    .tokens.textSecondary)),
                                         const SizedBox(height: 8),
                                         Row(children: [
                                           Chip(
                                               label: Text(
                                                   row['status'] as String? ??
-                                                      'new')),
+                                                      'new', maxLines: 1, overflow: TextOverflow.ellipsis)),
                                           const Spacer(),
                                           if (row['status'] == 'new') ...[
                                             TextButton(
                                                 onPressed: () =>
                                                     _review(row, 'cleared'),
-                                                child: const Text('Clear')),
+                                                child: const Text('Clear', maxLines: 1, overflow: TextOverflow.ellipsis)),
                                             FilledButton(
                                                 onPressed: () =>
                                                     _review(row, 'reviewed'),
                                                 child: const Text(
-                                                    'Mark reviewed')),
+                                                    'Mark reviewed', maxLines: 1, overflow: TextOverflow.ellipsis)),
                                           ]
                                         ]),
                                       ])));

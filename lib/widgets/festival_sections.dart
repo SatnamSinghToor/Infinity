@@ -125,7 +125,7 @@ class FestivalSections extends StatelessWidget {
                         style: GoogleFonts.playfairDisplay(
                           fontSize: 34,
                           height: 1.15,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: accent,
                         ),
                       );
@@ -181,7 +181,7 @@ class FestivalSections extends StatelessWidget {
                           for (final p in products.take(8))
                             PictureCardData(
                               title: p.name,
-                              subtitle: '${formatRupees(p.price)} Â· ${p.unit}',
+                              subtitle: '${formatRupees(p.price)} · ${p.unit}',
                               imageUrl: p.imageUrl,
                               onTap: () => Navigator.push(
                                 context,
@@ -373,7 +373,7 @@ class PictureCard extends StatelessWidget {
                 ),
               ),
               // Title and subtitle stacked on their own line, full card
-              // width, with the button below rather than beside them â€” a
+              // width, with the button below rather than beside them — a
               // long name ("Pantry Essentials Sale") used to share that
               // width with the CTA pill and got squeezed down to two or
               // three letters a line.

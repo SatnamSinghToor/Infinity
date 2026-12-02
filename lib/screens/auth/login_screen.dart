@@ -131,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: Colors.white,
         body: SafeArea(
           // The page is one plain column in one scroll view, and every
-          // measurement comes from the room this screen actually has â€” so
+          // measurement comes from the room this screen actually has — so
           // there is no size here that can come out negative or unbounded,
           // however small or fast the first frame is.
           child: LayoutBuilder(

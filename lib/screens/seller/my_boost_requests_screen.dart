@@ -12,7 +12,7 @@ import '../../utils/format.dart';
 import '../../utils/safe_state.dart';
 import '../../widgets/role_common.dart';
 
-/// A seller's own sponsored_slots requests and their approval status â€”
+/// A seller's own sponsored_slots requests and their approval status —
 /// previously only visible to admins, leaving the seller with no way to
 /// tell whether a boost request was approved, rejected, or still pending.
 class MyBoostRequestsScreen extends StatefulWidget {

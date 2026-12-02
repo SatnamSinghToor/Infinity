@@ -4,16 +4,21 @@ import 'package:supabase/supabase.dart' show FileOptions, PostgrestException;
 
 import 'supabase_service.dart';
 
+/// How a handoff attempt ended. The screens own the words: a cancelled
+/// dialog is not a failure, and a failure must be said out loud in the
+/// partner's own language rather than in a hard-coded English snackbar.
+enum DeliveryProofOutcome { completed, cancelled, failed }
+
 /// Customer-code and camera-photo confirmation for handoff.
 class DeliveryProofService {
   const DeliveryProofService._();
 
-  static Future<bool> completeWithDialog(
+  static Future<DeliveryProofOutcome> attempt(
     BuildContext context,
     String orderId,
   ) async {
     final userId = SupabaseService.client.auth.currentUser?.id;
-    if (userId == null) return false;
+    if (userId == null) return DeliveryProofOutcome.failed;
     final code = TextEditingController();
     XFile? photo;
     final submitted = await showDialog<bool>(
@@ -42,24 +47,27 @@ class DeliveryProofService {
               },
               icon: const Icon(Icons.camera_alt_outlined),
               label: Text(
-                  photo == null ? 'Take delivery photo' : 'Photo captured'),
+                  photo == null ? 'Take delivery photo' : 'Photo captured', maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ]),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel')),
+                child: const Text('Cancel', maxLines: 1, overflow: TextOverflow.ellipsis)),
             FilledButton(
               onPressed: code.text.trim().length == 6 && photo != null
                   ? () => Navigator.pop(dialogContext, true)
                   : null,
-              child: const Text('Complete delivery'),
+              child: const Text('Complete delivery', maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),
       ),
     );
-    if (submitted != true || photo == null) return false;
+    if (submitted != true || photo == null) {
+      code.dispose();
+      return DeliveryProofOutcome.cancelled;
+    }
     try {
       final path =
           '$userId/$orderId/${DateTime.now().millisecondsSinceEpoch}.jpg';
@@ -76,23 +84,14 @@ class DeliveryProofService {
           'p_photo_path': path
         },
       );
-      if (result == true) return true;
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Delivery code was rejected. Please retry.')),
-        );
-      }
-      return false;
+      return result == true
+          ? DeliveryProofOutcome.completed
+          : DeliveryProofOutcome.failed;
     } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(
-                  'Delivery proof failed: ${e is PostgrestException ? e.message : 'Please retry.'}')),
-        );
-      }
-      return false;
+      debugPrint(
+        'Delivery proof failed: ${e is PostgrestException ? e.message : e}',
+      );
+      return DeliveryProofOutcome.failed;
     } finally {
       code.dispose();
     }

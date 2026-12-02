@@ -48,7 +48,7 @@ class _ScheduledReordersScreenState extends State<ScheduledReordersScreen> {
     final cart = context.read<CartProvider>();
     if (cart.items.isEmpty || _uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Add items to your cart first.')));
+          const SnackBar(content: Text('Add items to your cart first.', maxLines: 1, overflow: TextOverflow.ellipsis)));
       return;
     }
     final choice = await showModalBottomSheet<String>(
@@ -99,7 +99,7 @@ class _ScheduledReordersScreenState extends State<ScheduledReordersScreen> {
     } catch (e) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Could not save reminder: ' + e.toString())));
+            content: Text('Could not save reminder: ' + e.toString(), maxLines: 1, overflow: TextOverflow.ellipsis)));
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -126,7 +126,7 @@ class _ScheduledReordersScreenState extends State<ScheduledReordersScreen> {
           content: Text(added == 0
               ? 'Saved items are unavailable right now.'
               : added.toString() +
-                  ' item(s) added. Review your cart to continue.')));
+                  ' item(s) added. Review your cart to continue.', maxLines: 1, overflow: TextOverflow.ellipsis)));
     final frequency = row['frequency'] as String? ?? 'weekly';
     final current =
         DateTime.tryParse(row['next_run_at'] as String? ?? '')?.toLocal() ??
@@ -197,11 +197,11 @@ class _ScheduledReordersScreenState extends State<ScheduledReordersScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Scheduled reorders')),
+        appBar: AppBar(title: const Text('Scheduled reorders', maxLines: 1, overflow: TextOverflow.ellipsis)),
         floatingActionButton: FloatingActionButton.extended(
             onPressed: _working ? null : _create,
             icon: const Icon(Icons.add_alarm),
-            label: const Text('Schedule current cart')),
+            label: const Text('Schedule current cart', maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _rows.isEmpty

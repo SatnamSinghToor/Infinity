@@ -22,7 +22,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(AppConstants.tagline), findsOneWidget);
-    expect(find.text('Getting your store readyâ€¦'), findsOneWidget);
+    expect(find.text('Getting your store ready…'), findsOneWidget);
 
     // Let the splash's timers run out so none is left pending.
     await tester.pump(const Duration(seconds: 6));

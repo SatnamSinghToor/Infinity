@@ -6,7 +6,7 @@ import 'package:infinity/services/analytics.dart';
 
 /// The shop has been making decisions blind, and this is the fix: a small
 /// named set of events, each with the exact fields it may carry. These tests
-/// hold the promises that make it safe to ship â€” nothing unlisted goes out,
+/// hold the promises that make it safe to ship — nothing unlisted goes out,
 /// nothing personal fits, and a busy day cannot flood the table.
 void main() {
   setUp(Analytics.resetForTest);

@@ -24,7 +24,7 @@ class AdminSupportScreen extends StatefulWidget {
 class _AdminSupportScreenState extends State<AdminSupportScreen> {
   bool _isLoading = true;
 
-  /// A failed load is said out loud, with a retry â€” never shown as an
+  /// A failed load is said out loud, with a retry — never shown as an
   /// empty inbox.
   bool _loadFailed = false;
 
@@ -97,7 +97,7 @@ class _AdminSupportScreenState extends State<AdminSupportScreen> {
                 ((p['full_name'] as String?)?.trim().isNotEmpty ?? false)
                     ? p['full_name'] as String
                     : (p['email'] as String?) ?? '',
-                if (p['role'] != null) 'Â· ${p['role']}',
+                if (p['role'] != null) '· ${p['role']}',
               ].join(' '),
           };
         }

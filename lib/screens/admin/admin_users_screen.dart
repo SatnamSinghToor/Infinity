@@ -199,7 +199,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                           ),
                           const SizedBox(height: AppSpacing.xxs),
                           Text(
-                            '${profile['phone'] ?? ''} Â· '
+                            '${profile['phone'] ?? ''} · '
                             '${RoleStatusChip.titled(profile['role'] as String? ?? '')}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

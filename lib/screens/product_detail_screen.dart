@@ -59,7 +59,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   void initState() {
     super.initState();
-    // Which products get opened â€” the other half of the add-to-cart signal.
+    // Which products get opened — the other half of the add-to-cart signal.
     Analytics.log('product_view', {'product_id': widget.productId});
     _loadReviews();
     _loadVariants();
@@ -111,7 +111,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final uid = SupabaseService.client.auth.currentUser?.id;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.productDetailPriceAlertSignIn)),
+        SnackBar(content: Text(l10n.productDetailPriceAlertSignIn, maxLines: 1, overflow: TextOverflow.ellipsis)),
       );
       return;
     }
@@ -136,14 +136,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           SnackBar(
             content: Text(_isSubscribedToPriceDrop
                 ? l10n.productDetailPriceAlertSaved
-                : l10n.productDetailPriceAlertRemoved),
+                : l10n.productDetailPriceAlertRemoved, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.productDetailPriceAlertFailed)),
+          SnackBar(content: Text(l10n.productDetailPriceAlertFailed, maxLines: 1, overflow: TextOverflow.ellipsis)),
         );
       }
     } finally {
@@ -166,7 +166,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       }
     } catch (_) {
       // Best-effort: until this lands the bell simply reads as "not
-      // subscribed", and tapping it still works either way â€” a stale bell
+      // subscribed", and tapping it still works either way — a stale bell
       // state is cosmetic, the alert write below is what matters.
     }
   }
@@ -447,7 +447,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 ),
                                 label: Text(_isSubscribedToPriceDrop
                                     ? l10n.productDetailPriceAlertOn
-                                    : l10n.productDetailPriceAlert),
+                                    : l10n.productDetailPriceAlert, maxLines: 1, overflow: TextOverflow.ellipsis),
                               ),
                               if (product.unit.trim().isNotEmpty) ...[
                                 const SizedBox(height: 8),
@@ -1249,8 +1249,8 @@ class _BuyButton extends StatelessWidget {
 
 /// "Product details", laid out the way Amazon.in's mobile product page lays
 /// it out (checked against a live listing): a stack of sections, each with
-/// its own heading, that open and close â€” Nutritional Info and Top
-/// highlights open, Product specifications and Additional details closed â€”
+/// its own heading, that open and close — Nutritional Info and Top
+/// highlights open, Product specifications and Additional details closed —
 /// and Important information, always shown, at the bottom.
 class _ProductDetailsCard extends StatelessWidget {
   final Product product;
@@ -1724,7 +1724,7 @@ class _AdditionalDetails extends StatelessWidget {
   }
 }
 
-/// "Ingredients:" in bold, then the text â€” Important information's layout.
+/// "Ingredients:" in bold, then the text — Important information's layout.
 class _LabelledText extends StatelessWidget {
   final String label;
   final String text;

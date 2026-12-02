@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,10 +107,15 @@ void main() {
 
     test('reaches the server and the payment the same way', () {
       expect(
-          read('lib/providers/order_provider.dart'), contains("'p_tip': tip"));
+        read('lib/providers/order_provider.dart'),
+        contains("'p_tip': tip"),
+      );
       expect(read('lib/services/payment_service.dart'), contains("'tip': tip"));
+      final cart = read('lib/screens/cart_screen.dart');
+      expect(cart, contains('tip: _tip,'));
       final checkout = read('lib/screens/checkout_screen.dart');
-      expect(checkout, contains('tip: _tip,'));
+      expect(checkout, contains('tip: tip,'));
+      expect(checkout, contains('tip: tip.toDouble(),'));
       expect(checkout, contains('tip: _tip.toDouble(),'));
       final fn = read('supabase/functions/create-razorpay-order/index.ts');
       expect(fn, contains('const MAX_TIP = 500'));
@@ -128,10 +133,10 @@ void main() {
     test('a coupon the server left out is caught', () {
       const subtotal = 500.0;
       const deliveryFee = 29.0;
-      final discount = couponDiscountFor(
-        const {'discount_percent': 10, 'max_discount': 100},
-        subtotal,
-      );
+      final discount = couponDiscountFor(const {
+        'discount_percent': 10,
+        'max_discount': 100,
+      }, subtotal);
       final promised = payableTotalFor(
         subtotal: subtotal,
         deliveryFee: deliveryFee,
@@ -146,11 +151,18 @@ void main() {
     });
   });
 
-  test('the checkout promises with the shared arithmetic', () {
-    final checkout = read('lib/screens/checkout_screen.dart');
+  test('the cart and checkout promise with the shared arithmetic', () {
+    final cart = read('lib/screens/cart_screen.dart');
+    expect(
+      cart,
+      contains('couponDiscountFor(_appliedCoupon, cart.totalAmount)'),
+    );
+    expect(cart, contains('walletUseFor('));
+    expect(cart, contains('final total = payableTotalFor('));
 
-    expect(checkout, contains('couponDiscountFor(_appliedCoupon, subtotal)'));
-    expect(checkout, contains('return walletUseFor('));
+    final checkout = read('lib/screens/checkout_screen.dart');
+    expect(checkout, contains('couponDiscountFor(coupon, subtotal)'));
+    expect(checkout, contains('walletUseFor('));
     expect(checkout, contains('final promisedTotal = payableTotalFor('));
     // No second copy of the coupon sum: that is how the two drift apart.
     expect(checkout, isNot(contains('final maxDiscount =')));
@@ -176,4 +188,3 @@ void main() {
     expect(checkout, contains('final totalNotice = this.totalNotice;'));
   });
 }
-

@@ -101,7 +101,7 @@ class _MahaShivratriHomePageState extends State<MahaShivratriHomePage> {
         content: Text(
           message,
           style: MahaShivratriText.body(12.5, color: Colors.white),
-        ),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: MahaShivratriColors.primary,
         duration: const Duration(milliseconds: 1700),
@@ -604,10 +604,10 @@ class _MahaShivratriCartPanel extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: lines.isEmpty ? null : () {
                       onClose();
-                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — Om Namah Shivaya!', style: MahaShivratriText.body(12.5, color: Colors.white)), backgroundColor: MahaShivratriColors.green, behavior: SnackBarBehavior.floating));
+                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — Om Namah Shivaya!', style: MahaShivratriText.body(12.5, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis), backgroundColor: MahaShivratriColors.green, behavior: SnackBarBehavior.floating));
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: MahaShivratriColors.primary, foregroundColor: Colors.white, disabledBackgroundColor: MahaShivratriColors.border, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR MAHASHIVRATRI' : 'PROCEED TO PAY', style: MahaShivratriText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6)),
+                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR MAHASHIVRATRI' : 'PROCEED TO PAY', style: MahaShivratriText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
@@ -646,7 +646,7 @@ class MahaShivratriAddControl extends StatelessWidget {
           : TextButton(
               onPressed: () => store.add(product),
               style: TextButton.styleFrom(foregroundColor: MahaShivratriColors.primary, padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-              child: Text('ADD', style: MahaShivratriText.body(13, color: MahaShivratriColors.primary, weight: FontWeight.w800)),
+              child: Text('ADD', style: MahaShivratriText.body(13, color: MahaShivratriColors.primary, weight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
     );
   }

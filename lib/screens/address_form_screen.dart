@@ -44,7 +44,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
 
   bool get _isEditing => widget.existing != null;
 
-  /// The label is stored as a code ('Home', 'Work', â€¦) so it never changes
+  /// The label is stored as a code ('Home', 'Work', …) so it never changes
   /// language in the database; only what the customer reads is translated.
   static String _labelText(AppLocalizations l10n, String code) {
     switch (code) {

@@ -156,7 +156,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
     for (final p in _products) {
       final name =
           ((p['categories'] as Map?)?['name'] as String?)?.trim() ?? '';
-      final key = name.isEmpty ? 'â€”' : name;
+      final key = name.isEmpty ? '—' : name;
       counts[key] = (counts[key] ?? 0) + 1;
     }
     final list = [for (final e in counts.entries) (e.key, e.value)]
@@ -286,7 +286,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
                     label: _avgRating == null
                         ? l10n.sellerDashNoReviews
                         : l10n.sellerDashReviewCount(_ratingCount),
-                    value: _avgRating?.toStringAsFixed(1) ?? 'â€”',
+                    value: _avgRating?.toStringAsFixed(1) ?? '—',
                     icon: Iconsax.star_1,
                     tint: const Color(0xFFF2A516),
                     onTap: () => _goToTab(3),
@@ -921,7 +921,7 @@ class _SellerWorkspaceHero extends StatelessWidget {
           TextButton.icon(
             onPressed: onManage,
             icon: const Icon(Iconsax.edit_2, size: 16),
-            label: Text(hasStore ? 'Manage store' : 'Complete store profile'),
+            label: Text(hasStore ? 'Manage store' : 'Complete store profile', maxLines: 1, overflow: TextOverflow.ellipsis),
             style: TextButton.styleFrom(
               foregroundColor: Colors.white,
               padding: EdgeInsets.zero,

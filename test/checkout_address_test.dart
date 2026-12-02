@@ -13,7 +13,6 @@ import 'package:infinity/providers/wallet_provider.dart';
 import 'package:infinity/providers/product_provider.dart';
 import 'package:infinity/providers/wishlist_provider.dart';
 import 'package:infinity/screens/cart_screen.dart';
-import 'package:infinity/screens/checkout_screen.dart';
 import 'package:infinity/services/supabase_service.dart';
 
 /// A signed-in shopper, as far as the checkout can tell.
@@ -83,9 +82,14 @@ Future<void> _open(WidgetTester tester, AuthProvider auth, Widget home) async {
 }
 
 /// Lets whatever the screen started (animations, the cart's sync) finish.
+///
+/// Supabase's realtime client schedules a 50-second disconnect when the last
+/// channel goes away, and a test body may not end with a timer still ticking,
+/// so the clock is run past it once the screen is gone.
 Future<void> _close(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 5));
+  await tester.pump(const Duration(minutes: 1));
   // The sign-in client keeps a refresh timer of its own; a test body has to
   // end with nothing ticking, and a tearDown runs too late for that check.
   SupabaseService.client.auth.stopAutoRefresh();
@@ -117,7 +121,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Delivering to Home'), findsOneWidget);
     expect(find.text('Change'), findsOneWidget);
-    expect(find.text('Proceed To Pay'), findsOneWidget);
+    expect(find.text('Select Payment Method'), findsOneWidget);
     // Tip and instructions are settled on the cart itself.
     await tester.scrollUntilVisible(
       find.text('Tip your delivery partner'),
@@ -151,10 +155,12 @@ void main() {
       ),
       const CartScreen(),
     );
-    await tester.tap(find.text('Proceed To Pay'));
+    await tester.tap(find.text('Select Payment Method'));
     await tester.pumpAndSettle();
+    // The pane is a picker and nothing else: choosing a row hands the
+    // customer straight back to the cart, which does the paying.
     expect(find.text('Select payment method'), findsOneWidget);
-    expect(find.text('Pay now'), findsOneWidget);
+    expect(find.text('Cash on Delivery'), findsOneWidget);
     // Nothing to fill in on the way to paying.
     expect(find.byType(TextField), findsNothing);
     await _close(tester);
@@ -164,13 +170,22 @@ void main() {
       (tester) async {
     await _open(
       tester,
-      _SignedIn(),
-      const CheckoutScreen(address: _home, tip: 20),
+      _SignedIn(
+        address: 'Lalauda, Tohana, Fatehabad, Haryana',
+        name: 'Satnam',
+        phone: '7419042583',
+        saved: const [_home],
+      ),
+      const CartScreen(),
     );
-    expect(tester.takeException(), isNull);
-    expect(find.text('Satnam Â· 7419042583'), findsOneWidget);
-    await tester.tap(find.textContaining('Cash'));
-    await tester.pump();
+    await tester.tap(find.text('Select Payment Method'));
+    await tester.pumpAndSettle();
+    // 'Cash' heads the section; the row to tap is the method itself.
+    await tester.tap(find.text('Cash on Delivery'));
+    await tester.pumpAndSettle();
+    // Back on the cart, whose bar now names the method and offers the one
+    // button that actually places the order.
+    expect(find.text('Cash on Delivery'), findsOneWidget);
     expect(find.text('PLACE ORDER'), findsOneWidget);
     await _close(tester);
   });

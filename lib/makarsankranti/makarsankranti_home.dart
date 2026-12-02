@@ -101,7 +101,7 @@ class _MakarSankrantiHomePageState extends State<MakarSankrantiHomePage> {
         content: Text(
           message,
           style: MakarSankrantiText.body(12.5, color: Colors.white),
-        ),
+        maxLines: 1, overflow: TextOverflow.ellipsis),
         behavior: SnackBarBehavior.floating,
         backgroundColor: MakarSankrantiColors.primary,
         duration: const Duration(milliseconds: 1700),
@@ -604,10 +604,10 @@ class _MakarSankrantiCartPanel extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: lines.isEmpty ? null : () {
                       onClose();
-                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy Makar Sankranti!', style: MakarSankrantiText.body(12.5, color: Colors.white)), backgroundColor: MakarSankrantiColors.green, behavior: SnackBarBehavior.floating));
+                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('Order placed — happy Makar Sankranti!', style: MakarSankrantiText.body(12.5, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis), backgroundColor: MakarSankrantiColors.green, behavior: SnackBarBehavior.floating));
                     },
                     style: ElevatedButton.styleFrom(backgroundColor: MakarSankrantiColors.primary, foregroundColor: Colors.white, disabledBackgroundColor: MakarSankrantiColors.border, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR MAKARSANKRANTI' : 'PROCEED TO PAY', style: MakarSankrantiText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6)),
+                    child: Text(lines.isEmpty ? 'ADD SOMETHING FOR MAKARSANKRANTI' : 'PROCEED TO PAY', style: MakarSankrantiText.body(12.5, color: Colors.white, weight: FontWeight.w800, letterSpacing: 0.6), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
@@ -646,7 +646,7 @@ class MakarSankrantiAddControl extends StatelessWidget {
           : TextButton(
               onPressed: () => store.add(product),
               style: TextButton.styleFrom(foregroundColor: MakarSankrantiColors.primary, padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-              child: Text('ADD', style: MakarSankrantiText.body(13, color: MakarSankrantiColors.primary, weight: FontWeight.w800)),
+              child: Text('ADD', style: MakarSankrantiText.body(13, color: MakarSankrantiColors.primary, weight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
     );
   }

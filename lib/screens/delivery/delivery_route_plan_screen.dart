@@ -149,7 +149,7 @@ class _DeliveryRoutePlanScreenState extends State<DeliveryRoutePlanScreen> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppConstants.backgroundColor,
         appBar: GradientAppBar(
-            title: const Text('Optimized route'), centerTitle: true),
+            title: const Text('Optimized route', maxLines: 1, overflow: TextOverflow.ellipsis), centerTitle: true),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null

@@ -361,7 +361,7 @@ class _ProductRail extends StatelessWidget {
               const Spacer(),
               TextButton(
                 onPressed: () {},
-                child: Text('SEE ALL', style: OnamText.body(12, color: OnamColors.primary, weight: FontWeight.w700)),
+                child: Text('SEE ALL', style: OnamText.body(12, color: OnamColors.primary, weight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ],
           ),

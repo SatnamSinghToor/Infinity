@@ -195,7 +195,7 @@ class _OrderCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${order.formattedDate} Â· ${order.shortRef}',
+                      '${order.formattedDate} · ${order.shortRef}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -209,7 +209,7 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(width: 8),
               // A live status change (a seller confirming, a rider marking
               // it delivered) pops the badge in fresh rather than swapping
-              // its text in place â€” the same tell a chat app gives a
+              // its text in place — the same tell a chat app gives a
               // message that just went from sent to read.
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 260),
@@ -272,7 +272,7 @@ class _OrderCard extends StatelessWidget {
     if (order.items.isEmpty) return '';
     final first = order.items.first;
     final summary =
-        '${first.product.name} Ã— ${first.quantity}';
+        '${first.product.name} × ${first.quantity}';
     final more = order.items.length - 1;
     return more > 0 ? '$summary +$more more' : summary;
   }

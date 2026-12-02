@@ -5,6 +5,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
 import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/role_common.dart';
 
 /// Seller-managed product markdowns that feed the existing storefront prices.
 class SellerPromotionsScreen extends StatefulWidget {
@@ -15,6 +16,7 @@ class SellerPromotionsScreen extends StatefulWidget {
 
 class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
   bool _loading = true;
+  bool _loadFailed = false;
   List<Map<String, dynamic>> _products = [];
   List<Map<String, dynamic>> _promos = [];
 
@@ -44,9 +46,17 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
         _products = List<Map<String, dynamic>>.from(results[0] as List);
         _promos = List<Map<String, dynamic>>.from(results[1] as List);
         _loading = false;
+        _loadFailed = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      // An empty offer list after a failed load reads as "no offers"; say so
+      // and offer the retry instead.
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadFailed = true;
+        });
+      }
     }
   }
 
@@ -81,14 +91,14 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Cancel')),
+                      child: const Text('Cancel', maxLines: 1, overflow: TextOverflow.ellipsis)),
                   FilledButton(
                       onPressed: () {
                         final v = int.tryParse(percent.text);
                         if (v != null && v >= 1 && v <= 90)
                           Navigator.pop(ctx, (selected, v));
                       },
-                      child: const Text('Publish offer'))
+                      child: const Text('Publish offer', maxLines: 1, overflow: TextOverflow.ellipsis))
                 ],
               ),
             ));
@@ -130,14 +140,14 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
 
   void _say(String text) {
     if (mounted)
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis)));
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppConstants.backgroundColor,
         appBar: GradientAppBar(
-            title: const Text('Promotions'),
+            title: const Text('Promotions', maxLines: 1, overflow: TextOverflow.ellipsis),
             centerTitle: true,
             actions: [
               IconButton(
@@ -148,10 +158,18 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
         floatingActionButton: FloatingActionButton.extended(
             onPressed: _create,
             icon: const Icon(Icons.local_offer_outlined),
-            label: const Text('New offer')),
+            label: const Text('New offer', maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
+            : _loadFailed
+                ? RoleError(
+                    title: "Couldn't load your offers",
+                    onRetry: () {
+                      setState(() => _loading = true);
+                      _load();
+                    },
+                  )
+                : RefreshIndicator(
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   const Text(
@@ -175,7 +193,7 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
                       trailing: promo['is_active'] == true
                           ? TextButton(
                               onPressed: () => _end(promo),
-                              child: const Text('End'))
+                              child: const Text('End', maxLines: 1, overflow: TextOverflow.ellipsis))
                           : const Icon(Icons.check_circle_outline),
                     )),
                 ])),

@@ -30,7 +30,7 @@ class BottomNavWidget extends StatelessWidget {
     (icon: Iconsax.user, size: 20.3),
   ];
 
-  /// The labels, in the same order as [_items] â€” read from the string files
+  /// The labels, in the same order as [_items] — read from the string files
   /// (lib/l10n/app_en.arb) instead of being spelled out here, so the bar
   /// speaks whichever language the app is showing. This is the first widget
   /// to move over; the screens follow it one at a time.

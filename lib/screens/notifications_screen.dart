@@ -20,7 +20,7 @@ import '../widgets/pressable.dart';
 
 /// One inbox for every role. Tap a notification to mark it read and open the
 /// related order; swipe right to archive (or restore), swipe left to delete;
-/// the â‹® menus cover mark unread, mark all read, archive all and clear all.
+/// the ⋮ menus cover mark unread, mark all read, archive all and clear all.
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 

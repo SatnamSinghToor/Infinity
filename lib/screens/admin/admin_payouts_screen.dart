@@ -18,7 +18,7 @@ import '../../widgets/pressable.dart';
 ///
 /// Approving does not move money. It says "this is owed and agreed", and the
 /// screen keeps showing it as approved until someone marks it paid with the
-/// bank's reference â€” an app claiming "paid" on its own would be a lie the
+/// bank's reference — an app claiming "paid" on its own would be a lie the
 /// partner cannot check.
 class AdminPayoutsScreen extends StatefulWidget {
   const AdminPayoutsScreen({super.key});

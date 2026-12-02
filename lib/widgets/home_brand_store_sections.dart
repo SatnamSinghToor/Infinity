@@ -86,7 +86,7 @@ List<_BrandInfo> _brandsOf(ProductProvider provider) {
     });
 }
 
-/// "Shop by Brand": one tile per brand found on products (Apple, Samsung, â€¦).
+/// "Shop by Brand": one tile per brand found on products (Apple, Samsung, …).
 /// Hidden while no product has a brand.
 class HomeBrandsSection extends StatelessWidget {
   const HomeBrandsSection({super.key});
