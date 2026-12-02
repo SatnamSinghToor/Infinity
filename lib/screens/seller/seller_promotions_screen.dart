@@ -5,6 +5,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
 import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/role_common.dart';
 
 /// Seller-managed product markdowns that feed the existing storefront prices.
 class SellerPromotionsScreen extends StatefulWidget {
@@ -15,6 +16,7 @@ class SellerPromotionsScreen extends StatefulWidget {
 
 class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
   bool _loading = true;
+  bool _loadFailed = false;
   List<Map<String, dynamic>> _products = [];
   List<Map<String, dynamic>> _promos = [];
 
@@ -44,9 +46,17 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
         _products = List<Map<String, dynamic>>.from(results[0] as List);
         _promos = List<Map<String, dynamic>>.from(results[1] as List);
         _loading = false;
+        _loadFailed = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      // An empty offer list after a failed load reads as "no offers"; say so
+      // and offer the retry instead.
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadFailed = true;
+        });
+      }
     }
   }
 
@@ -151,7 +161,15 @@ class _SellerPromotionsScreenState extends State<SellerPromotionsScreen> {
             label: const Text('New offer', maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
+            : _loadFailed
+                ? RoleError(
+                    title: "Couldn't load your offers",
+                    onRetry: () {
+                      setState(() => _loading = true);
+                      _load();
+                    },
+                  )
+                : RefreshIndicator(
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   const Text(

@@ -117,7 +117,10 @@ void main() {
       final head = handle.readSync(4);
       handle.closeSync();
       expect(head, [0, 1, 0, 0], reason: '${file.path} is not TrueType');
-      expect(file.lengthSync(), greaterThan(50 * 1024), reason: file.path);
+      // A real face is tens of kilobytes; a 404 page or an LFS pointer is
+      // a few hundred bytes at most. The smallest face the app ships is
+      // DiwaliDisplay at ~43 KB, so the floor sits well under it.
+      expect(file.lengthSync(), greaterThan(20 * 1024), reason: file.path);
     }
   });
 

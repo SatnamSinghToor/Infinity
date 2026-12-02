@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
 import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/role_common.dart';
 
 class AdminReliabilityScreen extends StatefulWidget {
   const AdminReliabilityScreen({super.key});
@@ -30,7 +31,10 @@ class _AdminReliabilityScreenState extends State<AdminReliabilityScreen> {
           _loading = false;
           _error = null;
         });
-    } catch (_) {
+    } catch (e) {
+      // The screen shows this line with a retry; it never draws zeros as if
+      // the platform were quiet.
+      debugPrint('Platform reliability failed to load: $e');
       if (mounted)
         setState(() {
           _error = 'Could not load platform reliability.';
@@ -53,7 +57,16 @@ class _AdminReliabilityScreenState extends State<AdminReliabilityScreen> {
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
-                ? Center(child: Text(_error!))
+                ? RoleError(
+                    title: "Couldn't load platform reliability",
+                    onRetry: () {
+                      setState(() {
+                        _loading = true;
+                        _error = null;
+                      });
+                      _load();
+                    },
+                  )
                 : RefreshIndicator(
                     onRefresh: _load,
                     child:

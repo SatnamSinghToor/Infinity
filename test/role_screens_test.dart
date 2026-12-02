@@ -220,7 +220,7 @@ void main() {
       'deliveryDashTodayPerformance',
       "Today's Performance",
     ),
-    'delivery_orders_screen.dart': ('deliveryOrdersTitle', 'My Delivery'),
+    'delivery_orders_screen.dart': ('deliveryOrdersTitle', 'My Deliveries'),
     'delivery_earnings_screen.dart': ('deliveryEarningsTitle', 'My Earnings'),
     'delivery_more_screen.dart': ('deliveryMoreTitle', 'Profile'),
   };

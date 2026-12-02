@@ -6,6 +6,7 @@ import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/format.dart';
 import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/role_common.dart';
 
 /// Seller-only product funnel and sales-history demand estimate.
 class SellerInsightsScreen extends StatefulWidget {
@@ -89,6 +90,9 @@ class _SellerInsightsScreenState extends State<SellerInsightsScreen> {
         _loading = false;
       });
     } catch (e) {
+      // A seller reading an empty funnel must not think sales stopped: the
+      // screen says the load failed and offers the retry.
+      debugPrint('Seller insights failed to load: $e');
       if (!mounted) return;
       setState(() {
         _error = 'Could not load seller insights. Please try again.';
@@ -105,7 +109,16 @@ class _SellerInsightsScreenState extends State<SellerInsightsScreen> {
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
-                ? Center(child: Text(_error!))
+                ? RoleError(
+                    title: "Couldn't load your insights",
+                    onRetry: () {
+                      setState(() {
+                        _loading = true;
+                        _error = null;
+                      });
+                      _load();
+                    },
+                  )
                 : RefreshIndicator(
                     onRefresh: () async {
                       setState(() => _loading = true);

@@ -780,28 +780,35 @@ class _ProductCardState extends State<ProductCard> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                '₹${_rupees(price)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  fontSize: dense ? 15.5 : 19,
-                  fontWeight: FontWeight.w700,
-                  color: _inkPrimary,
-                  letterSpacing: -0.3,
+              // Flexible, not plain Text: two prices side by side overflow
+              // the card by a few pixels at a large text size, and an
+              // overflowing Row is a red screen rather than an ellipsis.
+              Flexible(
+                child: Text(
+                  '₹${_rupees(price)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: dense ? 15.5 : 19,
+                    fontWeight: FontWeight.w700,
+                    color: _inkPrimary,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               if (hasDiscount) ...[
                 const SizedBox(width: 6),
-                Text(
-                  '₹${_rupees(mrp)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontSize: dense ? 11 : 13,
-                    color: _mrpMuted,
-                    decoration: TextDecoration.lineThrough,
-                    fontWeight: FontWeight.w400,
+                Flexible(
+                  child: Text(
+                    '₹${_rupees(mrp)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      fontSize: dense ? 11 : 13,
+                      color: _mrpMuted,
+                      decoration: TextDecoration.lineThrough,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
               ],

@@ -278,7 +278,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     childAspectRatio: 1.45,
                   ),
                   delegate: SliverChildListDelegate([
-                    _StatCard(
+                    RoleStatCard(
                       label: l10n.adminDashStatProducts,
                       value: _formatNumber(_productCount),
                       icon: Iconsax.shopping_bag,
@@ -286,7 +286,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       trend: '+12%',
                       trendPositive: true,
                     ),
-                    _StatCard(
+                    RoleStatCard(
                       label: l10n.adminDashStatOrders,
                       value: _formatNumber(_orderCount),
                       icon: Iconsax.receipt,
@@ -294,7 +294,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       trend: '+8%',
                       trendPositive: true,
                     ),
-                    _StatCard(
+                    RoleStatCard(
                       label: l10n.adminDashStatSellers,
                       value: _formatNumber(_roleCounts['seller'] ?? 0),
                       icon: Iconsax.shop,
@@ -302,7 +302,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       trend: '+3',
                       trendPositive: true,
                     ),
-                    _StatCard(
+                    RoleStatCard(
                       label: l10n.adminDashStatDelivery,
                       value: _formatNumber(_roleCounts['delivery'] ?? 0),
                       icon: Iconsax.truck,
@@ -510,105 +510,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       return '${(number / 1000).toStringAsFixed(1)}K';
     }
     return number.toString();
-  }
-}
-
-/// A stat card with value, label, icon, color, and optional trend indicator.
-class _StatCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-  final String? trend;
-  final bool trendPositive;
-
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-    this.trend,
-    this.trendPositive = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: tokens.card,
-        borderRadius: AppRadius.card,
-        border: Border.all(color: tokens.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(icon, color: color, size: 22),
-              ),
-              if (trend != null)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: (trendPositive ? tokens.success : tokens.danger)
-                        .withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text(
-                    trend!,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: trendPositive ? tokens.success : tokens.danger,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppType.display.copyWith(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.textPrimary,
-                  height: 1.1,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppType.caption.copyWith(color: tokens.textSecondary),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
   }
 }
 
