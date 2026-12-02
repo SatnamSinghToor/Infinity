@@ -117,7 +117,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Delivering to Home'), findsOneWidget);
     expect(find.text('Change'), findsOneWidget);
-    expect(find.text('Proceed To Pay'), findsOneWidget);
+    expect(find.text('Select Payment Method'), findsOneWidget);
     // Tip and instructions are settled on the cart itself.
     await tester.scrollUntilVisible(
       find.text('Tip your delivery partner'),
@@ -151,7 +151,7 @@ void main() {
       ),
       const CartScreen(),
     );
-    await tester.tap(find.text('Proceed To Pay'));
+    await tester.tap(find.text('Select Payment Method'));
     await tester.pumpAndSettle();
     expect(find.text('Select payment method'), findsOneWidget);
     expect(find.text('Pay now'), findsOneWidget);
@@ -169,7 +169,8 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text('Satnam · 7419042583'), findsOneWidget);
-    await tester.tap(find.textContaining('Cash'));
+    // 'Cash' heads the section; the row to tap is the method itself.
+    await tester.tap(find.text('Cash on Delivery'));
     await tester.pump();
     expect(find.text('PLACE ORDER'), findsOneWidget);
     await _close(tester);

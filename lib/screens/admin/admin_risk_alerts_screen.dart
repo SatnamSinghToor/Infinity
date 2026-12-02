@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/supabase_service.dart';
-import '../../utils/constants.dart';
+import '../../utils/tokens.dart';
 import '../../widgets/gradient_app_bar.dart';
 import '../../widgets/role_common.dart';
 
@@ -63,7 +63,9 @@ class _AdminRiskAlertsScreenState extends State<AdminRiskAlertsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppConstants.backgroundColor,
+        // The shared palette, not the constants: this screen was the last
+        // one added to the pile of screens naming their own colours.
+        backgroundColor: context.tokens.surface,
         appBar:
             GradientAppBar(title: const Text('Risk review', maxLines: 1, overflow: TextOverflow.ellipsis), centerTitle: true),
         body: _loading
@@ -111,10 +113,10 @@ class _AdminRiskAlertsScreenState extends State<AdminRiskAlertsScreen> {
                                         Text(row['details'] as String? ?? ''),
                                         Text(
                                             'Customer ${row['subject_user_id']} · ${row['order_id'] ?? 'No linked order'}',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                                 fontSize: 11,
-                                                color: AppConstants
-                                                    .textSecondaryColor)),
+                                                color: context
+                                                    .tokens.textSecondary)),
                                         const SizedBox(height: 8),
                                         Row(children: [
                                           Chip(
