@@ -1,5 +1,7 @@
 # Infinity
 
+[![Flutter CI/CD](https://github.com/SatnamSinghToor/Infinity/actions/workflows/flutter-ci.yml/badge.svg?branch=main)](https://github.com/SatnamSinghToor/Infinity/actions/workflows/flutter-ci.yml) [![Latest release](https://img.shields.io/github/v/release/SatnamSinghToor/Infinity)](https://github.com/SatnamSinghToor/Infinity/releases/latest)
+
 Infinity is a Flutter marketplace app with customer, seller, delivery partner, and administrator experiences in one codebase. The active experience is selected from the signed-in user's role. This description reflects the code in this repository; delivery timing depends on the configured marketplace and is not promised here.
 
 ## Product areas
