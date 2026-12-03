@@ -142,6 +142,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
+          set +o pipefail
           cat apk-build.txt aab-build.txt 2>/dev/null |
             sed -n '/What went wrong/,/^\* Try/p' | head -40 |
             while IFS= read -r line; do echo "::error::${line}"; done
@@ -193,7 +194,9 @@ jobs:
 
       - name: Publish the Xcode failure
         if: failure()
+        shell: bash
         run: |
+          set +o pipefail
           grep -E "error:|Error" ios-build.txt | head -40 |
             while IFS= read -r line; do echo "::error::IOS ${line}"; done
 
@@ -244,6 +247,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
+          set +o pipefail
           grep -iE "error" windows-build.txt | head -40 |
             while IFS= read -r line; do echo "::error::WIN ${line}"; done
 
@@ -296,7 +300,9 @@ jobs:
 
       - name: Publish the build failure
         if: failure()
+        shell: bash
         run: |
+          set +o pipefail
           grep -iE "error" web-build.txt | head -40 |
             while IFS= read -r line; do echo "::error::WEB ${line}"; done
 
@@ -358,10 +364,10 @@ jobs:
             prev=$(git describe --tags --abbrev=0 "$tag^" 2>/dev/null || git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
             if [ -n "$prev" ]; then
               echo "### Changes since $prev"
-              git log --no-merges --pretty='- %s' "$prev..HEAD" | head -60
+              git log --no-merges --max-count=60 --pretty='- %s' "$prev..HEAD"
             else
               echo "### Changes"
-              git log --no-merges --pretty='- %s' HEAD | head -40
+              git log --no-merges --max-count=40 --pretty='- %s' HEAD
             fi
           } > notes.md
           cat notes.md
