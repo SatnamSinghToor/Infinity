@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -11,6 +11,7 @@ import '../root_router.dart';
 import 'auth_skip_button.dart';
 import 'auth_style.dart';
 import 'google_auth_button.dart';
+import 'role_selection_screen.dart';
 import '../../widgets/pressable.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -68,27 +69,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _emailController.text.contains('@') &&
       _passwordController.text.length >= 6;
 
-  Future<void> _submit() async {
-    final auth = context.read<AuthProvider>();
-    final ok = await auth.signUp(
-      email: _emailController.text,
-      password: _passwordController.text,
-      fullName: _nameController.text,
-      phone: _phoneController.text,
-      referralCode: _codeController.text,
+  void _onNextPressed() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RoleSelectionScreen(
+          fullName: _nameController.text.trim(),
+          phone: _phoneController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          referralCode: _codeController.text.trim(),
+        ),
+      ),
     );
-    if (!mounted) return;
-    if (ok) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const RootRouter()),
-        (route) => false,
-      );
-    } else if (auth.error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content:
-              Text(auth.error!, maxLines: 1, overflow: TextOverflow.ellipsis)));
-    }
   }
 
   @override
@@ -205,7 +198,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   height: AppControl.lg,
                   child: Pressable(
                       child: ElevatedButton(
-                    onPressed: ready ? _submit : null,
+                    onPressed: ready ? _onNextPressed : null,
                     style: ElevatedButton.styleFrom(
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -220,11 +213,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : Text(
-                            l10n.authSubmit,
+                        : const Text(
+                            'Next',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
