@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
+import 'package:supabase/supabase.dart'
+    show PostgresChangeEvent, RealtimeChannel;
 
 import '../models/product.dart';
 import '../services/supabase_service.dart';
@@ -63,7 +65,7 @@ class ProductProvider extends ChangeNotifier {
 
   // Set when the last load from the backend failed (offline, server error).
   bool _loadFailed = false;
-  StreamSubscription<List<Map<String, dynamic>>>? _productsWatch;
+  RealtimeChannel? _productsChannel;
   Timer? _inventoryDebounce;
 
   // Nothing is shown until it has really been loaded — no placeholder
@@ -86,6 +88,19 @@ class ProductProvider extends ChangeNotifier {
   /// The number of active variants [productId] has; 0 when it has none.
   int variantCount(String productId) => _variantCounts[productId] ?? 0;
 
+  /// Rows fetched per request while loading the catalogue.
+  static const int pageSize = 200;
+
+  /// The most products kept on the device. Search and category filters run
+  /// over this list, so it is a memory and latency budget, not a shop limit.
+  static const int maxProducts = 2000;
+
+  bool _moreOnServer = false;
+
+  /// True when the shop has more active products than [maxProducts]; the
+  /// on-device search is then incomplete and a server search should be used.
+  bool get moreOnServer => _moreOnServer;
+
   // Sub-categories by their top-level category's name, in display order.
   Map<String, List<String>> _subCategories = {};
 
@@ -102,21 +117,35 @@ class ProductProvider extends ChangeNotifier {
   }
 
   void _watchInventory() {
-    _productsWatch = SupabaseService.client
-        .from('products')
-        .stream(primaryKey: ['id']).listen((_) {
-      _inventoryDebounce?.cancel();
-      _inventoryDebounce = Timer(
-        const Duration(milliseconds: 350),
-        () => _loadFromSupabase(silent: true),
-      );
-    }, onError: (Object e) => debugPrint('Inventory realtime failed: $e'));
+    // A change-only channel: `.stream()` would download the whole table a
+    // second time just to start listening. Any row change schedules one
+    // debounced reload.
+    _productsChannel = SupabaseService.client
+        .channel('products-inventory')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'products',
+          callback: (_) {
+            _inventoryDebounce?.cancel();
+            _inventoryDebounce = Timer(
+              const Duration(milliseconds: 350),
+              () => _loadFromSupabase(silent: true),
+            );
+          },
+        )
+        .subscribe((status, error) {
+      if (error != null) debugPrint('Inventory realtime failed: $error');
+    });
   }
 
   @override
   void dispose() {
     _inventoryDebounce?.cancel();
-    _productsWatch?.cancel();
+    final channel = _productsChannel;
+    if (channel != null) {
+      unawaited(SupabaseService.client.removeChannel(channel));
+    }
     super.dispose();
   }
 
@@ -222,13 +251,28 @@ class ProductProvider extends ChangeNotifier {
           .eq('is_active', true)
           .order('name');
 
-      final productRows = await client
-          .from('products')
-          .select(
-            'id, name, description, price, discount_price, image_url, image_urls, unit, rating, is_veg, stock, seller_id, category_id, brand, about_highlights, categories(name)',
-          )
-          .eq('is_active', true)
-          .order('created_at', ascending: false);
+      // Paged, newest first, with a hard ceiling: one unbounded select used
+      // to pull every product row (and PostgREST's own 1000-row cap silently
+      // dropped the rest once the catalogue grew past it). The ceiling is
+      // what the on-device search and filters can comfortably hold; the
+      // flag tells screens when the shop has more than that.
+      final productRows = <Map<String, dynamic>>[];
+      var from = 0;
+      _moreOnServer = false;
+      while (from < maxProducts) {
+        final page = await client
+            .from('products')
+            .select(
+              'id, name, description, price, discount_price, image_url, image_urls, unit, rating, is_veg, stock, seller_id, category_id, brand, about_highlights, categories(name)',
+            )
+            .eq('is_active', true)
+            .order('created_at', ascending: false)
+            .range(from, from + pageSize - 1);
+        productRows.addAll(page);
+        if (page.length < pageSize) break;
+        from += pageSize;
+        if (from >= maxProducts) _moreOnServer = true;
+      }
 
       // Each seller's store name is their business brand. (`stores` is
       // publicly readable; sellers without a store just have no business

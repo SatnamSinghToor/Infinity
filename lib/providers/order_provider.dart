@@ -6,6 +6,7 @@ import 'package:supabase/supabase.dart' show PostgrestException;
 import '../models/cart_item.dart';
 import '../models/order.dart';
 import '../services/supabase_service.dart';
+import '../utils/delivery_pricing.dart';
 
 class OrderProvider extends ChangeNotifier {
   final List<Order> _orders = [];
@@ -15,8 +16,33 @@ class OrderProvider extends ChangeNotifier {
   /// An empty order list after a failure is not the same as no orders.
   bool _loadFailed = false;
 
-  static const freeDeliveryThreshold = 299;
-  static const baseDeliveryFee = 29;
+  /// The delivery rule in force. Starts at the defaults place_order also
+  /// falls back to and is replaced by `platform_config` once [loadPricing]
+  /// has read it. Static because the cart, checkout, home and help screens
+  /// quote it without an OrderProvider in hand.
+  static DeliveryPricing pricing = DeliveryPricing.defaults;
+
+  static double get freeDeliveryThreshold => pricing.freeThreshold;
+  static double get baseDeliveryFee => pricing.baseFee;
+
+  /// Read the delivery rule the server uses from `platform_config`.
+  /// Best-effort: a project without the table, or a read that fails, keeps
+  /// the defaults, which are also the server's defaults.
+  static Future<void> loadPricing() async {
+    try {
+      final rows = await SupabaseService.client
+          .from('platform_config')
+          .select('key, numeric_value, value')
+          .inFilter('key', DeliveryPricing.keys)
+          .isFilter('store_id', null)
+          .or('effective_to.is.null,effective_to.gt.now()');
+      pricing = DeliveryPricing.fromConfigRows(
+        List<Map<String, dynamic>>.from(rows),
+      );
+    } catch (e) {
+      debugPrint('Delivery pricing read failed, using defaults: $e');
+    }
+  }
 
   List<Order> get orders => List.unmodifiable(_orders.reversed);
 
@@ -57,13 +83,7 @@ class OrderProvider extends ChangeNotifier {
       bySeller[item.product.sellerId] =
           (bySeller[item.product.sellerId] ?? 0) + item.totalPrice;
     }
-    double fee = 0;
-    for (final subtotal in bySeller.values) {
-      if (subtotal > 0 && subtotal < freeDeliveryThreshold) {
-        fee += baseDeliveryFee;
-      }
-    }
-    return fee;
+    return pricing.feeForSellerSubtotals(bySeller.values);
   }
 
   /// Loads the signed-in customer's orders (with their items) from Supabase.

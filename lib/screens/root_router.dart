@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -85,6 +86,12 @@ class _RootRouterState extends State<RootRouter> {
     _syncedUserId = auth.userId;
     context.read<CartProvider>().loadCart();
     context.read<WishlistProvider>().loadWishlist();
+    // The delivery rule is read once the customer can read platform_config
+    // (RLS: authenticated), before the cart shows a fee.
+    unawaited(OrderProvider.loadPricing());
+    // First sign-in on this device: now is when the notification prompt
+    // has a reason the person can see.
+    unawaited(PushService.askPermission());
     context.read<OrderProvider>()
       ..loadOrders()
       ..watchAllStatuses();
