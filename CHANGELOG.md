@@ -4,6 +4,25 @@ All notable changes to Infinity.
 
 ---
 
+## [Unreleased]
+
+### Changed
+- Admin home rebuilt as a marketplace control room: today's sales, orders,
+  average basket and cancellation rate against yesterday; the live order
+  pipeline with riders online; a "needs your action" queue (seller and rider
+  applications, payouts, stuck orders, issues, returns, support, out-of-stock,
+  boosts); seven-day sales against the week before; customers / sellers /
+  riders / products; top sellers this week; recent orders; and a management
+  grid that reaches every admin screen. All figures come from the database —
+  no placeholder trends.
+
+### Added
+- Approvals screen for seller and rider onboarding: pending / approved /
+  rejected lists, application details, uploaded KYC documents (viewed through
+  signed URLs), per-document verify / reject, and approve / reject / suspend /
+  reopen with a recorded reason. Approving a seller also switches their store
+  on for customers.
+
 ## [1.0.0] - 2026-01-15
 
 ### Added
