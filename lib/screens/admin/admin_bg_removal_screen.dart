@@ -54,6 +54,11 @@ class _AdminBgRemovalScreenState extends State<AdminBgRemovalScreen> {
     });
 
     try {
+      final adminId = SupabaseService.client.auth.currentUser?.id;
+      if (adminId == null) {
+        _log('Not signed in - sign in as an admin and try again.');
+        return;
+      }
       final rows = await SupabaseService.client
           .from('products')
           .select('id, name, image_url')
@@ -76,6 +81,8 @@ class _AdminBgRemovalScreenState extends State<AdminBgRemovalScreen> {
         final url = (row['image_url'] as String?)?.trim() ?? '';
 
         if (url.isEmpty || url.contains('/bg-removed/')) {
+          // Already cut out (either the old shared folder or the per-admin
+          // one), or nothing to cut out.
           safeSetState(() {
             _processed++;
             _skipped++;
@@ -105,7 +112,12 @@ class _AdminBgRemovalScreenState extends State<AdminBgRemovalScreen> {
             continue;
           }
 
-          final storagePath = 'bg-removed/$id.png';
+          // Under the admin's own folder: the bucket's write policies
+          // compare the first folder of the path with auth.uid() as a uuid,
+          // so a path that starts with anything else ("bg-removed/...")
+          // fails with "invalid input syntax for type uuid" before the
+          // admin clause is even looked at.
+          final storagePath = '$adminId/bg-removed/$id.png';
           await SupabaseService.client.storage
               .from('product-images')
               .uploadBinary(
