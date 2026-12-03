@@ -43,3 +43,16 @@ from this chain runs the catalogue, cart, auth and order-status flows but not
 the full checkout. Do **not** add a `place_order` migration to this chain
 without starting from the live definition — `db push` would replace the
 production function with it.
+
+`protect_order_money()` was one such live-only edit (tip locking and the
+`duggu.server_side` bypass); `20261203100300_protect_order_money_tip.sql`
+writes it down, and `tests/protect_order_money.sql` keeps it that way. When a
+function in the chain is found to differ from the project, do the same: a new
+migration with the live body, never an edit to the migration that first
+created it.
+
+## Tests
+
+`tests/*.sql` are assert-style scripts run by `tools/check_migrations.sh`
+after the chain, each inside a transaction it rolls back. They are written
+against the scratch database only — never run them on the project.

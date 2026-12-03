@@ -30,6 +30,40 @@ All notable changes to Infinity.
 
 ## [Unreleased]
 
+### Fixed
+- The app compiles again: restored `add_product_screen.dart`, fixed the seller
+  sign-up and admin-order call sites, Android `MainActivity`, duplicate Gradle
+  config and the iOS `Info.plist`.
+- 51 migrations that had literal `\n` sequences instead of newlines are plain
+  SQL again; the chain now replays from an empty database.
+- Razorpay: a payment result can no longer complete the checkout `Completer`
+  twice; the timeout is 15 minutes; the webhook records the paying user.
+- Cart upsert has the unique key it was relying on.
+- `protect_order_money()` in the migration chain now matches the live
+  project (tip is locked; server-side reversals bypass).
+
+### Security
+- Order status transitions are enforced per role by a database trigger
+  (`guard_order_status_transitions`); previously any party to an order could
+  set any status.
+- The signed-in session is stored in the platform keystore
+  (`flutter_secure_storage`) instead of shared preferences.
+- `phone-login` is rate limited per phone and per IP and takes the same time
+  for unknown numbers as for wrong passwords.
+- Push-notification permission is requested after sign-in, not at launch.
+
+### Changed
+- Delivery pricing is read from `platform_config` everywhere (database,
+  `create-razorpay-order`, app) instead of three hard-coded copies.
+- The product catalogue loads in pages with an upper bound and the realtime
+  channel only reacts to changes, instead of reloading everything.
+- Supabase URL/anon key and the Google server client id can be given as
+  `--dart-define`s; `SupabaseService.client` is injectable in tests.
+- Dropped unused `cupertino_icons`, `firebase_auth`, `cloud_firestore`;
+  `flutter_lints` 5 with `unawaited_futures` on.
+- CI replays the migration chain (`database` job) and stamps release builds
+  with the run number.
+
 ### Planned
 - Dark mode rollout (complete token migration)
 - Hindi & regional language support
