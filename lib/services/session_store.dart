@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// on Android is a world-readable-to-root XML file and was carried into ADB
 /// and cloud backups: anyone with the file had a refresh token that mints
 /// access tokens forever. It now goes into the platform keystore
-/// (Android EncryptedSharedPreferences / iOS Keychain) via
+/// (Android Keystore-wrapped AES-GCM / iOS Keychain) via
 /// flutter_secure_storage.
 ///
 /// The first read after upgrading migrates a session left in SharedPreferences
@@ -21,7 +21,6 @@ class SessionStore {
     Future<SharedPreferences> Function()? prefs,
   })  : _secure = secure ??
             const FlutterSecureStorage(
-              aOptions: AndroidOptions(encryptedSharedPreferences: true),
               iOptions: IOSOptions(
                 accessibility: KeychainAccessibility.first_unlock_this_device,
               ),

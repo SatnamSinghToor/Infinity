@@ -20,7 +20,6 @@ void main() {
     test('SessionStore uses the keystore-backed options', () {
       final src = read('lib/services/session_store.dart');
       expect(src, contains('FlutterSecureStorage'));
-      expect(src, contains('encryptedSharedPreferences: true'));
       expect(src, contains('first_unlock_this_device'));
     });
 

@@ -29,7 +29,7 @@ dependencies:
   geolocator: ^14.1.1
   shared_preferences: 2.3.5
   # Auth session lives in the platform keystore (see lib/services/session_store.dart).
-  flutter_secure_storage: ^9.2.4
+  flutter_secure_storage: ^11.2.0
   share_plus: ^13.3.1
   pdf: ^3.11.1
   path_provider: ^2.1.3
