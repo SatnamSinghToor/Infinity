@@ -1,20 +1,21 @@
-﻿import 'package:flutter/material.dart';
-import 'package:infinity/l10n/app_localizations.dart';
+/// Author: Satnam Singh Toor
+/// File: My Boost Requests Screen - Seller sponsored slot requests with approval status.
+/// Created: 03 Dec 2026, 10:31 AM IST
+
+import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
-import '../../utils/tokens.dart';
-import '../../widgets/gradient_app_bar.dart';
 import '../../utils/format.dart';
 import '../../utils/safe_state.dart';
+import '../../utils/tokens.dart';
+import '../../widgets/gradient_app_bar.dart';
 import '../../widgets/role_common.dart';
 
-/// A seller's own sponsored_slots requests and their approval status —
-/// previously only visible to admins, leaving the seller with no way to
-/// tell whether a boost request was approved, rejected, or still pending.
 class MyBoostRequestsScreen extends StatefulWidget {
   const MyBoostRequestsScreen({super.key});
 
@@ -24,9 +25,6 @@ class MyBoostRequestsScreen extends StatefulWidget {
 
 class _MyBoostRequestsScreenState extends State<MyBoostRequestsScreen> {
   bool _isLoading = true;
-
-  /// Whether the last load failed: said out loud, with a way to try
-  /// again, instead of passing off a failed request as empty.
   bool _loadFailed = false;
   List<Map<String, dynamic>> _slots = [];
 
@@ -66,14 +64,79 @@ class _MyBoostRequestsScreenState extends State<MyBoostRequestsScreen> {
     }
   }
 
+  String _statusLabel(String status) {
+    if (status.isEmpty) return status;
+    return status[0] + status.substring(1).toLowerCase().replaceAll('_', ' ');
+  }
+
+  Widget _buildSlotCard(Map<String, dynamic> slot, AppLocalizations l10n) {
+    final status = slot['status'] as String? ?? 'PENDING';
+    final productName = (slot['products'] as Map?)?['name'] as String? ?? l10n.sellerBoostsProductFallback;
+    final color = _statusColor(status);
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: AppRadius.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  slot['headline'] as String? ?? '',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  _statusLabel(status),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.sellerBoostsProduct(productName),
+            style: const TextStyle(fontSize: 13, color: AppConstants.textSecondaryColor),
+          ),
+          Text(
+            l10n.sellerBoostsDaysFee(
+              (slot['duration_days'] as num?)?.toInt() ?? 0,
+              formatRupees((slot['fee_amount'] as num?) ?? 0),
+            ),
+            style: const TextStyle(fontSize: 12, color: AppConstants.textSecondaryColor),
+          ),
+          if (status == 'REJECTED' && slot['rejection_reason'] != null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Text(
+                l10n.sellerBoostsReason(slot['rejection_reason'] as String),
+                style: const TextStyle(fontSize: 12, color: AppConstants.textSecondaryColor),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppConstants.backgroundColor,
       appBar: GradientAppBar(
-        title: Text(l10n.sellerBoostsTitle,
-            maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(l10n.sellerBoostsTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         centerTitle: true,
       ),
       body: RoleBody(
@@ -94,107 +157,10 @@ class _MyBoostRequestsScreenState extends State<MyBoostRequestsScreen> {
                   padding: const EdgeInsets.all(16),
                   itemCount: _slots.length,
                   separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.listGap),
-                  itemBuilder: (context, index) {
-                    final s = _slots[index];
-                    final status = s['status'] as String? ?? 'PENDING';
-                    final productName =
-                        (s['products'] as Map?)?['name'] as String? ??
-                            l10n.sellerBoostsProductFallback;
-                    // The stored status is PENDING/APPROVED/REJECTED; a
-                    // person reads "Pending", so it is said that way.
-                    final statusLabel = status.isEmpty
-                        ? status
-                        : status[0] +
-                            status.substring(1).toLowerCase().replaceAll(
-                                  '_',
-                                  ' ',
-                                );
-
-                    return Container(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: AppRadius.card,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  s['headline'] as String? ?? '',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _statusColor(
-                                    status,
-                                  ).withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.pill,
-                                  ),
-                                ),
-                                child: Text(
-                                  statusLabel,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: _statusColor(status),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            l10n.sellerBoostsProduct(productName),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppConstants.textSecondaryColor,
-                            ),
-                          ),
-                          Text(
-                            l10n.sellerBoostsDaysFee(
-                              (s['duration_days'] as num?)?.toInt() ?? 0,
-                              formatRupees((s['fee_amount'] as num?) ?? 0),
-                            ),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppConstants.textSecondaryColor,
-                            ),
-                          ),
-                          if (status == 'REJECTED' &&
-                              s['rejection_reason'] != null)
-                            Padding(
-                              padding:
-                                  const EdgeInsets.only(top: AppSpacing.xs),
-                              child: Text(
-                                l10n.sellerBoostsReason(
-                                  s['rejection_reason'] as String,
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppConstants.textSecondaryColor,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
+                  itemBuilder: (context, index) => _buildSlotCard(_slots[index], l10n),
                 ),
               ),
       ),
     );
   }
 }
-
