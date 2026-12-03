@@ -29,6 +29,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
   ];
 
   bool _loading = true;
+  bool _loadFailed = false;
   String _selectedStatus = 'All';
   List<Map<String, dynamic>> _orders = [];
 
@@ -39,7 +40,10 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
   }
 
   Future<void> _load() async {
-    safeSetState(() => _loading = true);
+    safeSetState(() {
+      _loading = true;
+      _loadFailed = false;
+    });
     try {
       var query = SupabaseService.client
           .from('orders')
@@ -49,8 +53,11 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
       }
       final rows = await query.order('created_at', ascending: false).limit(60);
       safeSetState(() => _orders = List<Map<String, dynamic>>.from(rows));
-    } catch (_) {
-      // Keep empty list on error
+    } catch (e) {
+      // An empty list would read as "no orders"; a failed request is not
+      // that, so the screen says it failed and offers a retry.
+      debugPrint('admin orders load failed: $e');
+      safeSetState(() => _loadFailed = true);
     } finally {
       safeSetState(() => _loading = false);
     }
@@ -119,20 +126,24 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
             ),
           ),
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _orders.isEmpty
-                    ? Center(
-                        child: Text(
-                          'No orders found.',
-                          style: GoogleFonts.poppins(
-                            color: AppConstants.textSecondaryColor,
-                          ),
+            child: RoleBody(
+              loading: _loading,
+              loadingMessage: 'Loading orders…',
+              failed: _loadFailed,
+              errorTitle: "Couldn't load orders",
+              onRetry: _load,
+              child: _orders.isEmpty
+                  ? Center(
+                      child: Text(
+                        'No orders found.',
+                        style: GoogleFonts.poppins(
+                          color: AppConstants.textSecondaryColor,
                         ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _load,
-                        child: ListView.builder(
+                      ),
+                    )
+                  : RefreshIndicator(
+                      onRefresh: _load,
+                      child: ListView.builder(
                           padding: const EdgeInsets.all(16),
                           itemCount: _orders.length,
                           itemBuilder: (_, i) {
@@ -188,6 +199,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                           },
                         ),
                       ),
+            ),
           ),
         ],
       ),
