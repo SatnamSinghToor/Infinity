@@ -157,7 +157,7 @@ class _AdminBgRemovalScreenState extends State<AdminBgRemovalScreen> {
     return Scaffold(
       backgroundColor: AppConstants.backgroundColor,
       appBar: GradientAppBar(
-        title: const Text('Batch Background Removal'),
+        title: const Text('Batch Background Removal', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -208,6 +208,8 @@ class _AdminBgRemovalScreenState extends State<AdminBgRemovalScreen> {
                           icon: const Icon(Iconsax.magicpen),
                           label: Text(
                             _running ? 'Processing...' : 'Remove All Backgrounds',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.w600),
                           ),
@@ -225,7 +227,7 @@ class _AdminBgRemovalScreenState extends State<AdminBgRemovalScreen> {
                         const SizedBox(width: 10),
                         OutlinedButton(
                           onPressed: () => safeSetState(() => _cancelled = true),
-                          child: const Text('Stop'),
+                          child: const Text('Stop', maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ],
                     ],

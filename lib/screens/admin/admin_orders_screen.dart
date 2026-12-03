@@ -100,7 +100,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
     return Scaffold(
       backgroundColor: AppConstants.backgroundColor,
       appBar: GradientAppBar(
-        title: const Text('Order Management'),
+        title: const Text('Order Management', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: Column(
         children: [
@@ -115,7 +115,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                 final st = _statuses[i];
                 final selected = st == _selectedStatus;
                 return ChoiceChip(
-                  label: Text(st),
+                  label: Text(st, maxLines: 1, overflow: TextOverflow.ellipsis),
                   selected: selected,
                   onSelected: (_) {
                     safeSetState(() => _selectedStatus = st);
@@ -287,7 +287,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                       Navigator.pop(ctx);
                       _updateStatus(id, next);
                     },
-                    child: Text(next),
+                    child: Text(next, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
               ],
             ),

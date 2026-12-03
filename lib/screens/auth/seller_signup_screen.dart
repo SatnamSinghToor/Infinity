@@ -108,7 +108,7 @@ class _SellerSignupScreenState extends State<SellerSignupScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: Colors.black,
-        title: const Text('Seller Setup'),
+        title: const Text('Seller Setup', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -163,7 +163,7 @@ class _SellerSignupScreenState extends State<SellerSignupScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Complete Seller Sign Up'),
+                      : const Text('Complete Seller Sign Up', maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ),
             ],

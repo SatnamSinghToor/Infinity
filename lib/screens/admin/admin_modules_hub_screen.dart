@@ -359,7 +359,7 @@ class _AdminModulesHubScreenState extends State<AdminModulesHubScreen> {
     return Scaffold(
       backgroundColor: AppConstants.backgroundColor,
       appBar: GradientAppBar(
-        title: const Text('15-Module Command Center'),
+        title: const Text('15-Module Command Center', maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
             tooltip: 'Returns',
@@ -548,7 +548,7 @@ class _AdminModulesHubScreenState extends State<AdminModulesHubScreen> {
                       backgroundColor: mod.color,
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Open'),
+                    child: const Text('Open', maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
               ],
             ),

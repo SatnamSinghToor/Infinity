@@ -478,7 +478,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             onPressed: () => _navigateToScreen(
                               const AdminModerationScreen(),
                             ),
-                            child: const Text('Review'),
+                            child: const Text('Review', maxLines: 1, overflow: TextOverflow.ellipsis),
                           ),
                         ],
                       ),
