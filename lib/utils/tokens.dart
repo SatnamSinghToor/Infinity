@@ -136,6 +136,13 @@ class AppType {
         height: 1.4,
       );
 
+  /// Body copy with emphasis: the same size as [body], one weight up.
+  static TextStyle get bodyBold => GoogleFonts.poppins(
+        fontSize: 14.5,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+      );
+
   static TextStyle get label => GoogleFonts.poppins(
         fontSize: 14,
         fontWeight: FontWeight.w600,

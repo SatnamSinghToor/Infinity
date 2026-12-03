@@ -622,6 +622,8 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> becomeSeller({
     required String businessName,
     required String ownerName,
+    String businessAddress = '',
+    String gstNumber = '',
   }) async {
     if (_userId == null) return false;
     try {
@@ -631,6 +633,9 @@ class AuthProvider extends ChangeNotifier {
         'owner_name': ownerName,
         'email': _email,
         'phone': _phone,
+        if (businessAddress.trim().isNotEmpty)
+          'business_address': businessAddress.trim(),
+        if (gstNumber.trim().isNotEmpty) 'gst_number': gstNumber.trim(),
       });
       return await switchRole(UserRole.seller);
     } catch (e) {

@@ -16,7 +16,7 @@ import '../widgets/role_common.dart';
 import 'help_screens.dart';
 import 'main_shell.dart';
 import 'auth/login_screen.dart';
-import 'address_management_screen.dart';
+import 'address_form_screen.dart';
 import 'notifications_screen.dart';
 import 'orders_screen.dart';
 import 'payment_methods_screen.dart';
@@ -331,7 +331,7 @@ class _LoggedInView extends StatelessWidget {
                   _ProfileRow(
                     icon: Iconsax.location,
                     label: l10n.profileAddresses,
-                    onTap: () => open(const AddressManagementScreen()),
+                    onTap: () => open(const AddressFormScreen()),
                   ),
                 if (loggedIn)
                   _ProfileRow(

@@ -6,6 +6,7 @@ import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/safe_state.dart';
 import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/role_common.dart';
 
 /// Module 5: Order Management with status filters, Order Replay timeline,
 /// per-order P&L estimate, and manual status updates.
@@ -61,7 +62,13 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
           .from('orders')
           .update({'status': newStatus}).eq('id', id);
       await _load();
-    } catch (_) {}
+    } catch (e) {
+      // The list still shows the old status, which is the truth; the admin
+      // must hear that the change did not land rather than assume it did.
+      debugPrint('admin order status update failed: $e');
+      if (!mounted) return;
+      roleSay(context, "Couldn't update the order status. Try again.");
+    }
   }
 
   Color _statusColor(String status) {
