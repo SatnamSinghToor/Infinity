@@ -52,6 +52,10 @@ All notable changes to Infinity.
   for unknown numbers as for wrong passwords.
 - Push-notification permission is requested after sign-in, not at launch.
 
+### Added
+- `Release` workflow: one GitHub Release with Android APK/AAB, unsigned iOS
+  IPA, Windows x64 zip and the web bundle, from a `v*` tag or by hand.
+
 ### Changed
 - Delivery pricing is read from `platform_config` everywhere (database,
   `create-razorpay-order`, app) instead of three hard-coded copies.
