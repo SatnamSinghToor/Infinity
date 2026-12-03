@@ -19,6 +19,7 @@ import '../services/google_auth_service.dart';
 import '../services/location_tracking_service.dart';
 import '../services/push_service.dart';
 import '../services/pwned_password_service.dart';
+import '../services/session_store.dart';
 import '../services/supabase_service.dart';
 
 enum UserRole { customer, seller, delivery, admin }
@@ -99,14 +100,15 @@ class AuthProvider extends ChangeNotifier {
   bool _profileStale = false;
   bool get profileStale => _profileStale;
 
-  static const _sessionPrefsKey = 'supabase_session';
+  final SessionStore _sessionStore = SessionStore();
 
   StreamSubscription<AuthState>? _authSub;
 
   AuthProvider() {
     // The plain Supabase Dart client keeps its session in memory only, so we
-    // mirror every session change (sign-in, token refresh) to disk ourselves
-    // and feed it back through recoverSession() on the next launch.
+    // mirror every session change (sign-in, token refresh) to the platform
+    // keystore (see SessionStore) and feed it back through recoverSession()
+    // on the next launch.
     _authSub = SupabaseService.client.auth.onAuthStateChange.listen(
       _onAuthStateChange,
       onError: (Object e) => debugPrint('auth state error: $e'),
@@ -130,28 +132,13 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _persistSession(String json) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_sessionPrefsKey, json);
-    } catch (e) {
-      debugPrint('Saving session failed: $e');
-    }
-  }
+  Future<void> _persistSession(String json) => _sessionStore.write(json);
 
-  Future<void> _clearPersistedSession() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_sessionPrefsKey);
-    } catch (e) {
-      debugPrint('Clearing session failed: $e');
-    }
-  }
+  Future<void> _clearPersistedSession() => _sessionStore.clear();
 
   Future<void> _recoverPersistedSession() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final stored = prefs.getString(_sessionPrefsKey);
+      final stored = await _sessionStore.read();
       if (stored == null) return;
       await SupabaseService.client.auth.recoverSession(stored);
     } on AuthRetryableFetchException catch (e) {
@@ -421,6 +408,8 @@ class AuthProvider extends ChangeNotifier {
         'multiple_accounts' =>
           'Multiple accounts use this number. Log in with email instead.',
         'invalid_credentials' => 'Invalid phone number or password.',
+        'too_many_attempts' =>
+          'Too many attempts. Wait 15 minutes, or log in with email.',
         _ => 'Something went wrong. Please try again.',
       };
       _isLoading = false;

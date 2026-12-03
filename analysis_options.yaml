@@ -28,8 +28,13 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    # A Future dropped on the floor is how a failed cart sync or order write
+    # goes unnoticed; name the ones that are deliberately fire-and-forget
+    # with unawaited().
+    unawaited_futures: true
+    unnecessary_await_in_return: true
+    # Infos only (CI runs with --no-fatal-infos), so these guide rather than
+    # block; promote to errors once the existing code is clean.
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
