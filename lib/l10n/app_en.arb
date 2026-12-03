@@ -4944,6 +4944,38 @@
   "@sellerMoreLogout": {
     "description": "Seller more: the sign-out tile."
   },
+  "sellerMoreInsights": "Insights",
+  "@sellerMoreInsights": {
+    "description": "Seller more: the insights tile."
+  },
+  "sellerMoreInsightsSub": "Sales, top products, busy hours",
+  "@sellerMoreInsightsSub": {
+    "description": "Seller more: subtitle under the insights tile."
+  },
+  "sellerMorePromotions": "Promotions",
+  "@sellerMorePromotions": {
+    "description": "Seller more: the promotions tile."
+  },
+  "sellerMorePromotionsSub": "Coupons and offers on your store",
+  "@sellerMorePromotionsSub": {
+    "description": "Seller more: subtitle under the promotions tile."
+  },
+  "sellerMoreLogoutConfirmTitle": "Log out?",
+  "@sellerMoreLogoutConfirmTitle": {
+    "description": "Seller more: title of the log-out confirmation dialog."
+  },
+  "sellerMoreLogoutConfirmMessage": "You can sign back in any time with your phone number or email.",
+  "@sellerMoreLogoutConfirmMessage": {
+    "description": "Seller more: body of the log-out confirmation dialog."
+  },
+  "sellerMoreLogoutFailed": "Couldn't log out. Try again.",
+  "@sellerMoreLogoutFailed": {
+    "description": "Seller more: one-line notice when signing out fails."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Shared: the dismiss button on confirmation dialogs."
+  },
   "sellerBusinessTitle": "Business Details",
   "@sellerBusinessTitle": {
     "description": "Seller business details: the app bar title."

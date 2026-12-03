@@ -17,4 +17,4 @@ update products set brand = case
   when name ~* '^mooz' then 'Mooz'
   when name ~* 'pineapple' then null
   else brand end
-where (brand = 'Lay''s' and name !~* '\mlay') or (brand='Lux' and name ~* '^comfort') or (brand='Maggi' and name ~* '^mooz') or (brand='Apple' and name ~* 'pineapple');\n
+where (brand = 'Lay''s' and name !~* '\mlay') or (brand='Lux' and name ~* '^comfort') or (brand='Maggi' and name ~* '^mooz') or (brand='Apple' and name ~* 'pineapple');

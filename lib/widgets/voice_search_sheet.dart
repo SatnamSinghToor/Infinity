@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 import 'package:infinity/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';

@@ -1,4 +1,4 @@
-﻿import 'package:infinity/widgets/category_picker_sheet.dart';
+import 'package:infinity/widgets/category_picker_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The seller's category picker replaced one long dropdown. These pin how

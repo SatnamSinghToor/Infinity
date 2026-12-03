@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/constants.dart';
 import '../../utils/tokens.dart';
-import '../root_router.dart';
 import 'auth_skip_button.dart';
 import 'auth_style.dart';
 import 'google_auth_button.dart';

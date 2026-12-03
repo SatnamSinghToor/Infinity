@@ -17,4 +17,4 @@ begin
   if coalesce(new.image_views->>'front','') <> '' then new.image_url := new.image_views->>'front'; end if;
   return new;
 end $$;
-comment on column public.products.image_views is 'Photos: {front, back, left, right, top, bottom, extra:[...]}. image_urls = front, back, (left,right,top,bottom), then extra; max 6.';\n
+comment on column public.products.image_views is 'Photos: {front, back, left, right, top, bottom, extra:[...]}. image_urls = front, back, (left,right,top,bottom), then extra; max 6.';

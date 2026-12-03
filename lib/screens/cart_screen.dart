@@ -1496,7 +1496,7 @@ class _BillCard extends StatelessWidget {
     // Free delivery is per seller; the bar only makes sense for one.
     final oneSeller =
         cart.items.map((i) => i.product.sellerId).toSet().length == 1;
-    const threshold = OrderProvider.freeDeliveryThreshold;
+    final threshold = OrderProvider.freeDeliveryThreshold;
 
     Widget line(String label, String value, {bool bold = false}) => Row(
           children: [

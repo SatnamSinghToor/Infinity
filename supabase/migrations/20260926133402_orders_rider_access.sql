@@ -19,4 +19,4 @@ create policy orders_rider_update on public.orders
     and ((status = 'ready_for_pickup' and delivery_id is null)
          or delivery_id = (select auth.uid()))
   )
-  with check (delivery_id = (select auth.uid()));\n
+  with check (delivery_id = (select auth.uid()));

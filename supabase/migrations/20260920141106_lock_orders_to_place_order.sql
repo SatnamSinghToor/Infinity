@@ -29,4 +29,4 @@ create policy p_orders_delete on public.orders
   using (is_admin());
 
 -- Order lines are written only by place_order too.
-drop policy if exists p_orderitems_write on public.order_items;\n
+drop policy if exists p_orderitems_write on public.order_items;

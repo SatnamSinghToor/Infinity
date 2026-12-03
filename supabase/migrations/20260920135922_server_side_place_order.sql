@@ -249,4 +249,8 @@ grant execute on function public.place_order(text, uuid, text, integer, text, te
 
 -- The old place_order took prices and totals from the caller. The Flutter app
 -- never used it; close it so it cannot be used to name a price.
-revoke execute on function public.place_order(uuid, uuid, text, double precision, double precision, numeric, numeric, jsonb) from public, anon, authenticated;\n
+do $$ begin
+  if to_regprocedure('public.place_order(uuid, uuid, text, double precision, double precision, numeric, numeric, jsonb)') is not null then
+    revoke execute on function public.place_order(uuid, uuid, text, double precision, double precision, numeric, numeric, jsonb) from public, anon, authenticated;
+  end if;
+end $$;

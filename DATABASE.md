@@ -721,10 +721,11 @@ CREATE TABLE public.return_requests (
 | `protect_order_money()` | Block customer amount changes | Trigger on orders |
 | `apply_referral(p_new_user_id, p_referral_code)` | Referral bonus (₹50 each) | SECURITY DEFINER, caller must be new user |
 | `use_coupon(p_coupon_code, p_user_id, p_subtotal)` | Validate & record coupon use | SECURITY DEFINER, caller must be user |
-| `place_order(p_address, p_address_id, p_coupon_code, p_wallet_amount, p_payment_method, p_payment_id, p_delivery_note)` | **Server-side order creation**: reads cart, prices, locks stock, creates orders, empties cart | SECURITY DEFINER, only way to create orders |
+| `place_order(p_address, p_address_id, p_coupon_code, p_wallet_amount, p_payment_method, p_payment_id, p_delivery_note, p_tip, p_slot_reservation)` | **Server-side order creation**: reads cart, prices, locks stock, creates orders, empties cart | SECURITY DEFINER, only way to create orders |
 | `verify_razorpay_payment(p_order_id, p_payment_id, p_signature)` | Verify Razorpay signature, record in verified_payments | SECURITY DEFINER |
 | `create_razorpay_order(p_receipt, p_coupon_code, p_wallet_amount, p_tip)` | Create Razorpay order for cart | SECURITY DEFINER |
-| `phone_login(p_phone, p_password)` | Phone → email lookup + password grant | SECURITY DEFINER |
+| `auth_email_for_phone(p_phone)` | Phone → sign-in email lookup used by the `phone-login` function | SECURITY DEFINER, service role only |
+| `login_rate_hit(p_key, p_limit, p_window_seconds)` | Sliding-window counter behind the phone-login rate limit | SECURITY DEFINER, service role only |
 | `payout_balance()` | Available balance for seller/partner | SECURITY DEFINER |
 | `claim_device_token(p_token, p_platform)` | Register FCM token for user | SECURITY DEFINER |
 | `release_device_token(p_token)` | Release FCM token on sign-out | SECURITY DEFINER |
@@ -779,9 +780,48 @@ CREATE INDEX app_errors_fingerprint_idx ON app_errors(fingerprint);
 
 ## Versioned Migrations
 
-The canonical versioned schema history is under `supabase/migrations/`. It contains 52 files: the 51 historical migrations restored from the connected project and a new migration for the phone-login helper, including the initial schema and later changes. The 51 historical versions match the connected project; the phone-login helper migration is applied to the connected project. Apply the directory with the Supabase CLI; do not infer an execution order from the standalone `supabase/*.sql` files.
+The canonical schema history is `supabase/migrations/`. It contains the
+historical migrations restored from the connected project's ledger, a
+one-off baseline (`20260914000000_baseline_live_schema.sql`) that creates the
+tables the historical chain assumed but never created — it is a no-op on the
+live project, where those objects already exist — and the tracked migrations
+added since. See `supabase/README.md` for the layout, the live-vs-chain gaps
+and how to replay the chain locally.
 
-Root-level SQL files are retained for targeted setup and remediation tasks. Some overlap with versioned migrations, so use them only for their documented specific purpose.
+The chain is replayed from scratch on every push by the CI `database` job
+(`supabase/tools/check_migrations.sh` against a plain Postgres 16 with the
+Supabase shim in `supabase/tools/supabase_stub.sql`). It asserts that the
+tables the app reads exist and runs the SQL tests under `supabase/tests/`.
+A migration that only works on the live project will fail that job.
+
+Recent migrations worth knowing about:
+
+| Migration | What it adds |
+|-----------|--------------|
+| `20261203100000_guard_order_status_transitions.sql` | Trigger that restricts `orders.status` changes per role (customer may only cancel a pending/confirmed order, seller moves through preparation, rider through delivery, admin anything). Closes the hole where any party to the order could set any status. |
+| `20261203100100_cart_items_upsert_key.sql` | Unique key `(customer_id, product_id, variant_id) NULLS NOT DISTINCT` on `cart_items`, which the app's upsert relies on. |
+| `20261203100200_login_rate_limit.sql` | `login_rate_limits` table and `login_rate_hit(key, limit, window_seconds)` used by the `phone-login` function (service role only). |
+| `20261203100300_protect_order_money_tip.sql` | Brings `protect_order_money()` up to the live body: `tip` is locked too, and server-side reversal functions bypass via `duggu.server_side`. No-op on the live project. |
+
+### Delivery pricing
+
+The delivery fee is read from `platform_config` by everyone who computes it:
+`place_order` (via `config_number`/`config_bool`), the
+`create-razorpay-order` function, and the app (`DeliveryPricing` in
+`lib/utils/delivery_pricing.dart`, loaded through `OrderProvider.loadPricing`).
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `delivery.free_threshold` | `299` | Subtotal (₹) at or above which delivery is free |
+| `delivery.base_fee` | `29` | Fee (₹) below the threshold |
+| `delivery.charge_per_store` | `true` | Charge per seller in the cart rather than once per order |
+
+Change the row, not the code; the three readers fall back to the defaults only
+when no row exists.
+
+Root-level `supabase/*.sql` files are retained for targeted setup and
+remediation tasks. Some overlap with versioned migrations, so use them only
+for their documented specific purpose.
 
 ---
 

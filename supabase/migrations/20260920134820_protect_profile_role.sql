@@ -26,4 +26,4 @@ $$;
 drop trigger if exists trg_protect_profile_role on public.profiles;
 create trigger trg_protect_profile_role
   before insert or update of role on public.profiles
-  for each row execute function public.protect_profile_role();\n
+  for each row execute function public.protect_profile_role();

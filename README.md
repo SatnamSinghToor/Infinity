@@ -62,9 +62,9 @@ The checked-in function sources include all Edge Functions directly invoked by t
 
 ## Backend and deployment notes
 
-The versioned database chain under `supabase/migrations/` contains the historical migrations restored from the connected Supabase project's migration ledger, plus tracked migrations for phone login, scheduled reorders, marketplace operations, delivery proof, loyalty, promotions, support triage, reliability metrics, and risk alerts. These features depend on their migrations, RLS policies, Realtime publication settings, and (for delivery proof) the private Storage bucket and policies. The standalone `supabase/*.sql` files remain available for specific manual or remediation workflows; use the versioned migration chain for normal fresh-database setup and deployment.
+The versioned database chain under `supabase/migrations/` contains the historical migrations restored from the connected Supabase project's migration ledger, a baseline that fills in the tables that chain assumed, plus tracked migrations for phone login, scheduled reorders, marketplace operations, delivery proof, loyalty, promotions, support triage, reliability metrics, risk alerts, order-status guarding and login rate limiting. The chain replays from an empty Postgres in CI (`supabase/tools/check_migrations.sh`; see `supabase/README.md`), so a migration that only applies cleanly on the live project will fail the build. These features depend on their migrations, RLS policies, Realtime publication settings, and (for delivery proof) the private Storage bucket and policies. The standalone `supabase/*.sql` files remain available for specific manual or remediation workflows; use the versioned migration chain for normal fresh-database setup and deployment.
 
-The Flutter app initializes Supabase from the public URL and anon key in `lib/services/supabase_service.dart`. Privileged credentials (for example, Razorpay, Firebase service-account, and AI provider keys) belong in Supabase function secrets, never in the mobile app. Other flows also depend on project configuration such as RLS policies, Realtime publication membership, Storage buckets, Firebase messaging, and payment-provider setup.
+The Flutter app initializes Supabase from the public URL and anon key in `lib/services/supabase_service.dart`; both can be overridden at build time with `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...`, and Google sign-in takes `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`. The signed-in session is kept in the platform keystore through `flutter_secure_storage` (`lib/services/session_store.dart`), not in shared preferences. Delivery pricing (free threshold, base fee, per-store) is read from the `platform_config` table by the database, the Razorpay order function and the app alike — see `DATABASE.md`. Privileged credentials (for example, Razorpay, Firebase service-account, and AI provider keys) belong in Supabase function secrets, never in the mobile app. Other flows also depend on project configuration such as RLS policies, Realtime publication membership, Storage buckets, Firebase messaging, and payment-provider setup.
 
 ## Repository map
 
@@ -75,10 +75,11 @@ The Flutter app initializes Supabase from the public URL and anon key in `lib/se
 | `lib/providers/` | Shared state and Supabase synchronization |
 | `lib/services/` | Backend and external/device integrations |
 | `lib/models/` | Typed application models |
-| `lib/<festival>/`, `assets/<festival>/` | Festival storefront modules and their media |
+| `lib/<festival>/`, `assets/<festival>/` | Festival storefront modules and their media, reached from the Home chips and the `/diwali`, `/holi` routes |
+| `festive-ui/` | Static web mock-ups the festival modules were built from; reference only, not shipped |
 | `supabase/functions/` | Checked-in Deno Edge Function sources |
 | `supabase/*.sql`, `supabase/migrations/` | Database setup/remediation scripts and tracked migrations |
-| `test/` | Flutter unit and widget tests |
+| `test/`, `supabase/tests/` | Flutter unit and widget tests; SQL tests run against the replayed migration chain |
 | `android/`, `ios/`, `web/`, `windows/` | Platform runners and configuration |
 
 ## Technology
@@ -95,7 +96,7 @@ Requirements: Flutter/Dart versions compatible with `pubspec.yaml`, plus platfor
     flutter pub get
     flutter run
 
-The client currently reads its Supabase project values from `lib/services/supabase_service.dart`. Point it at the intended development project before running against another backend. Features that call external services require their corresponding Supabase functions/secrets and provider configuration.
+The client reads its Supabase project values from `lib/services/supabase_service.dart`, or from `SUPABASE_URL` / `SUPABASE_ANON_KEY` dart-defines when given. Point it at the intended development project before running against another backend. To replay the database chain locally, run `supabase/tools/check_migrations.sh` with `DATABASE_URL` set to a scratch Postgres (it wipes the `public` schema). Features that call external services require their corresponding Supabase functions/secrets and provider configuration.
 
 ## Further reading
 

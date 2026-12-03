@@ -68,6 +68,8 @@ class RoleSelectionScreen extends StatelessWidget {
           foregroundColor: Colors.black,
           title: const Text(
             'Step 2 • Account Type',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),

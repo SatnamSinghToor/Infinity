@@ -77,7 +77,7 @@ class _RiderSignupScreenState extends State<RiderSignupScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: Colors.black,
-        title: const Text('Rider Setup'),
+        title: const Text('Rider Setup', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -132,7 +132,7 @@ class _RiderSignupScreenState extends State<RiderSignupScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Complete Rider Sign Up'),
+                      : const Text('Complete Rider Sign Up', maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ),
             ],

@@ -22,4 +22,4 @@ create policy p_variants_write on public.product_variants
           or exists (select 1 from public.stores s where s.id = p.store_id and s.owner_id = (select auth.uid()))
         )
     )
-  );\n
+  );

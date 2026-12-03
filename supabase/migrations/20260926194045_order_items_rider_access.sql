@@ -20,4 +20,4 @@ as $function$
       )
     )
   ) or public.is_admin();
-$function$;\n
+$function$;

@@ -31,4 +31,4 @@ begin
 
   return new;
 end;
-$$;\n
+$$;

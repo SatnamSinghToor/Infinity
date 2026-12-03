@@ -62,11 +62,28 @@ class _SellerSignupScreenState extends State<SellerSignupScreen> {
     );
     if (!mounted) return;
     if (ok) {
-      await auth.becomeSeller(
-        storeName: _storeController.text.trim(),
-        storeAddress: _addressController.text.trim(),
+      final sellerOk = await auth.becomeSeller(
+        businessName: _storeController.text.trim(),
+        ownerName: widget.fullName.trim(),
+        businessAddress: _addressController.text.trim(),
+        gstNumber: _gstController.text.trim(),
       );
       if (!mounted) return;
+      if (!sellerOk) {
+        // The account exists but the seller application did not land: say
+        // so, rather than dropping the user into the customer app and
+        // letting them discover it from a missing dashboard.
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Account created, but the store could not be set up. '
+              'You can finish this from Profile.',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        );
+      }
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const RootRouter()),
@@ -91,7 +108,7 @@ class _SellerSignupScreenState extends State<SellerSignupScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: Colors.black,
-        title: const Text('Seller Setup'),
+        title: const Text('Seller Setup', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -146,7 +163,7 @@ class _SellerSignupScreenState extends State<SellerSignupScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Complete Seller Sign Up'),
+                      : const Text('Complete Seller Sign Up', maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ),
             ],

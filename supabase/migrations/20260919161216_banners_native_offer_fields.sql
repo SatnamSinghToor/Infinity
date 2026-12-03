@@ -10,4 +10,4 @@ comment on column public.banners.title is 'Headline for an offer banner the app 
 comment on column public.banners.color_from is 'Gradient start, #RRGGBB.';
 comment on column public.banners.color_to is 'Gradient end, #RRGGBB.';
 comment on column public.banners.product_image_urls is 'Product photos shown on the banner.';
-comment on column public.banners.link_id is 'For link_type product: the product id. For link_type category: "Category" or "Category|Sub-category".';\n
+comment on column public.banners.link_id is 'For link_type product: the product id. For link_type category: "Category" or "Category|Sub-category".';

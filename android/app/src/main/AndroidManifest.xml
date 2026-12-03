@@ -11,10 +11,15 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Android 13+ asks at runtime before any push can be shown. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- allowBackup off: the signed-in Supabase session (a refresh token)
+         lives in this app's SharedPreferences, and the default would copy it
+         into device/cloud backups. -->
     <application
         android:label="Infinity"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"

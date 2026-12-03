@@ -47,6 +47,8 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Infinity uses your location to share your live position with customers while you're delivering an order.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Infinity turns what you say into a shopping list so you can search by voice.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Infinity listens while you dictate a shopping list. Nothing is recorded or sent anywhere.</string>
 	<key>NSCameraUsageDescription</key>

@@ -1,11 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../models/address.dart';
 import '../providers/auth_provider.dart';
-import '../screens/address_management_screen.dart';
+import '../screens/address_form_screen.dart';
 import '../utils/tokens.dart';
 import 'pressable.dart';
 
@@ -83,7 +83,7 @@ class _AddressPicker extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const AddressManagementScreen(),
+                      builder: (_) => const AddressFormScreen(),
                     ),
                   );
                 },

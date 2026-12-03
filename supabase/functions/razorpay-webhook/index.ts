@@ -21,12 +21,13 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  * nothing else worth trusting; a forged POST gets a 400.
  *
  * WHO THE PAYMENT BELONGS TO: create-razorpay-order stamps {user_id} onto
- * the order notes, and the payment entity carries those notes forward. If
- * the notes are missing (an order minted before stamping began), the row is
- * still written but without a user — razorpay_order_id remains the key by
- * which the money is traceable. place_order still requires a signed-in
- * caller, so an unowned row can be consumed only by whoever paid and talks
- * to us with a valid session.
+ * the order notes, and the payment entity carries those notes forward.
+ * verified_payments.user_id is NOT NULL, so a payment whose notes carry no
+ * user cannot be recorded here; it is acknowledged (so Razorpay stops
+ * retrying) and left to claim-razorpay-payment, which binds it to the
+ * signed-in caller after checking the order's notes against them. Writing
+ * an empty user_id used to fail the insert, answer 500, and have Razorpay
+ * retry the same event forever.
  */
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -107,7 +108,11 @@ Deno.serve(async (req) => {
     return json({ ok: true }, 200);
   }
 
-  const userId = String((payment?.notes?.user_id as string | undefined) ?? "");
+  const userId = String((payment?.notes?.user_id as string | undefined) ?? "").trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+    console.warn("webhook: payment without a user note, left for claim", paymentId, orderId);
+    return json({ ok: true, unowned: true }, 200);
+  }
 
   const saved = await fetch(`${SUPABASE_URL}/rest/v1/verified_payments`, {
     method: "POST",

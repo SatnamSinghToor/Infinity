@@ -1,4 +1,4 @@
-﻿import 'package:infinity/utils/indian_ids.dart';
+import 'package:infinity/utils/indian_ids.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The seller's business details are checked against these formats before

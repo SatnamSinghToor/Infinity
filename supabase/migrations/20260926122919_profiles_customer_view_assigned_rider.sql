@@ -6,4 +6,4 @@ create policy profiles_customer_view_assigned_rider on public.profiles
       and o.customer_id = (select auth.uid())
       and o.status <> 'delivered'
       and o.status <> 'cancelled'
-  ));\n
+  ));

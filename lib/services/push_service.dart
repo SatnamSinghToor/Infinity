@@ -77,11 +77,12 @@ class PushService {
     try {
       await _prepareLocal();
       final messaging = FirebaseMessaging.instance;
-      // On Android 13+ this is the notification-permission prompt; on
-      // older versions it returns right away.
-      await messaging.requestPermission();
+      // The permission prompt is NOT shown here. A system dialog on top of
+      // the splash, before the person has seen a single screen, is the
+      // prompt most likely to be refused — and on iOS a refusal is for good.
+      // askPermission() is called once the account is signed in.
       FirebaseMessaging.onBackgroundMessage(_onBackgroundMessage);
-      _token = await messaging.getToken();
+      _token = await _tokenOrNull(messaging);
       await _registerToken();
       messaging.onTokenRefresh.listen((token) async {
         _token = token;
@@ -102,6 +103,40 @@ class PushService {
     } catch (e) {
       // Push is a bonus: anything unexpected must never break the app.
       debugPrint('push: disabled (${e.runtimeType})');
+    }
+  }
+
+  static bool _permissionAsked = false;
+
+  /// Show the notification-permission prompt (Android 13+, iOS) the first
+  /// time it is called, then fetch and register the device token — on iOS
+  /// there is no token until permission is given. Called from the root
+  /// router once a user is signed in, i.e. after onboarding and login, when
+  /// "we'll tell you when your order moves" makes sense. No-op when push is
+  /// off in this build.
+  static Future<void> askPermission() async {
+    if (!_started || _permissionAsked) return;
+    _permissionAsked = true;
+    try {
+      final messaging = FirebaseMessaging.instance;
+      final settings = await messaging.requestPermission();
+      if (settings.authorizationStatus == AuthorizationStatus.denied) return;
+      _token = await _tokenOrNull(messaging);
+      await _registerToken();
+    } catch (e) {
+      debugPrint('push: permission request failed (${e.runtimeType})');
+    }
+  }
+
+  /// The device token, or null where the platform will not hand one out
+  /// yet (iOS before permission) — that must not take the rest of
+  /// [start] down with it.
+  static Future<String?> _tokenOrNull(FirebaseMessaging messaging) async {
+    try {
+      return await messaging.getToken();
+    } catch (e) {
+      debugPrint('push: no token yet (${e.runtimeType})');
+      return null;
     }
   }
 

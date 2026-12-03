@@ -38,9 +38,40 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const KEY_ID = Deno.env.get("RAZORPAY_KEY_ID") ?? "";
 const KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET") ?? "";
 
-const FREE_DELIVERY_THRESHOLD = 299;
-const BASE_DELIVERY_FEE = 29;
+// Delivery-fee defaults. place_order reads the live values from
+// platform_config (delivery.base_fee / delivery.free_threshold /
+// delivery.charge_per_store) and falls back to these; so does this function
+// (see deliveryPricing below) and the app (lib/utils/delivery_pricing.dart).
+// Change the fee by inserting a platform_config row, not by editing these.
+const DEFAULT_FREE_DELIVERY_THRESHOLD = 299;
+const DEFAULT_BASE_DELIVERY_FEE = 29;
 const MAX_TIP = 500; // same limit as place_order
+
+type DeliveryPricing = { freeThreshold: number; baseFee: number; perStore: boolean };
+
+/** The delivery rule in force, from platform_config, with the defaults above. */
+async function deliveryPricing(authHeader: string): Promise<DeliveryPricing> {
+  const pricing: DeliveryPricing = {
+    freeThreshold: DEFAULT_FREE_DELIVERY_THRESHOLD,
+    baseFee: DEFAULT_BASE_DELIVERY_FEE,
+    perStore: true,
+  };
+  const rows = await restGet(
+    "platform_config?select=key,numeric_value,value&store_id=is.null" +
+      "&or=(effective_to.is.null,effective_to.gt.now())" +
+      "&key=in.(delivery.free_threshold,delivery.base_fee,delivery.charge_per_store)",
+    authHeader,
+  ) as Array<{ key: string; numeric_value: number | null; value: string | null }> | null;
+  for (const row of rows ?? []) {
+    const n = row.numeric_value ?? Number(row.value);
+    if (row.key === "delivery.free_threshold" && Number.isFinite(n) && n >= 0) pricing.freeThreshold = n;
+    if (row.key === "delivery.base_fee" && Number.isFinite(n) && n >= 0) pricing.baseFee = n;
+    if (row.key === "delivery.charge_per_store" && (row.value === "true" || row.value === "false")) {
+      pricing.perStore = row.value === "true";
+    }
+  }
+  return pricing;
+}
 
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -138,9 +169,13 @@ Deno.serve(async (req) => {
     const key = row.product.seller_id || "";
     subtotalBySeller.set(key, (subtotalBySeller.get(key) ?? 0) + unitPriceOf(row) * row.quantity);
   }
+  const pricing = await deliveryPricing(authHeader);
+  const feeFor = (amount: number) => (amount > 0 && amount < pricing.freeThreshold ? pricing.baseFee : 0);
   let deliveryFee = 0;
-  for (const sellerSubtotal of subtotalBySeller.values()) {
-    if (sellerSubtotal > 0 && sellerSubtotal < FREE_DELIVERY_THRESHOLD) deliveryFee += BASE_DELIVERY_FEE;
+  if (pricing.perStore) {
+    for (const sellerSubtotal of subtotalBySeller.values()) deliveryFee += feeFor(sellerSubtotal);
+  } else {
+    deliveryFee = feeFor(subtotal);
   }
 
   // A coupon is only honoured here if `coupons` itself still backs it —

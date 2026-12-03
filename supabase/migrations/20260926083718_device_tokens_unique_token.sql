@@ -15,4 +15,4 @@ $$;
 drop trigger if exists trg_device_tokens_touch on public.device_tokens;
 create trigger trg_device_tokens_touch
   before update on public.device_tokens
-  for each row execute function public.device_tokens_touch();\n
+  for each row execute function public.device_tokens_touch();

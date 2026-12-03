@@ -32,4 +32,4 @@ create policy pooja_artwork_admin_update on public.pooja_artwork
 drop policy if exists pooja_artwork_admin_delete on public.pooja_artwork;
 create policy pooja_artwork_admin_delete on public.pooja_artwork
   for delete to authenticated
-  using (public.is_admin());\n
+  using (public.is_admin());

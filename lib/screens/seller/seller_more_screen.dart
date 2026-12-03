@@ -217,14 +217,14 @@ class _AccountGroup extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.commonCancel),
+            child: Text(l10n.commonCancel, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.sellerMoreLogout),
+            child: Text(l10n.sellerMoreLogout, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),
@@ -244,7 +244,13 @@ class _AccountGroup extends StatelessWidget {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.sellerMoreLogoutFailed)),
+        SnackBar(
+          content: Text(
+            l10n.sellerMoreLogoutFailed,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       );
     }
   }

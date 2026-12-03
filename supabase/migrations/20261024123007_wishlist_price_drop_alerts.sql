@@ -157,4 +157,4 @@ end;
 $$;
 
 revoke all on function public.delete_my_account() from public, anon;
-grant execute on function public.delete_my_account() to authenticated;\n
+grant execute on function public.delete_my_account() to authenticated;
