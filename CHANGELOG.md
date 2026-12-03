@@ -6,6 +6,16 @@ All notable changes to Infinity.
 
 ## [Unreleased]
 
+### Fixed
+- Admin batch background remover failed on every product with
+  `invalid input syntax for type uuid: "bg-removed"` (Storage 400). The
+  bucket's "own folder" policies cast the first path folder to uuid before
+  checking `is_admin()`, so any non-uuid folder aborted the upload. Cutouts
+  are now written under the admin's own folder
+  (`product-images/<admin-id>/bg-removed/<product-id>.png`), and a migration
+  rewrites the 13 affected storage policies (avatars, product-images,
+  seller-documents, delivery-documents) to compare the folder as text.
+
 ### Changed
 - Admin home rebuilt as a marketplace control room: today's sales, orders,
   average basket and cancellation rate against yesterday; the live order
