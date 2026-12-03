@@ -156,4 +156,4 @@ end;
 $$;
 
 revoke execute on function public.payout_balance() from public, anon;
-grant execute on function public.payout_balance() to authenticated;\n
+grant execute on function public.payout_balance() to authenticated;

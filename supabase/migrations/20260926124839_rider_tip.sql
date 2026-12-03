@@ -330,4 +330,4 @@ $function$;
 drop trigger if exists trg_credit_rider_tip on public.orders;
 create trigger trg_credit_rider_tip
   after update of status on public.orders
-  for each row execute function public.credit_rider_tip();\n
+  for each row execute function public.credit_rider_tip();

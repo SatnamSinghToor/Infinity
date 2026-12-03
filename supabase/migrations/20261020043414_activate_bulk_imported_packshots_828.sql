@@ -10,4 +10,4 @@ SET LOCAL session_replication_role = origin;
 
 SELECT count(*) AS active_imported
 FROM public.products
-WHERE image_url LIKE '%/imported-packshots/%' AND is_active;\n
+WHERE image_url LIKE '%/imported-packshots/%' AND is_active;

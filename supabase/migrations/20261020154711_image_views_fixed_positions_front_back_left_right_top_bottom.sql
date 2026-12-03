@@ -13,4 +13,4 @@ begin
   if coalesce(new.image_views->>'front','') <> '' then new.image_url := new.image_views->>'front'; end if;
   return new;
 end $$;
-comment on column public.products.image_views is 'Angle photos {front, back, left, right, top, bottom}. image_urls is rebuilt with FIXED positions: 1 front, 2 back, 3 left, 4 right, 5 top, 6 bottom (stops at first missing angle).';\n
+comment on column public.products.image_views is 'Angle photos {front, back, left, right, top, bottom}. image_urls is rebuilt with FIXED positions: 1 front, 2 back, 3 left, 4 right, 5 top, 6 bottom (stops at first missing angle).';

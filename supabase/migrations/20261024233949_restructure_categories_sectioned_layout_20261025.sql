@@ -128,4 +128,4 @@ begin
   select count(*) into n from public.products p join public.categories c on c.id = p.category_id
    where p.is_active and not c.is_active;
   if n > 0 then raise exception 'products left in hidden categories: %', n; end if;
-end $$;\n
+end $$;

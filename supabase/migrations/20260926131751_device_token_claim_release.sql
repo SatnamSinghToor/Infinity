@@ -37,4 +37,4 @@ $$;
 revoke all on function public.claim_device_token(text, text) from public, anon;
 grant execute on function public.claim_device_token(text, text) to authenticated;
 revoke all on function public.release_device_token(text) from public;
-grant execute on function public.release_device_token(text) to anon, authenticated;\n
+grant execute on function public.release_device_token(text) to anon, authenticated;

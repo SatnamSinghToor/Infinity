@@ -40,4 +40,4 @@ begin
 
   return v_missing;
 end;
-$function$;\n
+$function$;

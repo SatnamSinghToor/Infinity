@@ -23,4 +23,4 @@ create policy "admin feedback: update" on public.app_feedback
   for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
-create index if not exists app_feedback_user_idx on public.app_feedback (user_id, created_at desc);\n
+create index if not exists app_feedback_user_idx on public.app_feedback (user_id, created_at desc);

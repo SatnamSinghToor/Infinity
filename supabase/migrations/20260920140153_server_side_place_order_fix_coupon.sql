@@ -240,4 +240,4 @@ end;
 $$;
 
 revoke all on function public.place_order(text, uuid, text, integer, text, text, text) from public, anon;
-grant execute on function public.place_order(text, uuid, text, integer, text, text, text) to authenticated;\n
+grant execute on function public.place_order(text, uuid, text, integer, text, text, text) to authenticated;

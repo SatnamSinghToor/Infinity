@@ -12,4 +12,4 @@ with check (
   or is_admin()
   or is_store_owner(store_id)
   or seller_id = auth.uid()
-);\n
+);

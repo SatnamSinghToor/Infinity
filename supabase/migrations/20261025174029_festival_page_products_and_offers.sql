@@ -138,4 +138,4 @@ ranked as (
 )
 insert into public.festival_products (festival_id, product_id, sort_order)
 select festival_id, product_id, rn from ranked where rn <= 24
-on conflict do nothing;\n
+on conflict do nothing;

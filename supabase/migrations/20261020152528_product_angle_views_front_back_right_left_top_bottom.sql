@@ -24,4 +24,4 @@ end $$;
 drop trigger if exists trg_products_image_views on public.products;
 create trigger trg_products_image_views
 before insert or update of image_views on public.products
-for each row execute function public.sync_product_image_views();\n
+for each row execute function public.sync_product_image_views();

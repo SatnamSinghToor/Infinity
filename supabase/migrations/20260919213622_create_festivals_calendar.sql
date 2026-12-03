@@ -26,4 +26,4 @@ insert into public.festivals (chip_label, kicker, title, start_date, end_date, c
  ('Christmas',   'MERRY',     'Christmas', '2026-12-15', '2026-12-25', '#CDEBD3', '#EFFAF1', '#1E6B3A'),
  ('New Year',    'WELCOME',   'New Year 2027', '2026-12-26', '2027-01-02', '#D9DCFF', '#F0F1FF', '#3B3FA8'),
  ('Lohri',       'CELEBRATE', 'Lohri & Makar Sankranti', '2027-01-08', '2027-01-15', '#FFD9A8', '#FFF1DE', '#C4531A'),
- ('Republic Day','PROUDLY',   'Republic Day', '2027-01-20', '2027-01-26', '#FFD6B0', '#F1F8EC', '#1B5E20');\n
+ ('Republic Day','PROUDLY',   'Republic Day', '2027-01-20', '2027-01-26', '#FFD6B0', '#F1F8EC', '#1B5E20');

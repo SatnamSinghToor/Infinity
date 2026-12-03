@@ -14,4 +14,4 @@ as $$
       or id in (select public.my_delivery_order_ids())
     )
   ) or public.is_admin();
-$$;\n
+$$;

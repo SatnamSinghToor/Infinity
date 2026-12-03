@@ -9,4 +9,4 @@ create table if not exists public.festival_page_artwork (
 );
 alter table public.festival_page_artwork enable row level security;
 drop policy if exists "public read festival_page_artwork" on public.festival_page_artwork;
-create policy "public read festival_page_artwork" on public.festival_page_artwork for select using (true);\n
+create policy "public read festival_page_artwork" on public.festival_page_artwork for select using (true);

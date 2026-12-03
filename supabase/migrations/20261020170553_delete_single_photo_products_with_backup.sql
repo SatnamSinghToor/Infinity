@@ -5,4 +5,4 @@ alter table public.deleted_products_backup_20261020 enable row level security;
 alter table public.deleted_order_items_backup_20261020 enable row level security;
 alter table public.deleted_cart_items_backup_20261020 enable row level security;
 update public.order_issues set product_id = null where product_id in (select id from public.deleted_products_backup_20261020);
-delete from public.products where id in (select id from public.deleted_products_backup_20261020);\n
+delete from public.products where id in (select id from public.deleted_products_backup_20261020);

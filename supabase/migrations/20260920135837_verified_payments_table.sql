@@ -11,4 +11,4 @@ create table if not exists public.verified_payments (
 );
 
 alter table public.verified_payments enable row level security;
-revoke all on public.verified_payments from anon, authenticated;\n
+revoke all on public.verified_payments from anon, authenticated;

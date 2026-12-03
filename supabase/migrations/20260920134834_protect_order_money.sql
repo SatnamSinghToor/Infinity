@@ -22,4 +22,4 @@ $$;
 drop trigger if exists trg_protect_order_money on public.orders;
 create trigger trg_protect_order_money
   before update on public.orders
-  for each row execute function public.protect_order_money();\n
+  for each row execute function public.protect_order_money();

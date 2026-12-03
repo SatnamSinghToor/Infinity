@@ -20,4 +20,4 @@ create policy support_messages_mark_read on public.support_messages
   with check ((thread_id = (select auth.uid()) and sender_id <> (select auth.uid())) or public.is_admin());
 revoke update on public.support_messages from authenticated;
 grant update (read_at) on public.support_messages to authenticated;
-alter publication supabase_realtime add table public.support_messages;\n
+alter publication supabase_realtime add table public.support_messages;

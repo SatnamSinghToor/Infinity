@@ -62,4 +62,4 @@ begin
   coupon_id := c.id; discount_percent := c.discount_percent; max_discount := c.max_discount;
   return next;
 end;
-$$;\n
+$$;

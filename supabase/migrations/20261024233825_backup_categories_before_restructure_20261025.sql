@@ -8,4 +8,4 @@ alter table public.home_section_categories_backup_20261025 enable row level secu
 
 revoke all on table public.categories_backup_20261025 from public, anon, authenticated;
 revoke all on table public.products_category_backup_20261025 from public, anon, authenticated;
-revoke all on table public.home_section_categories_backup_20261025 from public, anon, authenticated;\n
+revoke all on table public.home_section_categories_backup_20261025 from public, anon, authenticated;
