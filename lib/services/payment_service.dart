@@ -48,15 +48,26 @@ class PaymentService {
       }
     }
 
-    // Safety timeout: if no event fires within 5 minutes, clean up.
-    // (User may have closed the checkout sheet without completing/abandoning.)
-    final timeout = Timer(const Duration(minutes: 5), () {
-      if (!completer.isCompleted) {
-        completer.complete(
-          const RazorpayPaymentResult.failure('Payment timed out.'),
-        );
-        cleanup();
-      }
+    // Every path ends here, and only the first one counts: the SDK's
+    // callbacks, the timeout and the verify round-trip can race, and a
+    // second complete() on a Completer throws — out of an SDK callback,
+    // where nothing catches it.
+    void finish(RazorpayPaymentResult result) {
+      if (!completer.isCompleted) completer.complete(result);
+      cleanup();
+    }
+
+    // Safety timeout: if no event fires within 15 minutes, give up.
+    // (The user may have closed the checkout sheet without completing or
+    // abandoning.) It used to be 5, which is shorter than a slow bank OTP
+    // flow — the money was captured while the app said "timed out". A
+    // capture that lands after this still gets recorded by the webhook
+    // and picked up by claim-razorpay-payment on the next attempt.
+    final timeout = Timer(const Duration(minutes: 15), () {
+      finish(const RazorpayPaymentResult.failure(
+        'Payment timed out. If money was taken, it will be matched to '
+        'your next attempt.',
+      ));
     });
 
     razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, (
@@ -76,24 +87,18 @@ class PaymentService {
             ? verifyResponse.data['valid'] == true
             : false;
         if (valid) {
-          completer.complete(
-            RazorpayPaymentResult.success(response.paymentId),
-          );
+          finish(RazorpayPaymentResult.success(response.paymentId));
         } else {
-          completer.complete(
-            const RazorpayPaymentResult.failure(
-              'Payment could not be verified. Please try again.',
-            ),
-          );
+          finish(const RazorpayPaymentResult.failure(
+            'Payment could not be verified. Please try again.',
+          ));
         }
       } catch (_) {
-        completer.complete(
-          const RazorpayPaymentResult.failure(
-            'Payment could not be verified. Please try again.',
-          ),
-        );
-      } finally {
-        cleanup();
+        // Verification could not run (offline, function down). The webhook
+        // still records the capture server-side; the next attempt claims it.
+        finish(const RazorpayPaymentResult.failure(
+          'Payment could not be verified. Please try again.',
+        ));
       }
     });
 
@@ -119,9 +124,8 @@ class PaymentService {
           final claimedId = claim.data is Map
               ? claim.data['payment_id'] as String?
               : null;
-          if (paid && claimedId != null && !completer.isCompleted) {
-            completer.complete(RazorpayPaymentResult.success(claimedId));
-            cleanup();
+          if (paid && claimedId != null) {
+            finish(RazorpayPaymentResult.success(claimedId));
             return;
           }
         } catch (_) {
@@ -129,22 +133,16 @@ class PaymentService {
           // event stands as-is rather than being swallowed.
         }
       }
-      if (!completer.isCompleted) {
-        completer.complete(RazorpayPaymentResult.failure(message));
-      }
-      cleanup();
+      finish(RazorpayPaymentResult.failure(message));
     });
 
     razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, (
       ExternalWalletResponse response,
     ) {
       timeout.cancel();
-      completer.complete(
-        const RazorpayPaymentResult.failure(
-          'External wallet payments are not supported yet.',
-        ),
-      );
-      cleanup();
+      finish(const RazorpayPaymentResult.failure(
+        'External wallet payments are not supported yet.',
+      ));
     });
 
     () async {
@@ -177,18 +175,14 @@ class PaymentService {
       } on FunctionException catch (e) {
         timeout.cancel();
         final message = e.details is Map ? e.details['error'] as String? : null;
-        completer.complete(
-          RazorpayPaymentResult.failure(
-            message ?? 'Could not start the payment.',
-          ),
-        );
-        cleanup();
+        finish(RazorpayPaymentResult.failure(
+          message ?? 'Could not start the payment.',
+        ));
       } catch (_) {
         timeout.cancel();
-        completer.complete(
-          const RazorpayPaymentResult.failure('Could not start the payment.'),
-        );
-        cleanup();
+        finish(const RazorpayPaymentResult.failure(
+          'Could not start the payment.',
+        ));
       }
     }();
 
