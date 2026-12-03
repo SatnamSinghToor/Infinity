@@ -66,6 +66,12 @@ The versioned database chain under `supabase/migrations/` contains the historica
 
 The Flutter app initializes Supabase from the public URL and anon key in `lib/services/supabase_service.dart`; both can be overridden at build time with `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...`, and Google sign-in takes `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`. The signed-in session is kept in the platform keystore through `flutter_secure_storage` (`lib/services/session_store.dart`), not in shared preferences. Delivery pricing (free threshold, base fee, per-store) is read from the `platform_config` table by the database, the Razorpay order function and the app alike — see `DATABASE.md`. Privileged credentials (for example, Razorpay, Firebase service-account, and AI provider keys) belong in Supabase function secrets, never in the mobile app. Other flows also depend on project configuration such as RLS policies, Realtime publication membership, Storage buckets, Firebase messaging, and payment-provider setup.
 
+## Releases
+
+`.github/workflows/release.yml` builds every target and publishes them as one GitHub Release: Android APK and App Bundle, an unsigned iOS IPA, a portable Windows x64 zip and the web bundle. Start it either by pushing a tag (`git tag v1.0.1 && git push origin v1.0.1`) or from **Actions → Release → Run workflow** with a version number; the tag is created for you in that case. Each file is named `infinity-<version>-<platform>.*` and stamped with the run number as its build number.
+
+Signing: Android uses the release keystore when the `ANDROID_KEYSTORE_BASE64` / `ANDROID_STORE_PASSWORD` / `ANDROID_KEY_PASSWORD` / `ANDROID_KEY_ALIAS` secrets are set, otherwise the build is debug-signed and the release notes say so. iOS is built with `--no-codesign` (re-sign with Xcode, AltStore or an MDM; TestFlight needs an Apple certificate the repository does not hold). Windows is not code-signed.
+
 ## Repository map
 
 | Path | Responsibility |
