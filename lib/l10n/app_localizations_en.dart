@@ -3707,6 +3707,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sellerMoreLogout => 'Log Out';
 
   @override
+  String get sellerMoreInsights => 'Insights';
+
+  @override
+  String get sellerMoreInsightsSub => 'Sales, top products, busy hours';
+
+  @override
+  String get sellerMorePromotions => 'Promotions';
+
+  @override
+  String get sellerMorePromotionsSub => 'Coupons and offers on your store';
+
+  @override
+  String get sellerMoreLogoutConfirmTitle => 'Log out?';
+
+  @override
+  String get sellerMoreLogoutConfirmMessage => 'You can sign back in any time with your phone number or email.';
+
+  @override
+  String get sellerMoreLogoutFailed => 'Couldn\'t log out. Try again.';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
   String get sellerBusinessTitle => 'Business Details';
 
   @override

@@ -511,3 +511,4 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
       ),
     );
   }
+}

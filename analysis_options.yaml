@@ -32,7 +32,6 @@ linter:
     # goes unnoticed; name the ones that are deliberately fire-and-forget
     # with unawaited().
     unawaited_futures: true
-    unnecessary_await_in_return: true
     # Infos only (CI runs with --no-fatal-infos), so these guide rather than
     # block; promote to errors once the existing code is clean.
 

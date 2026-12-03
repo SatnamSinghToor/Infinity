@@ -6664,6 +6664,54 @@ abstract class AppLocalizations {
   /// **'Log Out'**
   String get sellerMoreLogout;
 
+  /// Seller more: the insights tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get sellerMoreInsights;
+
+  /// Seller more: subtitle under the insights tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, top products, busy hours'**
+  String get sellerMoreInsightsSub;
+
+  /// Seller more: the promotions tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotions'**
+  String get sellerMorePromotions;
+
+  /// Seller more: subtitle under the promotions tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupons and offers on your store'**
+  String get sellerMorePromotionsSub;
+
+  /// Seller more: title of the log-out confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get sellerMoreLogoutConfirmTitle;
+
+  /// Seller more: body of the log-out confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign back in any time with your phone number or email.'**
+  String get sellerMoreLogoutConfirmMessage;
+
+  /// Seller more: one-line notice when signing out fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn't log out. Try again.'**
+  String get sellerMoreLogoutFailed;
+
+  /// Shared: the dismiss button on confirmation dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
   /// Seller business details: the app bar title.
   ///
   /// In en, this message translates to:
