@@ -1,8 +1,12 @@
-﻿import 'package:flutter/material.dart';
-import 'package:infinity/l10n/app_localizations.dart';
+/// Author: Satnam Singh Toor
+/// File: Address Form Screen - Add or edit delivery address with GPS and map picker.
+/// Created: 03 Dec 2026, 10:52 AM IST
+
+import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:latlong2/latlong.dart' as ll;
 import 'package:provider/provider.dart';
 
@@ -13,15 +17,9 @@ import '../services/geocoding_service.dart';
 import '../utils/constants.dart';
 import '../utils/tokens.dart';
 import '../widgets/gradient_app_bar.dart';
-import 'seller/store_location_picker_screen.dart';
 import '../widgets/pressable.dart';
+import 'seller/store_location_picker_screen.dart';
 
-/// Add or edit a delivery address. Three ways to fill it in, mix as you like:
-///  * type it,
-///  * "Use current location" (GPS, then the address is looked up),
-///  * "Choose on map" (search or drag the pin).
-/// Signed-in users save it to their account; guests keep it on the phone.
-/// Pops with `true` once saved.
 class AddressFormScreen extends StatefulWidget {
   final Address? existing;
 
@@ -44,8 +42,6 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
 
   bool get _isEditing => widget.existing != null;
 
-  /// The label is stored as a code ('Home', 'Work', …) so it never changes
-  /// language in the database; only what the customer reads is translated.
   static String _labelText(AppLocalizations l10n, String code) {
     switch (code) {
       case 'Home':
@@ -81,9 +77,12 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
+      ..showSnackBar(
+        SnackBar(
           content: Text(message, maxLines: 1, overflow: TextOverflow.ellipsis),
-          action: action));
+          action: action,
+        ),
+      );
   }
 
   Future<void> _useCurrentLocation() async {
@@ -92,10 +91,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     setState(() => _isLocating = true);
     try {
       final position = await DeviceLocationService.current();
-      final place = await GeocodingService.reverse(
-        position.latitude,
-        position.longitude,
-      );
+      final place = await GeocodingService.reverse(position.latitude, position.longitude);
       if (!mounted) return;
       setState(() {
         _lat = position.latitude;
@@ -111,10 +107,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
       _toast(
         e.message,
         action: e.canOpenSettings
-            ? SnackBarAction(
-                label: l10n.addressSettings,
-                onPressed: Geolocator.openAppSettings,
-              )
+            ? SnackBarAction(label: l10n.addressSettings, onPressed: Geolocator.openAppSettings)
             : null,
       );
     } finally {
@@ -123,16 +116,16 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
   }
 
   Future<void> _chooseOnMap() async {
+    final l10n = AppLocalizations.of(context);
     final result = await Navigator.push<StoreLocationResult>(
       context,
       MaterialPageRoute(
         builder: (_) => StoreLocationPickerScreen(
-          initial:
-              (_lat != null && _lng != null) ? ll.LatLng(_lat!, _lng!) : null,
+          initial: (_lat != null && _lng != null) ? ll.LatLng(_lat!, _lng!) : null,
           initialQuery: _addressController.text.trim(),
-          title: AppLocalizations.of(context).addressPickTitle,
-          searchHint: AppLocalizations.of(context).addressPickHint,
-          confirmLabel: AppLocalizations.of(context).addressConfirmLocation,
+          title: l10n.addressPickTitle,
+          searchHint: l10n.addressPickHint,
+          confirmLabel: l10n.addressConfirmLocation,
         ),
       ),
     );
@@ -161,12 +154,9 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
         fullAddress: text,
         lat: _lat,
         lng: _lng,
-        // A new address becomes the one orders go to.
         isDefault: widget.existing?.isDefault ?? true,
       );
-      ok = _isEditing
-          ? await auth.updateAddress(address.id, address)
-          : await auth.addAddress(address);
+      ok = _isEditing ? await auth.updateAddress(address.id, address) : await auth.addAddress(address);
     }
     if (!mounted) return;
     setState(() => _isSaving = false);
@@ -175,6 +165,73 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     } else {
       _toast(AppLocalizations.of(context).addressSaveFailed);
     }
+  }
+
+  Widget _actionButton({required String label, required VoidCallback onTap, IconData? icon, bool busy = false}) {
+    return Pressable(
+      child: OutlinedButton(
+        onPressed: busy ? null : onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppConstants.primaryColor,
+          side: const BorderSide(color: AppConstants.primaryColor),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (busy)
+              const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+            else
+              Icon(icon, size: 18),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _pinBanner(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppConstants.successColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          const Icon(Iconsax.location_tick, size: 18, color: AppConstants.successColor),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.addressMapSet('${_lat!.toStringAsFixed(4)}, ${_lng!.toStringAsFixed(4)}'),
+              style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: AppConstants.successColor),
+            ),
+          ),
+          Pressable(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() {
+                _lat = null;
+                _lng = null;
+              }),
+              child: const Padding(
+                padding: EdgeInsets.all(12),
+                child: Icon(Iconsax.close_circle_copy, size: 18),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -186,10 +243,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     return Scaffold(
       backgroundColor: AppConstants.backgroundColor,
       appBar: GradientAppBar(
-        title: Text(
-            _isEditing ? l10n.addressFormEditTitle : l10n.addressFormAddTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis),
+        title: Text(_isEditing ? l10n.addressFormEditTitle : l10n.addressFormAddTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -210,69 +264,19 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _actionButton(
-                      icon: Iconsax.location,
-                      label: l10n.addressChooseMap,
-                      onTap: _chooseOnMap,
-                    ),
+                    child: _actionButton(icon: Iconsax.location, label: l10n.addressChooseMap, onTap: _chooseOnMap),
                   ),
                 ],
               ),
               if (hasPin) ...[
                 const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppConstants.successColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Iconsax.location_tick,
-                        size: 18,
-                        color: AppConstants.successColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.addressMapSet('${_lat!.toStringAsFixed(4)}, '
-                              '${_lng!.toStringAsFixed(4)}'),
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppConstants.successColor,
-                          ),
-                        ),
-                      ),
-                      Pressable(
-                          child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() {
-                          _lat = null;
-                          _lng = null;
-                        }),
-                        child: const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Icon(Iconsax.close_circle_copy, size: 18),
-                        ),
-                      )),
-                    ],
-                  ),
-                ),
+                _pinBanner(l10n),
               ],
               const SizedBox(height: 16),
               if (loggedIn) ...[
                 Text(
                   l10n.addressSaveAs,
-                  style: GoogleFonts.poppins(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey[700],
-                  ),
+                  style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.grey[700]),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -280,11 +284,9 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                   children: [
                     for (final label in _labels)
                       ChoiceChip(
-                        label: Text(_labelText(l10n, label),
-                            maxLines: 1, overflow: TextOverflow.ellipsis),
+                        label: Text(_labelText(l10n, label), maxLines: 1, overflow: TextOverflow.ellipsis),
                         selected: _label == label,
-                        selectedColor:
-                            AppConstants.primaryColor.withOpacity(0.15),
+                        selectedColor: AppConstants.primaryColor.withOpacity(0.15),
                         onSelected: (_) => setState(() => _label = label),
                       ),
                   ],
@@ -302,32 +304,19 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                   alignLabelWithHint: true,
                   border: const OutlineInputBorder(),
                 ),
-                validator: (value) => (value ?? '').trim().length < 8
-                    ? l10n.addressFullError
-                    : null,
+                validator: (value) => (value ?? '').trim().length < 8 ? l10n.addressFullError : null,
               ),
               const SizedBox(height: 24),
               SizedBox(
                 height: AppControl.lg,
                 child: Pressable(
-                    child: ElevatedButton(
-                  onPressed: _isSaving ? null : _save,
-                  child: _isSaving
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          _isEditing
-                              ? l10n.addressSaveChanges
-                              : l10n.addressSaveAddress,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis),
-                )),
+                  child: ElevatedButton(
+                    onPressed: _isSaving ? null : _save,
+                    child: _isSaving
+                        ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : Text(_isEditing ? l10n.addressSaveChanges : l10n.addressSaveAddress, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
               ),
             ],
           ),
@@ -335,48 +324,4 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
       ),
     );
   }
-
-  Widget _actionButton({
-    required String label,
-    required VoidCallback onTap,
-    IconData? icon,
-    bool busy = false,
-  }) {
-    return Pressable(
-        child: OutlinedButton(
-      onPressed: busy ? null : onTap,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppConstants.primaryColor,
-        side: const BorderSide(color: AppConstants.primaryColor),
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (busy)
-            const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else
-            Icon(icon, size: 18),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.poppins(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ));
-  }
 }
-
