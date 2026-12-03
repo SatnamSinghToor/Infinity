@@ -1,25 +1,24 @@
-﻿import 'package:flutter/material.dart';
+/// Author: Satnam Singh Toor
+/// File: Business Details Screen - Seller payout, compliance and business details in 3-step wizard.
+/// Created: 03 Dec 2026, 10:27 AM IST
+
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:infinity/l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
-import '../../utils/tokens.dart';
-import '../../widgets/gradient_app_bar.dart';
-import 'package:provider/provider.dart';
-import '../../widgets/role_common.dart';
-import '../../utils/safe_state.dart';
 import '../../utils/indian_ids.dart';
+import '../../utils/safe_state.dart';
+import '../../utils/tokens.dart';
 import '../../widgets/form_section.dart';
+import '../../widgets/gradient_app_bar.dart';
 import '../../widgets/pressable.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
+import '../../widgets/role_common.dart';
 
-/// Collects the payout/compliance details `sellers` has columns for
-/// (PAN, GST, FSSAI, bank account, UPI) but the onboarding flow
-/// (`AuthProvider.becomeSeller`) never asked for — it only captured
-/// business/owner name. Never writes `status`/`rejection_reason`: those
-/// are review-controlled columns guarded by a DB trigger.
 class BusinessDetailsScreen extends StatefulWidget {
   const BusinessDetailsScreen({super.key});
 
@@ -29,9 +28,6 @@ class BusinessDetailsScreen extends StatefulWidget {
 
 class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
   bool _isLoading = true;
-
-  /// Whether the last load failed: said out loud, with a way to try
-  /// again, instead of passing off a failed request as empty.
   bool _loadFailed = false;
   bool _isSaving = false;
 
@@ -48,8 +44,15 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
   String? _status;
   String? _rejectionReason;
 
-  /// What is wrong with each field after the last save, by field.
   final Map<String, String> _errors = {};
+
+  int _step = 0;
+  static const _stepCount = 3;
+  static const _stepKeys = [
+    {'name', 'owner', 'address'},
+    {'pan', 'gst', 'fssai'},
+    {'bank', 'ifsc', 'upi'},
+  ];
 
   @override
   void initState() {
@@ -78,11 +81,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
       _loadFailed = false;
     });
     try {
-      final rows = await SupabaseService.client
-          .from('sellers')
-          .select()
-          .eq('id', uid)
-          .limit(1);
+      final rows = await SupabaseService.client.from('sellers').select().eq('id', uid).limit(1);
       if (rows.isNotEmpty) {
         final s = rows.first;
         _businessNameController.text = s['business_name'] as String? ?? '';
@@ -103,23 +102,11 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     if (mounted) setState(() => _isLoading = false);
   }
 
-  /// Which step (0 business, 1 compliance, 2 payout) the seller is on. One
-  /// short page at a time instead of nine fields in one scroll.
-  int _step = 0;
-  static const _stepCount = 3;
-  static const _stepKeys = [
-    {'name', 'owner', 'address'},
-    {'pan', 'gst', 'fssai'},
-    {'bank', 'ifsc', 'upi'},
-  ];
-
   int _stepOf(String key) => _stepKeys.indexWhere((keys) => keys.contains(key));
 
   void _next() {
     FocusScope.of(context).unfocus();
-    if (!_validate(AppLocalizations.of(context), only: _stepKeys[_step])) {
-      return;
-    }
+    if (!_validate(AppLocalizations.of(context), only: _stepKeys[_step])) return;
     safeSetState(() => _step++);
   }
 
@@ -131,9 +118,6 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     });
   }
 
-  /// Checks every field against its format and says, under the field, what
-  /// is wrong. Optional fields are only checked when they are filled in.
-  /// With [only], just those fields are checked and shown.
   bool _validate(AppLocalizations l10n, {Set<String>? only}) {
     String? check(
       TextEditingController c,
@@ -147,40 +131,32 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     }
 
     final errors = <String, String?>{
-      'name': _businessNameController.text.trim().isEmpty
-          ? l10n.sellerBusinessErrName
-          : null,
+      'name': _businessNameController.text.trim().isEmpty ? l10n.sellerBusinessErrName : null,
       'pan': check(_panController, IndianIds.isPan, l10n.sellerBusinessErrPan),
       'gst': check(_gstController, IndianIds.isGst, l10n.sellerBusinessErrGst),
-      'fssai': check(
-          _fssaiController, IndianIds.isFssai, l10n.sellerBusinessErrFssai),
-      'bank': check(_bankAccountController, IndianIds.isBankAccount,
-          l10n.sellerBusinessErrBank),
-      'ifsc':
-          check(_ifscController, IndianIds.isIfsc, l10n.sellerBusinessErrIfsc),
+      'fssai': check(_fssaiController, IndianIds.isFssai, l10n.sellerBusinessErrFssai),
+      'bank': check(_bankAccountController, IndianIds.isBankAccount, l10n.sellerBusinessErrBank),
+      'ifsc': check(_ifscController, IndianIds.isIfsc, l10n.sellerBusinessErrIfsc),
       'upi': check(_upiController, IndianIds.isUpi, l10n.sellerBusinessErrUpi),
     };
-    // A bank account needs its IFSC, and the other way round.
+
     if (errors['bank'] == null &&
         errors['ifsc'] == null &&
-        (_bankAccountController.text.trim().isEmpty !=
-            _ifscController.text.trim().isEmpty)) {
+        (_bankAccountController.text.trim().isEmpty != _ifscController.text.trim().isEmpty)) {
       if (_ifscController.text.trim().isEmpty) {
         errors['ifsc'] = l10n.sellerBusinessErrIfscNeeded;
       } else {
         errors['bank'] = l10n.sellerBusinessErrBankNeeded;
       }
     }
+
     safeSetState(() {
       _errors
         ..clear()
         ..addAll({
           for (final e in errors.entries)
-            if (e.value != null && (only == null || only.contains(e.key)))
-              e.key: e.value!,
+            if (e.value != null && (only == null || only.contains(e.key))) e.key: e.value!,
         });
-      // Saving from the last step with a mistake on an earlier one: take the
-      // seller back to where it is, or they'd never see the message.
       if (only == null && _errors.isNotEmpty) {
         _step = _errors.keys.map(_stepOf).reduce((a, b) => a < b ? a : b);
       }
@@ -212,17 +188,13 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
       }).eq('id', uid);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(l10n.sellerBusinessSaved,
-                  maxLines: 1, overflow: TextOverflow.ellipsis)),
+          SnackBar(content: Text(l10n.sellerBusinessSaved, maxLines: 1, overflow: TextOverflow.ellipsis)),
         );
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(l10n.sellerBusinessSaveFailed,
-                  maxLines: 1, overflow: TextOverflow.ellipsis)),
+          SnackBar(content: Text(l10n.sellerBusinessSaveFailed, maxLines: 1, overflow: TextOverflow.ellipsis)),
         );
       }
     } finally {
@@ -264,11 +236,9 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     );
   }
 
-  /// What the review status means for the seller, in one line.
   Widget _statusBanner(AppLocalizations l10n) {
     final status = (_status ?? '').toUpperCase();
-    final (Color color, IconData icon, String title, String body) =
-        switch (status) {
+    final (Color color, IconData icon, String title, String body) = switch (status) {
       'APPROVED' => (
           AppConstants.successColor,
           Iconsax.verify,
@@ -279,9 +249,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
           AppConstants.dangerColor,
           Iconsax.close_circle,
           l10n.sellerBusinessRejectedTitle,
-          (_rejectionReason ?? '').trim().isEmpty
-              ? l10n.sellerBusinessRejectedBody
-              : _rejectionReason!.trim(),
+          (_rejectionReason ?? '').trim().isEmpty ? l10n.sellerBusinessRejectedBody : _rejectionReason!.trim(),
         ),
       _ => (
           Colors.orange,
@@ -307,21 +275,11 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
-                ),
+                Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: color)),
                 const SizedBox(height: 2),
                 Text(
                   body,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    height: 1.35,
-                    color: AppConstants.textSecondaryColor,
-                  ),
+                  style: const TextStyle(fontSize: 12.5, height: 1.35, color: AppConstants.textSecondaryColor),
                 ),
               ],
             ),
@@ -331,7 +289,6 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     );
   }
 
-  /// The fields of step [i], as one card.
   Widget _stepSection(int i, AppLocalizations l10n) {
     switch (i) {
       case 0:
@@ -340,13 +297,11 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
           title: l10n.sellerBusinessSectionBusiness,
           subtitle: l10n.sellerBusinessSectionBusinessBody,
           children: [
-            _field(
-                'name', l10n.sellerBusinessNameLabel, _businessNameController,
+            _field('name', l10n.sellerBusinessNameLabel, _businessNameController,
                 icon: Iconsax.building, caps: TextCapitalization.words),
             _field('owner', l10n.sellerBusinessOwnerLabel, _ownerNameController,
                 icon: Iconsax.user, caps: TextCapitalization.words),
-            _field(
-                'address', l10n.sellerBusinessAddressLabel, _addressController,
+            _field('address', l10n.sellerBusinessAddressLabel, _addressController,
                 icon: Iconsax.location, caps: TextCapitalization.sentences),
           ],
         );
@@ -401,7 +356,6 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     }
   }
 
-  /// "Step 2 of 3", the step's name, and a three-part bar filled up to here.
   Widget _progress(AppLocalizations l10n) {
     final names = [
       l10n.sellerBusinessSectionBusiness,
@@ -417,11 +371,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
             children: [
               Text(
                 l10n.sellerBusinessStepOf(_step + 1, _stepCount),
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppConstants.primaryColor,
-                ),
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppConstants.primaryColor),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -429,10 +379,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                   '· ${names[_step]}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: AppConstants.textSecondaryColor,
-                  ),
+                  style: const TextStyle(fontSize: 12.5, color: AppConstants.textSecondaryColor),
                 ),
               ),
             ],
@@ -446,9 +393,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                     duration: const Duration(milliseconds: 250),
                     height: 5,
                     decoration: BoxDecoration(
-                      color: i <= _step
-                          ? AppConstants.primaryColor
-                          : const Color(0xFFEFEFEF),
+                      color: i <= _step ? AppConstants.primaryColor : const Color(0xFFEFEFEF),
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -475,11 +420,11 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                 child: SizedBox(
                   height: AppControl.lg,
                   child: Pressable(
-                      child: OutlinedButton(
-                    onPressed: _isSaving ? null : _back,
-                    child: Text(l10n.sellerBusinessBack,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                  )),
+                    child: OutlinedButton(
+                      onPressed: _isSaving ? null : _back,
+                      child: Text(l10n.sellerBusinessBack, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -489,29 +434,23 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
               child: SizedBox(
                 height: AppControl.lg,
                 child: Pressable(
-                    child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppConstants.primaryColor,
-                  ),
-                  onPressed: _isSaving ? null : (last ? _save : _next),
-                  child: _isSaving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: AppConstants.primaryColor),
+                    onPressed: _isSaving ? null : (last ? _save : _next),
+                    child: _isSaving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : Text(
+                            last ? l10n.sellerBusinessSave : l10n.sellerBusinessNext,
+                            style: const TextStyle(color: Colors.white),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        )
-                      : Text(
-                          last
-                              ? l10n.sellerBusinessSave
-                              : l10n.sellerBusinessNext,
-                          style: const TextStyle(color: Colors.white),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                )),
+                  ),
+                ),
               ),
             ),
           ],
@@ -523,8 +462,6 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // The phone's back gesture steps back through the wizard before it
-    // leaves the screen.
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
@@ -533,8 +470,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
       child: Scaffold(
         backgroundColor: AppConstants.backgroundColor,
         appBar: GradientAppBar(
-          title: Text(l10n.sellerBusinessTitle,
-              maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: Text(l10n.sellerBusinessTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
           centerTitle: true,
         ),
         body: RoleBody(
@@ -556,10 +492,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                       transitionBuilder: (child, animation) => FadeTransition(
                         opacity: animation,
                         child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0.06, 0),
-                            end: Offset.zero,
-                          ).animate(animation),
+                          position: Tween<Offset>(begin: const Offset(0.06, 0), end: Offset.zero).animate(animation),
                           child: child,
                         ),
                       ),
@@ -578,5 +511,3 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
       ),
     );
   }
-}
-
