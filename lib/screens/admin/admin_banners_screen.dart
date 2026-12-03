@@ -1,4 +1,4 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
 import 'package:infinity/l10n/app_localizations.dart';
 import '../../widgets/app_network_image.dart';
 

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'app_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';

@@ -1,4 +1,4 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'package:infinity/models/festival.dart';
 import 'package:infinity/models/product.dart';

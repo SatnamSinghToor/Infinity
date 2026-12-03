@@ -1,4 +1,4 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'package:infinity/models/cart_item.dart';
 import 'package:infinity/models/product.dart';

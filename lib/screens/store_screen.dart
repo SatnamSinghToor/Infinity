@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:infinity/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../widgets/app_network_image.dart';
