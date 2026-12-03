@@ -98,31 +98,43 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> {
     try {
       final client = SupabaseService.client;
       final results = await Future.wait([
-        client.from('sellers').select(
-            'id, business_name, owner_name, email, phone, business_address, '
-            'pan_number, gst_number, fssai_number, upi_id, bank_ifsc, '
-            'commission_percent, status, rejection_reason, created_at'),
-        client.from('seller_documents').select(
-            'id, seller_id, doc_type, file_url, status, rejection_reason'),
-        client.from('delivery_partners').select(
-            'id, full_name, email, phone, city, address, vehicle_type, '
-            'vehicle_number, licence_number, upi_id, emergency_contact_name, '
-            'emergency_contact_phone, status, rejection_reason, created_at'),
-        client.from('delivery_partner_documents').select(
-            'id, partner_id, doc_type, file_url, status, rejection_reason'),
+        client
+            .from('sellers')
+            .select(
+              'id, business_name, owner_name, email, phone, business_address, '
+              'pan_number, gst_number, fssai_number, upi_id, bank_ifsc, '
+              'commission_percent, status, rejection_reason, created_at',
+            ),
+        client
+            .from('seller_documents')
+            .select(
+              'id, seller_id, doc_type, file_url, status, rejection_reason',
+            ),
+        client
+            .from('delivery_partners')
+            .select(
+              'id, full_name, email, phone, city, address, vehicle_type, '
+              'vehicle_number, licence_number, upi_id, emergency_contact_name, '
+              'emergency_contact_phone, status, rejection_reason, created_at',
+            ),
+        client
+            .from('delivery_partner_documents')
+            .select(
+              'id, partner_id, doc_type, file_url, status, rejection_reason',
+            ),
       ]);
 
       List<_Doc> docsFor(List<dynamic> rows, String ownerColumn, String id) => [
-            for (final r in rows)
-              if (r[ownerColumn] == id)
-                _Doc(
-                  id: r['id'] as String,
-                  type: (r['doc_type'] ?? '').toString(),
-                  path: (r['file_url'] ?? '').toString(),
-                  status: (r['status'] ?? 'PENDING').toString(),
-                  rejectionReason: r['rejection_reason'] as String?,
-                ),
-          ];
+        for (final r in rows)
+          if (r[ownerColumn] == id)
+            _Doc(
+              id: r['id'] as String,
+              type: (r['doc_type'] ?? '').toString(),
+              path: (r['file_url'] ?? '').toString(),
+              status: (r['status'] ?? 'PENDING').toString(),
+              rejectionReason: r['rejection_reason'] as String?,
+            ),
+      ];
       String text(dynamic v) => (v ?? '').toString().trim();
 
       final sellers = <_Applicant>[
@@ -160,16 +172,18 @@ class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> {
             secondaryName: null,
             phone: text(r['phone']),
             email: text(r['email']),
-            place: [text(r['city']), text(r['address'])]
-                .where((s) => s.isNotEmpty)
-                .join(', '),
+            place: [
+              text(r['city']),
+              text(r['address']),
+            ].where((s) => s.isNotEmpty).join(', '),
             status: text(r['status']),
             rejectionReason: r['rejection_reason'] as String?,
             createdAt: DateTime.tryParse(text(r['created_at']))?.toLocal(),
             details: {
-              'Vehicle': [text(r['vehicle_type']), text(r['vehicle_number'])]
-                  .where((s) => s.isNotEmpty)
-                  .join(' · '),
+              'Vehicle': [
+                text(r['vehicle_type']),
+                text(r['vehicle_number']),
+              ].where((s) => s.isNotEmpty).join(' · '),
               'Licence': text(r['licence_number']),
               'UPI': text(r['upi_id']),
               'Emergency': [
@@ -364,8 +378,7 @@ String _statusLabel(AppLocalizations l10n, String status) {
 String _docLabel(String type) =>
     RoleStatusChip.titled(type.toLowerCase().replaceAll('_', ' '));
 
-String _date(DateTime? d) =>
-    d == null ? '' : '${d.day}/${d.month}/${d.year}';
+String _date(DateTime? d) => d == null ? '' : '${d.day}/${d.month}/${d.year}';
 
 class _TabButton extends StatelessWidget {
   final String label;
@@ -412,8 +425,10 @@ class _TabButton extends StatelessWidget {
               if (count > 0) ...[
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: selected
                         ? Colors.white.withValues(alpha: 0.22)
@@ -462,9 +477,7 @@ class _FilterChip extends StatelessWidget {
               ? tokens.primary.withValues(alpha: 0.12)
               : tokens.card,
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(
-            color: selected ? tokens.primary : tokens.border,
-          ),
+          border: Border.all(color: selected ? tokens.primary : tokens.border),
         ),
         child: Text(
           label,
@@ -533,8 +546,9 @@ class _ApplicantCard extends StatelessWidget {
                     ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        AppType.caption.copyWith(color: tokens.textSecondary),
+                    style: AppType.caption.copyWith(
+                      color: tokens.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Row(
@@ -547,19 +561,23 @@ class _ApplicantCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           l10n.adminApprovalsDocsVerified(
-                              a.verifiedDocs, a.docs.length),
+                            a.verifiedDocs,
+                            a.docs.length,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppType.caption
-                              .copyWith(color: tokens.textSecondary),
+                          style: AppType.caption.copyWith(
+                            color: tokens.textSecondary,
+                          ),
                         ),
                       ),
                       Text(
                         _date(a.createdAt),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppType.caption
-                            .copyWith(color: tokens.textSecondary),
+                        style: AppType.caption.copyWith(
+                          color: tokens.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -641,11 +659,7 @@ class _ApplicantDetailScreenState extends State<_ApplicantDetailScreen> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-              child: Text(
-                action,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(action, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
         ],
@@ -660,23 +674,28 @@ class _ApplicantDetailScreenState extends State<_ApplicantDetailScreen> {
     safeSetState(() => _busy = true);
     try {
       final client = SupabaseService.client;
-      await client.from(_table).update({
-        'status': status,
-        'rejection_reason': reason,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }).eq('id', _a.id);
+      await client
+          .from(_table)
+          .update({
+            'status': status,
+            'rejection_reason': reason,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', _a.id);
       if (_a.isSeller && (status == 'APPROVED' || status == 'SUSPENDED')) {
         // A seller's store is only visible to customers while they are
         // approved; suspending them takes the store down with them.
         await client
             .from('stores')
-            .update({'is_approved': status == 'APPROVED'}).eq(
-                'owner_id', _a.id);
+            .update({'is_approved': status == 'APPROVED'})
+            .eq('owner_id', _a.id);
       }
       safeSetState(() => _a = _copyWith(status: status, reason: reason));
-      _toast(status == 'APPROVED'
-          ? l10n.adminApprovalsApprovedToast
-          : l10n.adminApprovalsUpdatedToast);
+      _toast(
+        status == 'APPROVED'
+            ? l10n.adminApprovalsApprovedToast
+            : l10n.adminApprovalsUpdatedToast,
+      );
     } catch (e) {
       debugPrint('approval update failed: $e');
       _toast(l10n.adminApprovalsUpdateFailed);
@@ -698,10 +717,10 @@ class _ApplicantDetailScreenState extends State<_ApplicantDetailScreen> {
     }
     safeSetState(() => _busy = true);
     try {
-      await SupabaseService.client.from(_docTable).update({
-        'status': status,
-        'rejection_reason': reason,
-      }).eq('id', doc.id);
+      await SupabaseService.client
+          .from(_docTable)
+          .update({'status': status, 'rejection_reason': reason})
+          .eq('id', doc.id);
       final docs = [
         for (final d in _a.docs)
           d.id == doc.id
@@ -826,8 +845,9 @@ class _ApplicantDetailScreenState extends State<_ApplicantDetailScreen> {
                         name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppType.title
-                            .copyWith(color: tokens.textPrimary),
+                        style: AppType.title.copyWith(
+                          color: tokens.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -899,8 +919,9 @@ class _ApplicantDetailScreenState extends State<_ApplicantDetailScreen> {
                             e.key,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppType.caption
-                                .copyWith(color: tokens.textSecondary),
+                            style: AppType.caption.copyWith(
+                              color: tokens.textSecondary,
+                            ),
                           ),
                         ),
                         Expanded(
@@ -933,8 +954,7 @@ class _ApplicantDetailScreenState extends State<_ApplicantDetailScreen> {
                 ),
               ),
               Text(
-                l10n.adminApprovalsDocsVerified(
-                    a.verifiedDocs, a.docs.length),
+                l10n.adminApprovalsDocsVerified(a.verifiedDocs, a.docs.length),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppType.caption.copyWith(color: tokens.textSecondary),
@@ -1075,8 +1095,9 @@ class _DocRow extends StatelessWidget {
                               : l10n.adminApprovalsTapToView,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppType.caption
-                              .copyWith(color: tokens.textSecondary),
+                          style: AppType.caption.copyWith(
+                            color: tokens.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -1132,37 +1153,37 @@ class _DecisionBar extends StatelessWidget {
     final closed = status == 'REJECTED' || status == 'SUSPENDED';
 
     Widget filled(String label, Color color, VoidCallback onTap) => Expanded(
-          child: Pressable(
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: color,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(0, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-              ),
-              onPressed: busy ? null : onTap,
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      child: Pressable(
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
           ),
-        );
+          onPressed: busy ? null : onTap,
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      ),
+    );
     Widget outlined(String label, Color color, VoidCallback onTap) => Expanded(
-          child: Pressable(
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: color,
-                side: BorderSide(color: color),
-                minimumSize: const Size(0, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-              ),
-              onPressed: busy ? null : onTap,
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      child: Pressable(
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: color,
+            side: BorderSide(color: color),
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
           ),
-        );
+          onPressed: busy ? null : onTap,
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
