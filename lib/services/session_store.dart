@@ -19,13 +19,14 @@ class SessionStore {
   SessionStore({
     FlutterSecureStorage? secure,
     Future<SharedPreferences> Function()? prefs,
-  })  : _secure = secure ??
-            const FlutterSecureStorage(
-              iOptions: IOSOptions(
-                accessibility: KeychainAccessibility.first_unlock_this_device,
-              ),
-            ),
-        _prefs = prefs ?? SharedPreferences.getInstance;
+  }) : _secure =
+           secure ??
+           const FlutterSecureStorage(
+             iOptions: IOSOptions(
+               accessibility: KeychainAccessibility.first_unlock_this_device,
+             ),
+           ),
+       _prefs = prefs ?? SharedPreferences.getInstance;
 
   static const key = 'supabase_session';
 

@@ -52,8 +52,7 @@ void main() {
     expect(await store.read(), isNull);
   });
 
-  test('round-trips through secure storage and never touches prefs',
-      () async {
+  test('round-trips through secure storage and never touches prefs', () async {
     await store.write('{"access_token":"a","refresh_token":"r"}');
     expect(await store.read(), '{"access_token":"a","refresh_token":"r"}');
     expect(secure.values, containsPair(SessionStore.key, contains('"r"')));

@@ -45,7 +45,8 @@ class DeliveryPricing {
     var perStore = true;
     for (final row in rows) {
       final key = row['key'];
-      final number = (row['numeric_value'] as num?)?.toDouble() ??
+      final number =
+          (row['numeric_value'] as num?)?.toDouble() ??
           double.tryParse('${row['value'] ?? ''}');
       switch (key) {
         case keyFreeThreshold:
