@@ -1,17 +1,22 @@
+/// Author: Satnam Singh Toor
+/// File: Seller Dashboard Screen - Seller home overview with stats, sales chart, products and orders.
+/// Created: 03 Dec 2026, 10:36 AM IST
+
 import 'package:flutter/material.dart';
-import 'package:infinity/l10n/app_localizations.dart';
-import '../../widgets/app_network_image.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:infinity/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
-import '../../widgets/notification_bell.dart';
 import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
-import '../../utils/tokens.dart';
-import '../../widgets/gradient_app_bar.dart';
 import '../../utils/format.dart';
 import '../../utils/safe_state.dart';
+import '../../utils/tokens.dart';
+import '../../widgets/app_network_image.dart';
+import '../../widgets/gradient_app_bar.dart';
+import '../../widgets/notification_bell.dart';
+import '../../widgets/pressable.dart';
 import '../../widgets/role_bottom_nav.dart';
 import '../../widgets/role_common.dart';
 import 'add_product_screen.dart';
@@ -20,12 +25,7 @@ import 'seller_orders_screen.dart';
 import 'seller_product_detail_screen.dart';
 import 'seller_products_screen.dart';
 import 'store_profile_screen.dart';
-import '../../widgets/pressable.dart';
 
-/// The seller's Home tab: a quick-glance overview (stats, alerts, quick
-/// actions, short previews of products/orders) plus a bottom nav to the
-/// full Products, Orders, and More screens. Deep product/order management
-/// lives in those dedicated screens now, not crammed into this one.
 class SellerDashboardScreen extends StatefulWidget {
   const SellerDashboardScreen({super.key});
 
@@ -43,13 +43,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
   String? _storeName;
   bool? _storeOpen;
   bool? _storeApproved;
-
-  /// Every order the store has had, newest first; the recent list shows
-  /// the first few and the chart the last week of them.
   int _orderCount = 0;
-
-  /// Whether the last load failed. Told apart from "nothing here", because a
-  /// seller on a weak connection must not be shown an empty shop.
   bool _loadFailed = false;
 
   @override
@@ -67,10 +61,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
     try {
       final products = await SupabaseService.client
           .from('products')
-          .select(
-            'id, name, price, stock, is_active, image_url, image_urls, '
-            'categories(name)',
-          )
+          .select('id, name, price, stock, is_active, image_url, image_urls, categories(name)')
           .eq('seller_id', userId)
           .order('created_at', ascending: false);
       final orders = await SupabaseService.client
@@ -85,15 +76,11 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
           .eq('owner_id', userId)
           .maybeSingle();
 
-      final productIds =
-          products.map((p) => p['id'] as String).toList(growable: false);
+      final productIds = products.map((p) => p['id'] as String).toList(growable: false);
       List<Map<String, dynamic>> reviews = [];
       if (productIds.isNotEmpty) {
         reviews = List<Map<String, dynamic>>.from(
-          await SupabaseService.client
-              .from('reviews')
-              .select('rating')
-              .inFilter('product_id', productIds),
+          await SupabaseService.client.from('reviews').select('rating').inFilter('product_id', productIds),
         );
       }
 
@@ -107,18 +94,13 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
         _ratingCount = reviews.length;
         _avgRating = reviews.isEmpty
             ? null
-            : reviews.fold<num>(0, (sum, r) => sum + (r['rating'] as num)) /
-                reviews.length;
-        _netEarnings =
-            _orders.where((o) => o['status'] == 'delivered').fold<double>(
-                  0,
-                  (sum, o) =>
-                      sum + ((o['seller_payout'] as num?)?.toDouble() ?? 0),
-                );
+            : reviews.fold<num>(0, (sum, r) => sum + (r['rating'] as num)) / reviews.length;
+        _netEarnings = _orders.where((o) => o['status'] == 'delivered').fold<double>(
+              0,
+              (sum, o) => sum + ((o['seller_payout'] as num?)?.toDouble() ?? 0),
+            );
       });
     } catch (_) {
-      // Remember it: the screen says so, and offers to try again, instead of
-      // looking like a shop with nothing in it.
       safeSetState(() => _loadFailed = true);
     }
     safeSetState(() => _isLoading = false);
@@ -128,14 +110,11 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
 
   int get _soldOutCount => _products.where((p) => _stockOf(p) <= 0).length;
 
-  /// Still on sale, but five or fewer left.
   int get _lowStockCount => _products.where((p) {
         final stock = _stockOf(p);
         return stock > 0 && stock <= 5;
       }).length;
 
-  /// What each of the last seven days sold, oldest first, today last.
-  /// Cancelled orders never count as a sale.
   List<double> get _weekSales {
     final today = DateUtils.dateOnly(DateTime.now());
     final days = List<double>.filled(7, 0);
@@ -150,12 +129,10 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
     return days;
   }
 
-  /// How many products the store has in each category, most first.
   List<(String, int)> get _categoryCounts {
     final counts = <String, int>{};
     for (final p in _products) {
-      final name =
-          ((p['categories'] as Map?)?['name'] as String?)?.trim() ?? '';
+      final name = ((p['categories'] as Map?)?['name'] as String?)?.trim() ?? '';
       final key = name.isEmpty ? '—' : name;
       counts[key] = (counts[key] ?? 0) + 1;
     }
@@ -185,8 +162,125 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
       default:
         screen = const SellerMoreScreen();
     }
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen))
-        .then((_) => _load());
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen)).then((_) => _load());
+  }
+
+  void _openStoreProfile() {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const StoreProfileScreen())).then((_) => _load());
+  }
+
+  void _openProductDetail(Map<String, dynamic> product) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => SellerProductDetailScreen(product: product)),
+    ).then((_) => _load());
+  }
+
+  Widget _buildProductsPreview(AppLocalizations l10n) {
+    if (_products.isEmpty) {
+      return RoleEmpty(
+        icon: Iconsax.shopping_bag,
+        title: l10n.sellerDashNoProducts,
+        message: l10n.sellerDashNoProductsBody,
+      );
+    }
+    return SizedBox(
+      height: 130,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _products.length.clamp(0, 8),
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final p = _products[index];
+          final imageUrl = p['image_url'] as String?;
+          return GestureDetector(
+            onTap: () => _openProductDetail(p),
+            child: Container(
+              width: 100,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: context.tokens.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox(
+                      width: 84,
+                      height: 64,
+                      child: (imageUrl == null || imageUrl.isEmpty)
+                          ? Container(color: AppConstants.accentColor.withOpacity(0.3))
+                          : ColoredBox(
+                              color: Colors.white,
+                              child: AppNetworkImage(
+                                imageUrl,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => Container(
+                                  color: AppConstants.accentColor.withOpacity(0.3),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    p['name'] as String? ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    formatRupees((p['price'] as num?) ?? 0),
+                    style: const TextStyle(fontSize: 12, color: AppConstants.primaryColor, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildRecentOrders(AppLocalizations l10n) {
+    if (_orders.isEmpty) {
+      return RoleEmptyNote(icon: Iconsax.receipt, message: l10n.sellerDashNoOrdersBody);
+    }
+    return Column(
+      children: _orders.take(5).map((o) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: context.tokens.border),
+          ),
+          child: ListTile(
+            title: Text(l10n.sellerDashOrderNumber((o['id'] as String).substring(0, 8))),
+            subtitle: Text(o['status'] as String? ?? ''),
+            trailing: Text(formatRupees((o['total_amount'] as num?) ?? 0)),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildSectionHeader(AppLocalizations l10n, String title, VoidCallback onViewAll) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        Pressable(
+          child: TextButton(
+            onPressed: onViewAll,
+            child: Text(l10n.sellerDashViewAll, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -198,8 +292,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
       backgroundColor: AppConstants.backgroundColor,
       extendBody: true,
       appBar: GradientAppBar(
-        title: Text(l10n.sellerDashTitle,
-            maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(l10n.sellerDashTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         centerTitle: true,
         actions: const [NotificationBell()],
       ),
@@ -207,26 +300,10 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
         currentIndex: 0,
         onTap: _goToTab,
         items: [
-          (
-            outline: Iconsax.home,
-            filled: Iconsax.home_copy,
-            label: l10n.sellerDashNavHome,
-          ),
-          (
-            outline: Iconsax.shopping_bag,
-            filled: Iconsax.shopping_bag,
-            label: l10n.sellerDashNavProducts,
-          ),
-          (
-            outline: Iconsax.receipt,
-            filled: Iconsax.receipt_copy,
-            label: l10n.sellerDashNavOrders,
-          ),
-          (
-            outline: Iconsax.profile_circle,
-            filled: Iconsax.profile_circle,
-            label: l10n.sellerDashNavMore,
-          ),
+          (outline: Iconsax.home, filled: Iconsax.home_copy, label: l10n.sellerDashNavHome),
+          (outline: Iconsax.shopping_bag, filled: Iconsax.shopping_bag, label: l10n.sellerDashNavProducts),
+          (outline: Iconsax.receipt, filled: Iconsax.receipt_copy, label: l10n.sellerDashNavOrders),
+          (outline: Iconsax.profile_circle, filled: Iconsax.profile_circle, label: l10n.sellerDashNavMore),
         ],
       ),
       body: RoleBody(
@@ -245,12 +322,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
                 greeting: l10n.sellerDashHi(auth.userName),
                 storeOpen: _storeOpen,
                 approved: _storeApproved,
-                onManage: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const StoreProfileScreen(),
-                  ),
-                ).then((_) => _load()),
+                onManage: _openStoreProfile,
               ),
               const SizedBox(height: AppSpacing.lg),
               GridView.count(
@@ -283,9 +355,7 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
                     onTap: () => _goToTab(3),
                   ),
                   _StatTile(
-                    label: _avgRating == null
-                        ? l10n.sellerDashNoReviews
-                        : l10n.sellerDashReviewCount(_ratingCount),
+                    label: _avgRating == null ? l10n.sellerDashNoReviews : l10n.sellerDashReviewCount(_ratingCount),
                     value: _avgRating?.toStringAsFixed(1) ?? '—',
                     icon: Iconsax.star_1,
                     tint: const Color(0xFFF2A516),
@@ -324,194 +394,32 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
               const SizedBox(height: AppSpacing.xl),
               Text(
                 l10n.sellerDashQuickActions,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
-                    child: _QuickAction(
-                      icon: Iconsax.add_square,
-                      label: l10n.sellerDashAddProduct,
-                      onTap: _addProduct,
-                    ),
+                    child: _QuickAction(icon: Iconsax.add_square, label: l10n.sellerDashAddProduct, onTap: _addProduct),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _QuickAction(
-                      icon: Iconsax.box_tick,
-                      label: l10n.sellerDashStatOrders,
-                      onTap: () => _goToTab(2),
-                    ),
+                    child: _QuickAction(icon: Iconsax.box_tick, label: l10n.sellerDashStatOrders, onTap: () => _goToTab(2)),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _QuickAction(
-                      icon: Iconsax.shop,
-                      label: l10n.sellerDashStore,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const StoreProfileScreen(),
-                        ),
-                      ).then((_) => _load()),
-                    ),
+                    child: _QuickAction(icon: Iconsax.shop, label: l10n.sellerDashStore, onTap: _openStoreProfile),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.sellerDashMyProducts,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Pressable(
-                      child: TextButton(
-                    onPressed: () => _goToTab(1),
-                    child: Text(l10n.sellerDashViewAll,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                  )),
-                ],
-              ),
+              _buildSectionHeader(l10n, l10n.sellerDashMyProducts, () => _goToTab(1)),
               const SizedBox(height: 8),
-              if (_products.isEmpty)
-                RoleEmpty(
-                  icon: Iconsax.shopping_bag,
-                  title: l10n.sellerDashNoProducts,
-                  message: l10n.sellerDashNoProductsBody,
-                )
-              else
-                SizedBox(
-                  height: 130,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _products.length.clamp(0, 8),
-                    separatorBuilder: (_, __) => const SizedBox(width: 10),
-                    itemBuilder: (context, index) {
-                      final p = _products[index];
-                      final imageUrl = p['image_url'] as String?;
-                      return GestureDetector(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                SellerProductDetailScreen(product: p),
-                          ),
-                        ).then((_) => _load()),
-                        child: Container(
-                          width: 100,
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                            border: Border.all(
-                              color: context.tokens.border,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: SizedBox(
-                                  width: 84,
-                                  height: 64,
-                                  child: (imageUrl == null || imageUrl.isEmpty)
-                                      ? Container(
-                                          color: AppConstants.accentColor
-                                              .withOpacity(0.3),
-                                        )
-                                      : ColoredBox(
-                                          color: Colors.white,
-                                          child: AppNetworkImage(
-                                            imageUrl,
-                                            fit: BoxFit.contain,
-                                            errorBuilder: (_, __, ___) =>
-                                                Container(
-                                              color: AppConstants.accentColor
-                                                  .withOpacity(0.3),
-                                            ),
-                                          ),
-                                        ),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                p['name'] as String? ?? '',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                formatRupees((p['price'] as num?) ?? 0),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppConstants.primaryColor,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+              _buildProductsPreview(l10n),
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.sellerDashRecentOrders,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Pressable(
-                      child: TextButton(
-                    onPressed: () => _goToTab(2),
-                    child: Text(l10n.sellerDashViewAll,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                  )),
-                ],
-              ),
+              _buildSectionHeader(l10n, l10n.sellerDashRecentOrders, () => _goToTab(2)),
               const SizedBox(height: 8),
-              if (_orders.isEmpty)
-                RoleEmptyNote(
-                  icon: Iconsax.receipt,
-                  message: l10n.sellerDashNoOrdersBody,
-                )
-              else
-                ..._orders.take(5).map(
-                      (o) => Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          border: Border.all(color: context.tokens.border),
-                        ),
-                        child: ListTile(
-                          title: Text(
-                            l10n.sellerDashOrderNumber(
-                              (o['id'] as String).substring(0, 8),
-                            ),
-                          ),
-                          subtitle: Text(o['status'] as String? ?? ''),
-                          trailing: Text(
-                              formatRupees((o['total_amount'] as num?) ?? 0)),
-                        ),
-                      ),
-                    ),
+              _buildRecentOrders(l10n),
             ],
           ),
         ),
@@ -525,42 +433,37 @@ class _QuickAction extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _QuickAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+  const _QuickAction({required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Pressable(
-        child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.button),
-          border: Border.all(color: context.tokens.border),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: AppConstants.primaryColor),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
-            ),
-          ],
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            border: Border.all(color: context.tokens.border),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: AppConstants.primaryColor),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
-    ));
+    );
   }
 }
 
-/// One of the dashboard's six figures: a tinted icon, the number, and what
-/// it counts. Tapping it opens the list behind the number.
 class _StatTile extends StatelessWidget {
   final String label;
   final String value;
@@ -568,13 +471,7 @@ class _StatTile extends StatelessWidget {
   final Color tint;
   final VoidCallback onTap;
 
-  const _StatTile({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.tint,
-    required this.onTap,
-  });
+  const _StatTile({required this.label, required this.value, required this.icon, required this.tint, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -607,24 +504,13 @@ class _StatTile extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(
-                        value,
-                        maxLines: 1,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      child: Text(value, maxLines: 1, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
                     ),
                     Text(
                       label,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        height: 1.2,
-                        color: AppConstants.textSecondaryColor,
-                      ),
+                      style: const TextStyle(fontSize: 11.5, height: 1.2, color: AppConstants.textSecondaryColor),
                     ),
                   ],
                 ),
@@ -637,8 +523,6 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-/// The last seven days' sales as bars, today on the right, with the
-/// week's total over them.
 class _WeekSalesCard extends StatelessWidget {
   final List<double> sales;
 
@@ -678,10 +562,7 @@ class _WeekSalesCard extends StatelessWidget {
             l10n.sellerDashWeekTotal(formatRupees(total)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppConstants.textSecondaryColor,
-            ),
+            style: const TextStyle(fontSize: 12.5, color: AppConstants.textSecondaryColor),
           ),
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
@@ -701,41 +582,30 @@ class _WeekSalesCard extends StatelessWidget {
                             child: Text(
                               sales[i] > 0 ? _short(sales[i]) : '',
                               maxLines: 1,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
                             ),
                           ),
                           const SizedBox(height: 4),
                           TweenAnimationBuilder<double>(
-                            tween: Tween(
-                              begin: 0,
-                              end: top <= 0 ? 0 : sales[i] / top,
-                            ),
+                            tween: Tween(begin: 0, end: top <= 0 ? 0 : sales[i] / top),
                             duration: const Duration(milliseconds: 600),
                             curve: Curves.easeOutCubic,
                             builder: (_, f, __) => Container(
                               height: 4 + 96 * f,
                               decoration: BoxDecoration(
-                                color: i == 6
-                                    ? AppConstants.primaryColor
-                                    : AppConstants.primaryColor
-                                        .withOpacity(0.35),
+                                color: i == 6 ? AppConstants.primaryColor : AppConstants.primaryColor.withOpacity(0.35),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            days[today.subtract(Duration(days: 6 - i)).weekday -
-                                1],
+                            days[today.subtract(Duration(days: 6 - i)).weekday - 1],
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
-                              fontWeight:
-                                  i == 6 ? FontWeight.w600 : FontWeight.w500,
+                              fontWeight: i == 6 ? FontWeight.w600 : FontWeight.w500,
                               color: AppConstants.textSecondaryColor,
                             ),
                           ),
@@ -752,7 +622,6 @@ class _WeekSalesCard extends StatelessWidget {
   }
 }
 
-/// How many products sit in each category, as bars against the biggest.
 class _CategoryCountCard extends StatelessWidget {
   final List<(String, int)> counts;
 
@@ -786,12 +655,7 @@ class _CategoryCountCard extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 110,
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13),
-                    ),
+                    child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
                   ),
                   Expanded(
                     child: ClipRRect(
@@ -807,15 +671,7 @@ class _CategoryCountCard extends StatelessWidget {
                   const SizedBox(width: 10),
                   SizedBox(
                     width: 26,
-                    child: Text(
-                      '$count',
-                      textAlign: TextAlign.right,
-                      maxLines: 1,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child: Text('$count', textAlign: TextAlign.right, maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -855,11 +711,7 @@ class _SellerWorkspaceHero extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(22),
         boxShadow: const [
-          BoxShadow(
-            color: Color(0x263F7EF7),
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
+          BoxShadow(color: Color(0x263F7EF7), blurRadius: 18, offset: Offset(0, 8)),
         ],
       ),
       child: Column(
@@ -873,24 +725,14 @@ class _SellerWorkspaceHero extends StatelessWidget {
                 hasStore ? name : 'SELLER WORKSPACE',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11,
-                  letterSpacing: 1,
-                ),
+                style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 11, letterSpacing: 1),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Text(
             hasStore ? greeting : 'Set up your store',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 21,
-              height: 1.2,
-              fontWeight: FontWeight.w700,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 21, height: 1.2, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 14),
           Wrap(
@@ -904,16 +746,12 @@ class _SellerWorkspaceHero extends StatelessWidget {
                     : storeOpen!
                         ? 'Open for orders'
                         : 'Currently closed',
-                color: storeOpen == true
-                    ? const Color(0xFFB9F4D2)
-                    : const Color(0xFFFFE3B3),
+                color: storeOpen == true ? const Color(0xFFB9F4D2) : const Color(0xFFFFE3B3),
               ),
               _SellerStatusPill(
                 icon: approved == true ? Icons.verified_rounded : Iconsax.clock,
                 label: approved == true ? 'Approved' : 'Approval pending',
-                color: approved == true
-                    ? const Color(0xFFB9F4D2)
-                    : const Color(0xFFFFE3B3),
+                color: approved == true ? const Color(0xFFB9F4D2) : const Color(0xFFFFE3B3),
               ),
             ],
           ),
@@ -939,11 +777,7 @@ class _SellerStatusPill extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _SellerStatusPill({
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
+  const _SellerStatusPill({required this.icon, required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -958,14 +792,7 @@ class _SellerStatusPill extends StatelessWidget {
           children: [
             Icon(icon, size: 14, color: color),
             const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
           ],
         ),
       );
@@ -978,12 +805,13 @@ class _SellerCopilotCard extends StatelessWidget {
   final double? rating;
   final VoidCallback onTap;
 
-  const _SellerCopilotCard(
-      {required this.lowStock,
-      required this.soldOut,
-      required this.productCount,
-      required this.rating,
-      required this.onTap});
+  const _SellerCopilotCard({
+    required this.lowStock,
+    required this.soldOut,
+    required this.productCount,
+    required this.rating,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1019,20 +847,17 @@ class _SellerCopilotCard extends StatelessWidget {
               const Icon(Icons.auto_awesome, color: Color(0xFF3F7EF7)),
               const SizedBox(width: 12),
               Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    const Text('Seller Copilot',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 15)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Seller Copilot', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                     const SizedBox(height: 4),
-                    Text(headline,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(headline, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
-                    Text(detail,
-                        style:
-                            TextStyle(color: Colors.grey[700], fontSize: 12)),
-                  ])),
+                    Text(detail, style: TextStyle(color: Colors.grey[700], fontSize: 12)),
+                  ],
+                ),
+              ),
               const Icon(Icons.chevron_right),
             ],
           ),
