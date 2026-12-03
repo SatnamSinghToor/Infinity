@@ -5211,4 +5211,442 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminDashQuickActions => 'Quick Actions';
+
+  @override
+  String adminDashGreetingMorning(String name) {
+    return 'Good morning, ${name}';
+  }
+
+  @override
+  String adminDashGreetingAfternoon(String name) {
+    return 'Good afternoon, ${name}';
+  }
+
+  @override
+  String adminDashGreetingEvening(String name) {
+    return 'Good evening, ${name}';
+  }
+
+  @override
+  String get adminDashTodaySales => 'Today\'s sales';
+
+  @override
+  String get adminDashMetricOrders => 'Orders';
+
+  @override
+  String get adminDashMetricBasket => 'Avg basket';
+
+  @override
+  String get adminDashMetricCancelled => 'Cancelled';
+
+  @override
+  String get adminDashMetricDelivered => 'Delivered';
+
+  @override
+  String adminDashOfToday(int count) {
+    return 'of ${count} today';
+  }
+
+  @override
+  String get adminDashVsYesterday => 'vs yesterday';
+
+  @override
+  String get adminDashVsLastWeek => 'vs last week';
+
+  @override
+  String adminDashNoData(String period) {
+    return 'no data ${period}';
+  }
+
+  @override
+  String get adminDashNoDataShort => 'no data';
+
+  @override
+  String adminDashSame(String period) {
+    return 'same ${period}';
+  }
+
+  @override
+  String get adminDashSameShort => 'same';
+
+  @override
+  String adminDashPctChange(String pct, String period) {
+    return '${pct}% ${period}';
+  }
+
+  @override
+  String adminDashPctChangeShort(String pct) {
+    return '${pct}%';
+  }
+
+  @override
+  String adminDashPtsChange(String pts) {
+    return '${pts} pts';
+  }
+
+  @override
+  String get adminDashLiveNow => 'Live right now';
+
+  @override
+  String adminDashActiveCount(int count) {
+    return '${count} active';
+  }
+
+  @override
+  String get adminDashStageNew => 'New';
+
+  @override
+  String get adminDashStageConfirmed => 'Confirmed';
+
+  @override
+  String get adminDashStagePreparing => 'Preparing';
+
+  @override
+  String get adminDashStageReady => 'Ready';
+
+  @override
+  String get adminDashStageOnTheWay => 'On the way';
+
+  @override
+  String adminDashRidersOnline(int online, int total) {
+    return '${online} of ${total} riders online';
+  }
+
+  @override
+  String adminDashStuckChip(int count) {
+    return '${count} stuck >24h';
+  }
+
+  @override
+  String adminDashDeliveredToday(int count) {
+    return '${count} delivered today';
+  }
+
+  @override
+  String get adminDashNeedsAction => 'Needs your action';
+
+  @override
+  String get adminDashQueueSellerApps => 'Seller applications';
+
+  @override
+  String get adminDashQueueSellerAppsSub => 'KYC waiting for a decision';
+
+  @override
+  String get adminDashQueueRiderApps => 'Rider applications';
+
+  @override
+  String get adminDashQueueRiderAppsSub => 'Documents waiting for a decision';
+
+  @override
+  String get adminDashQueuePayouts => 'Payout requests';
+
+  @override
+  String get adminDashQueuePayoutsSub => 'Sellers and riders asking to be paid';
+
+  @override
+  String get adminDashQueueStuck => 'Stuck orders';
+
+  @override
+  String get adminDashQueueStuckSub => 'Pending for more than 24 hours';
+
+  @override
+  String get adminDashQueueIssues => 'Order issues';
+
+  @override
+  String get adminDashQueueIssuesSub => 'Customers reporting a problem';
+
+  @override
+  String get adminDashQueueReturns => 'Return requests';
+
+  @override
+  String get adminDashQueueReturnsSub => 'Waiting for approval';
+
+  @override
+  String get adminDashQueueSupport => 'Support chats';
+
+  @override
+  String get adminDashQueueSupportSub => 'Unanswered messages';
+
+  @override
+  String get adminDashQueueOutOfStock => 'Out of stock';
+
+  @override
+  String get adminDashQueueOutOfStockSub => 'Live products with no stock';
+
+  @override
+  String get adminDashQueueBoosts => 'Boost requests';
+
+  @override
+  String get adminDashQueueBoostsSub => 'Sponsored slots to review';
+
+  @override
+  String get adminDashAllClear => 'All clear';
+
+  @override
+  String get adminDashAllClearBody => 'No applications, payouts, returns or issues waiting.';
+
+  @override
+  String get adminDashThisWeek => 'This week';
+
+  @override
+  String adminDashOrdersCount(int count) {
+    return '${count} orders';
+  }
+
+  @override
+  String get adminDashWeekSales => 'Sales, last 7 days';
+
+  @override
+  String get adminDashExclCancelled => 'excl. cancelled';
+
+  @override
+  String get adminDashMarketplace => 'Marketplace';
+
+  @override
+  String get adminDashCustomers => 'Customers';
+
+  @override
+  String get adminDashSellers => 'Sellers';
+
+  @override
+  String get adminDashRiders => 'Riders';
+
+  @override
+  String get adminDashProducts => 'Products';
+
+  @override
+  String get adminDashSignedUp => 'signed-up accounts';
+
+  @override
+  String adminDashAwaitingApproval(int count) {
+    return '${count} awaiting approval';
+  }
+
+  @override
+  String adminDashOfRegistered(int count) {
+    return 'of ${count} registered';
+  }
+
+  @override
+  String adminDashOnlineNow(int count) {
+    return '${count} online now';
+  }
+
+  @override
+  String adminDashOutOfStockCount(int count) {
+    return '${count} out of stock';
+  }
+
+  @override
+  String adminDashOfListed(int count) {
+    return 'of ${count} listed';
+  }
+
+  @override
+  String get adminDashTopSellers => 'Top sellers this week';
+
+  @override
+  String adminDashSellerFallback(String id) {
+    return 'Seller #${id}';
+  }
+
+  @override
+  String get adminDashJustNow => 'just now';
+
+  @override
+  String adminDashMinutesAgo(int n) {
+    return '${n}m ago';
+  }
+
+  @override
+  String adminDashHoursAgo(int n) {
+    return '${n}h ago';
+  }
+
+  @override
+  String get adminDashYesterday => 'yesterday';
+
+  @override
+  String adminDashDaysAgo(int n) {
+    return '${n}d ago';
+  }
+
+  @override
+  String get adminDashManage => 'Manage';
+
+  @override
+  String get adminDashTileOrders => 'Orders';
+
+  @override
+  String get adminDashTileApprovals => 'Approvals';
+
+  @override
+  String get adminDashTilePayouts => 'Payouts';
+
+  @override
+  String get adminDashTileFestivals => 'Festivals';
+
+  @override
+  String get adminDashTileSupport => 'Support';
+
+  @override
+  String get adminDashTileReliability => 'Reliability';
+
+  @override
+  String get adminDashTileRisk => 'Risk alerts';
+
+  @override
+  String get adminDashTileImageTools => 'Image tools';
+
+  @override
+  String get adminDashTileModules => 'Modules';
+
+  @override
+  String get adminDashTileStoreEditor => 'Store editor';
+
+  @override
+  String get adminApprovalsTitle => 'Approvals';
+
+  @override
+  String get adminApprovalsLoading => 'Loading applications…';
+
+  @override
+  String get adminApprovalsLoadFailed => 'Couldn\'t load the applications';
+
+  @override
+  String get adminApprovalsTabSellers => 'Sellers';
+
+  @override
+  String get adminApprovalsTabRiders => 'Riders';
+
+  @override
+  String get adminApprovalsFilterPending => 'Pending';
+
+  @override
+  String get adminApprovalsFilterApproved => 'Approved';
+
+  @override
+  String get adminApprovalsFilterRejected => 'Rejected & suspended';
+
+  @override
+  String get adminApprovalsFilterAll => 'All';
+
+  @override
+  String get adminApprovalsEmptyTitle => 'Nothing here';
+
+  @override
+  String get adminApprovalsEmptyBody => 'No applications match this filter.';
+
+  @override
+  String get adminApprovalsStatusApproved => 'Approved';
+
+  @override
+  String get adminApprovalsStatusRejected => 'Rejected';
+
+  @override
+  String get adminApprovalsStatusSuspended => 'Suspended';
+
+  @override
+  String get adminApprovalsStatusUnderReview => 'Under review';
+
+  @override
+  String get adminApprovalsStatusPending => 'Pending';
+
+  @override
+  String get adminApprovalsDocVerified => 'Verified';
+
+  @override
+  String get adminApprovalsUnnamed => 'Unnamed applicant';
+
+  @override
+  String adminApprovalsDocsVerified(int verified, int total) {
+    return '${verified}/${total} documents verified';
+  }
+
+  @override
+  String get adminApprovalsReasonLabel => 'Reason';
+
+  @override
+  String get adminApprovalsReasonHint => 'Shown to the applicant';
+
+  @override
+  String get adminApprovalsApprovedToast => 'Approved. They can start trading now.';
+
+  @override
+  String get adminApprovalsUpdatedToast => 'Status updated.';
+
+  @override
+  String get adminApprovalsUpdateFailed => 'Couldn\'t save that. Try again.';
+
+  @override
+  String adminApprovalsRejectDocTitle(String doc) {
+    return 'Reject ${doc}?';
+  }
+
+  @override
+  String get adminApprovalsReject => 'Reject';
+
+  @override
+  String get adminApprovalsApprove => 'Approve';
+
+  @override
+  String get adminApprovalsSuspend => 'Suspend';
+
+  @override
+  String get adminApprovalsReopen => 'Reopen review';
+
+  @override
+  String get adminApprovalsDefaultReason => 'Not approved';
+
+  @override
+  String get adminApprovalsRejectTitle => 'Reject this application?';
+
+  @override
+  String get adminApprovalsSuspendTitle => 'Suspend this account?';
+
+  @override
+  String get adminApprovalsDocMissing => 'No file was uploaded for this document.';
+
+  @override
+  String get adminApprovalsDocOpenFailed => 'Couldn\'t open the document.';
+
+  @override
+  String get adminApprovalsSellerDetail => 'Seller application';
+
+  @override
+  String get adminApprovalsRiderDetail => 'Rider application';
+
+  @override
+  String adminApprovalsAppliedOn(String date) {
+    return 'Applied on ${date}';
+  }
+
+  @override
+  String adminApprovalsReasonShown(String reason) {
+    return 'Reason: ${reason}';
+  }
+
+  @override
+  String get adminApprovalsDetailsHeading => 'Details';
+
+  @override
+  String get adminApprovalsDocsHeading => 'Documents';
+
+  @override
+  String get adminApprovalsNoDocs => 'No documents uploaded yet.';
+
+  @override
+  String get adminApprovalsTapToView => 'Tap to view';
+
+  @override
+  String get adminApprovalsVerifyDoc => 'Mark verified';
+
+  @override
+  String get adminApprovalsRejectDoc => 'Reject document';
+
+  @override
+  String get adminApprovalsApprovedHint => 'Suspending takes the account offline until you approve it again.';
+
+  @override
+  String get adminApprovalsDecisionHint => 'Approving a seller also makes their store visible to customers.';
 }

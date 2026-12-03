@@ -9297,6 +9297,773 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick Actions'**
   String get adminDashQuickActions;
+  /// Admin home: greeting before noon, with the admin's first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String adminDashGreetingMorning(String name);
+
+  /// Admin home: greeting in the afternoon, with the admin's first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String adminDashGreetingAfternoon(String name);
+
+  /// Admin home: greeting after five, with the admin's first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String adminDashGreetingEvening(String name);
+
+  /// Admin home: label over today's gross sales figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s sales'**
+  String get adminDashTodaySales;
+
+  /// Admin home: today's order count, and the link to the order list.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get adminDashMetricOrders;
+
+  /// Admin home: today's average order value.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg basket'**
+  String get adminDashMetricBasket;
+
+  /// Admin home: today's cancellation rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get adminDashMetricCancelled;
+
+  /// Admin home: orders delivered today.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get adminDashMetricDelivered;
+
+  /// Admin home: under the delivered count, the number of orders placed today.
+  ///
+  /// In en, this message translates to:
+  /// **'of {count} today'**
+  String adminDashOfToday(int count);
+
+  /// Admin home: the period a change is measured against.
+  ///
+  /// In en, this message translates to:
+  /// **'vs yesterday'**
+  String get adminDashVsYesterday;
+
+  /// Admin home: the period a change is measured against.
+  ///
+  /// In en, this message translates to:
+  /// **'vs last week'**
+  String get adminDashVsLastWeek;
+
+  /// Admin home: there was nothing in the earlier period to compare with.
+  ///
+  /// In en, this message translates to:
+  /// **'no data {period}'**
+  String adminDashNoData(String period);
+
+  /// Admin home: short form inside a small tile when there is nothing to compare with.
+  ///
+  /// In en, this message translates to:
+  /// **'no data'**
+  String get adminDashNoDataShort;
+
+  /// Admin home: the figure did not change against the earlier period.
+  ///
+  /// In en, this message translates to:
+  /// **'same {period}'**
+  String adminDashSame(String period);
+
+  /// Admin home: short form inside a small tile when the figure did not change.
+  ///
+  /// In en, this message translates to:
+  /// **'same'**
+  String get adminDashSameShort;
+
+  /// Admin home: percentage change against the earlier period, after an up or down arrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% {period}'**
+  String adminDashPctChange(String pct, String period);
+
+  /// Admin home: short form of a percentage change inside a small tile.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String adminDashPctChangeShort(String pct);
+
+  /// Admin home: change in percentage points of the cancellation rate.
+  ///
+  /// In en, this message translates to:
+  /// **'{pts} pts'**
+  String adminDashPtsChange(String pts);
+
+  /// Admin home: heading over the order pipeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Live right now'**
+  String get adminDashLiveNow;
+
+  /// Admin home: how many orders are somewhere between placed and delivered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String adminDashActiveCount(int count);
+
+  /// Admin home: pipeline stage, orders waiting for the seller.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get adminDashStageNew;
+
+  /// Admin home: pipeline stage, seller accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get adminDashStageConfirmed;
+
+  /// Admin home: pipeline stage, being packed.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get adminDashStagePreparing;
+
+  /// Admin home: pipeline stage, ready for pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get adminDashStageReady;
+
+  /// Admin home: pipeline stage, out for delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get adminDashStageOnTheWay;
+
+  /// Admin home: riders currently online out of all riders.
+  ///
+  /// In en, this message translates to:
+  /// **'{online} of {total} riders online'**
+  String adminDashRidersOnline(int online, int total);
+
+  /// Admin home: chip for orders pending for more than a day.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stuck >24h'**
+  String adminDashStuckChip(int count);
+
+  /// Admin home: deliveries completed today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} delivered today'**
+  String adminDashDeliveredToday(int count);
+
+  /// Admin home: heading over the queues waiting on the admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your action'**
+  String get adminDashNeedsAction;
+
+  /// Admin home queue: sellers waiting for KYC approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller applications'**
+  String get adminDashQueueSellerApps;
+
+  /// Admin home queue: under the seller applications row.
+  ///
+  /// In en, this message translates to:
+  /// **'KYC waiting for a decision'**
+  String get adminDashQueueSellerAppsSub;
+
+  /// Admin home queue: delivery partners waiting for approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider applications'**
+  String get adminDashQueueRiderApps;
+
+  /// Admin home queue: under the rider applications row.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents waiting for a decision'**
+  String get adminDashQueueRiderAppsSub;
+
+  /// Admin home queue: payouts waiting to be paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout requests'**
+  String get adminDashQueuePayouts;
+
+  /// Admin home queue: under the payout requests row.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers and riders asking to be paid'**
+  String get adminDashQueuePayoutsSub;
+
+  /// Admin home queue: orders pending for more than a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Stuck orders'**
+  String get adminDashQueueStuck;
+
+  /// Admin home queue: under the stuck orders row.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending for more than 24 hours'**
+  String get adminDashQueueStuckSub;
+
+  /// Admin home queue: problems customers reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Order issues'**
+  String get adminDashQueueIssues;
+
+  /// Admin home queue: under the order issues row.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers reporting a problem'**
+  String get adminDashQueueIssuesSub;
+
+  /// Admin home queue: returns waiting for approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Return requests'**
+  String get adminDashQueueReturns;
+
+  /// Admin home queue: under the return requests row.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get adminDashQueueReturnsSub;
+
+  /// Admin home queue: support threads with unread messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Support chats'**
+  String get adminDashQueueSupport;
+
+  /// Admin home queue: under the support chats row.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered messages'**
+  String get adminDashQueueSupportSub;
+
+  /// Admin home queue: live products with no stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get adminDashQueueOutOfStock;
+
+  /// Admin home queue: under the out of stock row.
+  ///
+  /// In en, this message translates to:
+  /// **'Live products with no stock'**
+  String get adminDashQueueOutOfStockSub;
+
+  /// Admin home queue: sponsored slot requests to review.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost requests'**
+  String get adminDashQueueBoosts;
+
+  /// Admin home queue: under the boost requests row.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsored slots to review'**
+  String get adminDashQueueBoostsSub;
+
+  /// Admin home: nothing is waiting in any queue.
+  ///
+  /// In en, this message translates to:
+  /// **'All clear'**
+  String get adminDashAllClear;
+
+  /// Admin home: under the all clear title.
+  ///
+  /// In en, this message translates to:
+  /// **'No applications, payouts, returns or issues waiting.'**
+  String get adminDashAllClearBody;
+
+  /// Admin home: heading over the seven-day sales chart.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get adminDashThisWeek;
+
+  /// Admin home: a number of orders, next to a heading or a seller.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} orders'**
+  String adminDashOrdersCount(int count);
+
+  /// Admin home: caption of the seven-day sales chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, last 7 days'**
+  String get adminDashWeekSales;
+
+  /// Admin home: the chart leaves cancelled orders out.
+  ///
+  /// In en, this message translates to:
+  /// **'excl. cancelled'**
+  String get adminDashExclCancelled;
+
+  /// Admin home: heading over the customers, sellers, riders and products tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace'**
+  String get adminDashMarketplace;
+
+  /// Admin home tile: customer accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get adminDashCustomers;
+
+  /// Admin home tile: approved sellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers'**
+  String get adminDashSellers;
+
+  /// Admin home tile: delivery partners.
+  ///
+  /// In en, this message translates to:
+  /// **'Riders'**
+  String get adminDashRiders;
+
+  /// Admin home tile: live products.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get adminDashProducts;
+
+  /// Admin home tile: under the customer count.
+  ///
+  /// In en, this message translates to:
+  /// **'signed-up accounts'**
+  String get adminDashSignedUp;
+
+  /// Admin home tile: applications still waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} awaiting approval'**
+  String adminDashAwaitingApproval(int count);
+
+  /// Admin home tile: approved sellers out of all who registered.
+  ///
+  /// In en, this message translates to:
+  /// **'of {count} registered'**
+  String adminDashOfRegistered(int count);
+
+  /// Admin home tile: riders online at the moment.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} online now'**
+  String adminDashOnlineNow(int count);
+
+  /// Admin home tile: live products with no stock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} out of stock'**
+  String adminDashOutOfStockCount(int count);
+
+  /// Admin home tile: live products out of all listed.
+  ///
+  /// In en, this message translates to:
+  /// **'of {count} listed'**
+  String adminDashOfListed(int count);
+
+  /// Admin home: heading over the three best-selling stores.
+  ///
+  /// In en, this message translates to:
+  /// **'Top sellers this week'**
+  String get adminDashTopSellers;
+
+  /// Admin home: a seller with no trading name, by short id.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller #{id}'**
+  String adminDashSellerFallback(String id);
+
+  /// Admin home: an order placed less than a minute ago.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get adminDashJustNow;
+
+  /// Admin home: an order placed n minutes ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}m ago'**
+  String adminDashMinutesAgo(int n);
+
+  /// Admin home: an order placed n hours ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}h ago'**
+  String adminDashHoursAgo(int n);
+
+  /// Admin home: an order placed yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get adminDashYesterday;
+
+  /// Admin home: an order placed n days ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}d ago'**
+  String adminDashDaysAgo(int n);
+
+  /// Admin home: heading over the management tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get adminDashManage;
+
+  /// Admin home management tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get adminDashTileOrders;
+
+  /// Admin home management tile: seller and rider KYC.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get adminDashTileApprovals;
+
+  /// Admin home management tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get adminDashTilePayouts;
+
+  /// Admin home management tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Festivals'**
+  String get adminDashTileFestivals;
+
+  /// Admin home management tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get adminDashTileSupport;
+
+  /// Admin home management tile: platform health.
+  ///
+  /// In en, this message translates to:
+  /// **'Reliability'**
+  String get adminDashTileReliability;
+
+  /// Admin home management tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk alerts'**
+  String get adminDashTileRisk;
+
+  /// Admin home management tile: product image background removal.
+  ///
+  /// In en, this message translates to:
+  /// **'Image tools'**
+  String get adminDashTileImageTools;
+
+  /// Admin home management tile: the full module catalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Modules'**
+  String get adminDashTileModules;
+
+  /// Admin home management tile: edit the customer storefront.
+  ///
+  /// In en, this message translates to:
+  /// **'Store editor'**
+  String get adminDashTileStoreEditor;
+
+  /// Approvals screen: app bar title.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get adminApprovalsTitle;
+
+  /// Approvals screen: while the lists load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading applications…'**
+  String get adminApprovalsLoading;
+
+  /// Approvals screen: the lists could not be fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the applications'**
+  String get adminApprovalsLoadFailed;
+
+  /// Approvals screen: tab for seller applications.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers'**
+  String get adminApprovalsTabSellers;
+
+  /// Approvals screen: tab for delivery partner applications.
+  ///
+  /// In en, this message translates to:
+  /// **'Riders'**
+  String get adminApprovalsTabRiders;
+
+  /// Approvals screen filter: waiting for a decision.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get adminApprovalsFilterPending;
+
+  /// Approvals screen filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get adminApprovalsFilterApproved;
+
+  /// Approvals screen filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected & suspended'**
+  String get adminApprovalsFilterRejected;
+
+  /// Approvals screen filter.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get adminApprovalsFilterAll;
+
+  /// Approvals screen: no applicant matches the filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get adminApprovalsEmptyTitle;
+
+  /// Approvals screen: under the empty title.
+  ///
+  /// In en, this message translates to:
+  /// **'No applications match this filter.'**
+  String get adminApprovalsEmptyBody;
+
+  /// Approvals: account status chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get adminApprovalsStatusApproved;
+
+  /// Approvals: account status chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get adminApprovalsStatusRejected;
+
+  /// Approvals: account status chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get adminApprovalsStatusSuspended;
+
+  /// Approvals: account status chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get adminApprovalsStatusUnderReview;
+
+  /// Approvals: account or document status chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get adminApprovalsStatusPending;
+
+  /// Approvals: document status chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get adminApprovalsDocVerified;
+
+  /// Approvals: an applicant who has not entered a name yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed applicant'**
+  String get adminApprovalsUnnamed;
+
+  /// Approvals: how many of the uploaded documents are verified.
+  ///
+  /// In en, this message translates to:
+  /// **'{verified}/{total} documents verified'**
+  String adminApprovalsDocsVerified(int verified, int total);
+
+  /// Approvals: label of the reason field when rejecting or suspending.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get adminApprovalsReasonLabel;
+
+  /// Approvals: hint under the reason field.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to the applicant'**
+  String get adminApprovalsReasonHint;
+
+  /// Approvals: after approving an applicant.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved. They can start trading now.'**
+  String get adminApprovalsApprovedToast;
+
+  /// Approvals: after rejecting, suspending or reopening.
+  ///
+  /// In en, this message translates to:
+  /// **'Status updated.'**
+  String get adminApprovalsUpdatedToast;
+
+  /// Approvals: an update failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that. Try again.'**
+  String get adminApprovalsUpdateFailed;
+
+  /// Approvals: dialog title when rejecting one document, by its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject {doc}?'**
+  String adminApprovalsRejectDocTitle(String doc);
+
+  /// Approvals: button.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get adminApprovalsReject;
+
+  /// Approvals: button.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get adminApprovalsApprove;
+
+  /// Approvals: button on an approved account.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend'**
+  String get adminApprovalsSuspend;
+
+  /// Approvals: button that puts a rejected or suspended account back under review.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen review'**
+  String get adminApprovalsReopen;
+
+  /// Approvals: reason recorded when the admin leaves the field empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get adminApprovalsDefaultReason;
+
+  /// Approvals: dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this application?'**
+  String get adminApprovalsRejectTitle;
+
+  /// Approvals: dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend this account?'**
+  String get adminApprovalsSuspendTitle;
+
+  /// Approvals: the document row has no file.
+  ///
+  /// In en, this message translates to:
+  /// **'No file was uploaded for this document.'**
+  String get adminApprovalsDocMissing;
+
+  /// Approvals: the document could not be fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the document.'**
+  String get adminApprovalsDocOpenFailed;
+
+  /// Approvals detail: app bar title for a seller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller application'**
+  String get adminApprovalsSellerDetail;
+
+  /// Approvals detail: app bar title for a delivery partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider application'**
+  String get adminApprovalsRiderDetail;
+
+  /// Approvals detail: the date the application was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied on {date}'**
+  String adminApprovalsAppliedOn(String date);
+
+  /// Approvals detail: the recorded rejection or suspension reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String adminApprovalsReasonShown(String reason);
+
+  /// Approvals detail: heading over the business or vehicle details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get adminApprovalsDetailsHeading;
+
+  /// Approvals detail: heading over the uploaded documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get adminApprovalsDocsHeading;
+
+  /// Approvals detail: the applicant has uploaded nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents uploaded yet.'**
+  String get adminApprovalsNoDocs;
+
+  /// Approvals detail: under a document that has no rejection reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to view'**
+  String get adminApprovalsTapToView;
+
+  /// Approvals detail: tooltip on the verify document button.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark verified'**
+  String get adminApprovalsVerifyDoc;
+
+  /// Approvals detail: tooltip on the reject document button.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject document'**
+  String get adminApprovalsRejectDoc;
+
+  /// Approvals detail: under the decision buttons of an approved account.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspending takes the account offline until you approve it again.'**
+  String get adminApprovalsApprovedHint;
+
+  /// Approvals detail: under the decision buttons of a pending account.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving a seller also makes their store visible to customers.'**
+  String get adminApprovalsDecisionHint;
 }
 
 class _AppLocalizationsDelegate

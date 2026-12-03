@@ -6936,5 +6936,661 @@
   "adminDashQuickActions": "Quick Actions",
   "@adminDashQuickActions": {
     "description": "Admin home: heading over the quick action tiles."
+  },
+  "adminDashGreetingMorning": "Good morning, {name}",
+  "@adminDashGreetingMorning": {
+    "description": "Admin home: greeting before noon, with the admin's first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashGreetingAfternoon": "Good afternoon, {name}",
+  "@adminDashGreetingAfternoon": {
+    "description": "Admin home: greeting in the afternoon, with the admin's first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashGreetingEvening": "Good evening, {name}",
+  "@adminDashGreetingEvening": {
+    "description": "Admin home: greeting after five, with the admin's first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashTodaySales": "Today's sales",
+  "@adminDashTodaySales": {
+    "description": "Admin home: label over today's gross sales figure."
+  },
+  "adminDashMetricOrders": "Orders",
+  "@adminDashMetricOrders": {
+    "description": "Admin home: today's order count, and the link to the order list."
+  },
+  "adminDashMetricBasket": "Avg basket",
+  "@adminDashMetricBasket": {
+    "description": "Admin home: today's average order value."
+  },
+  "adminDashMetricCancelled": "Cancelled",
+  "@adminDashMetricCancelled": {
+    "description": "Admin home: today's cancellation rate."
+  },
+  "adminDashMetricDelivered": "Delivered",
+  "@adminDashMetricDelivered": {
+    "description": "Admin home: orders delivered today."
+  },
+  "adminDashOfToday": "of {count} today",
+  "@adminDashOfToday": {
+    "description": "Admin home: under the delivered count, the number of orders placed today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashVsYesterday": "vs yesterday",
+  "@adminDashVsYesterday": {
+    "description": "Admin home: the period a change is measured against."
+  },
+  "adminDashVsLastWeek": "vs last week",
+  "@adminDashVsLastWeek": {
+    "description": "Admin home: the period a change is measured against."
+  },
+  "adminDashNoData": "no data {period}",
+  "@adminDashNoData": {
+    "description": "Admin home: there was nothing in the earlier period to compare with.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashNoDataShort": "no data",
+  "@adminDashNoDataShort": {
+    "description": "Admin home: short form inside a small tile when there is nothing to compare with."
+  },
+  "adminDashSame": "same {period}",
+  "@adminDashSame": {
+    "description": "Admin home: the figure did not change against the earlier period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashSameShort": "same",
+  "@adminDashSameShort": {
+    "description": "Admin home: short form inside a small tile when the figure did not change."
+  },
+  "adminDashPctChange": "{pct}% {period}",
+  "@adminDashPctChange": {
+    "description": "Admin home: percentage change against the earlier period, after an up or down arrow.",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashPctChangeShort": "{pct}%",
+  "@adminDashPctChangeShort": {
+    "description": "Admin home: short form of a percentage change inside a small tile.",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashPtsChange": "{pts} pts",
+  "@adminDashPtsChange": {
+    "description": "Admin home: change in percentage points of the cancellation rate.",
+    "placeholders": {
+      "pts": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashLiveNow": "Live right now",
+  "@adminDashLiveNow": {
+    "description": "Admin home: heading over the order pipeline."
+  },
+  "adminDashActiveCount": "{count} active",
+  "@adminDashActiveCount": {
+    "description": "Admin home: how many orders are somewhere between placed and delivered.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashStageNew": "New",
+  "@adminDashStageNew": {
+    "description": "Admin home: pipeline stage, orders waiting for the seller."
+  },
+  "adminDashStageConfirmed": "Confirmed",
+  "@adminDashStageConfirmed": {
+    "description": "Admin home: pipeline stage, seller accepted."
+  },
+  "adminDashStagePreparing": "Preparing",
+  "@adminDashStagePreparing": {
+    "description": "Admin home: pipeline stage, being packed."
+  },
+  "adminDashStageReady": "Ready",
+  "@adminDashStageReady": {
+    "description": "Admin home: pipeline stage, ready for pickup."
+  },
+  "adminDashStageOnTheWay": "On the way",
+  "@adminDashStageOnTheWay": {
+    "description": "Admin home: pipeline stage, out for delivery."
+  },
+  "adminDashRidersOnline": "{online} of {total} riders online",
+  "@adminDashRidersOnline": {
+    "description": "Admin home: riders currently online out of all riders.",
+    "placeholders": {
+      "online": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashStuckChip": "{count} stuck >24h",
+  "@adminDashStuckChip": {
+    "description": "Admin home: chip for orders pending for more than a day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashDeliveredToday": "{count} delivered today",
+  "@adminDashDeliveredToday": {
+    "description": "Admin home: deliveries completed today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashNeedsAction": "Needs your action",
+  "@adminDashNeedsAction": {
+    "description": "Admin home: heading over the queues waiting on the admin."
+  },
+  "adminDashQueueSellerApps": "Seller applications",
+  "@adminDashQueueSellerApps": {
+    "description": "Admin home queue: sellers waiting for KYC approval."
+  },
+  "adminDashQueueSellerAppsSub": "KYC waiting for a decision",
+  "@adminDashQueueSellerAppsSub": {
+    "description": "Admin home queue: under the seller applications row."
+  },
+  "adminDashQueueRiderApps": "Rider applications",
+  "@adminDashQueueRiderApps": {
+    "description": "Admin home queue: delivery partners waiting for approval."
+  },
+  "adminDashQueueRiderAppsSub": "Documents waiting for a decision",
+  "@adminDashQueueRiderAppsSub": {
+    "description": "Admin home queue: under the rider applications row."
+  },
+  "adminDashQueuePayouts": "Payout requests",
+  "@adminDashQueuePayouts": {
+    "description": "Admin home queue: payouts waiting to be paid."
+  },
+  "adminDashQueuePayoutsSub": "Sellers and riders asking to be paid",
+  "@adminDashQueuePayoutsSub": {
+    "description": "Admin home queue: under the payout requests row."
+  },
+  "adminDashQueueStuck": "Stuck orders",
+  "@adminDashQueueStuck": {
+    "description": "Admin home queue: orders pending for more than a day."
+  },
+  "adminDashQueueStuckSub": "Pending for more than 24 hours",
+  "@adminDashQueueStuckSub": {
+    "description": "Admin home queue: under the stuck orders row."
+  },
+  "adminDashQueueIssues": "Order issues",
+  "@adminDashQueueIssues": {
+    "description": "Admin home queue: problems customers reported."
+  },
+  "adminDashQueueIssuesSub": "Customers reporting a problem",
+  "@adminDashQueueIssuesSub": {
+    "description": "Admin home queue: under the order issues row."
+  },
+  "adminDashQueueReturns": "Return requests",
+  "@adminDashQueueReturns": {
+    "description": "Admin home queue: returns waiting for approval."
+  },
+  "adminDashQueueReturnsSub": "Waiting for approval",
+  "@adminDashQueueReturnsSub": {
+    "description": "Admin home queue: under the return requests row."
+  },
+  "adminDashQueueSupport": "Support chats",
+  "@adminDashQueueSupport": {
+    "description": "Admin home queue: support threads with unread messages."
+  },
+  "adminDashQueueSupportSub": "Unanswered messages",
+  "@adminDashQueueSupportSub": {
+    "description": "Admin home queue: under the support chats row."
+  },
+  "adminDashQueueOutOfStock": "Out of stock",
+  "@adminDashQueueOutOfStock": {
+    "description": "Admin home queue: live products with no stock."
+  },
+  "adminDashQueueOutOfStockSub": "Live products with no stock",
+  "@adminDashQueueOutOfStockSub": {
+    "description": "Admin home queue: under the out of stock row."
+  },
+  "adminDashQueueBoosts": "Boost requests",
+  "@adminDashQueueBoosts": {
+    "description": "Admin home queue: sponsored slot requests to review."
+  },
+  "adminDashQueueBoostsSub": "Sponsored slots to review",
+  "@adminDashQueueBoostsSub": {
+    "description": "Admin home queue: under the boost requests row."
+  },
+  "adminDashAllClear": "All clear",
+  "@adminDashAllClear": {
+    "description": "Admin home: nothing is waiting in any queue."
+  },
+  "adminDashAllClearBody": "No applications, payouts, returns or issues waiting.",
+  "@adminDashAllClearBody": {
+    "description": "Admin home: under the all clear title."
+  },
+  "adminDashThisWeek": "This week",
+  "@adminDashThisWeek": {
+    "description": "Admin home: heading over the seven-day sales chart."
+  },
+  "adminDashOrdersCount": "{count} orders",
+  "@adminDashOrdersCount": {
+    "description": "Admin home: a number of orders, next to a heading or a seller.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashWeekSales": "Sales, last 7 days",
+  "@adminDashWeekSales": {
+    "description": "Admin home: caption of the seven-day sales chart."
+  },
+  "adminDashExclCancelled": "excl. cancelled",
+  "@adminDashExclCancelled": {
+    "description": "Admin home: the chart leaves cancelled orders out."
+  },
+  "adminDashMarketplace": "Marketplace",
+  "@adminDashMarketplace": {
+    "description": "Admin home: heading over the customers, sellers, riders and products tiles."
+  },
+  "adminDashCustomers": "Customers",
+  "@adminDashCustomers": {
+    "description": "Admin home tile: customer accounts."
+  },
+  "adminDashSellers": "Sellers",
+  "@adminDashSellers": {
+    "description": "Admin home tile: approved sellers."
+  },
+  "adminDashRiders": "Riders",
+  "@adminDashRiders": {
+    "description": "Admin home tile: delivery partners."
+  },
+  "adminDashProducts": "Products",
+  "@adminDashProducts": {
+    "description": "Admin home tile: live products."
+  },
+  "adminDashSignedUp": "signed-up accounts",
+  "@adminDashSignedUp": {
+    "description": "Admin home tile: under the customer count."
+  },
+  "adminDashAwaitingApproval": "{count} awaiting approval",
+  "@adminDashAwaitingApproval": {
+    "description": "Admin home tile: applications still waiting.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashOfRegistered": "of {count} registered",
+  "@adminDashOfRegistered": {
+    "description": "Admin home tile: approved sellers out of all who registered.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashOnlineNow": "{count} online now",
+  "@adminDashOnlineNow": {
+    "description": "Admin home tile: riders online at the moment.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashOutOfStockCount": "{count} out of stock",
+  "@adminDashOutOfStockCount": {
+    "description": "Admin home tile: live products with no stock.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashOfListed": "of {count} listed",
+  "@adminDashOfListed": {
+    "description": "Admin home tile: live products out of all listed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashTopSellers": "Top sellers this week",
+  "@adminDashTopSellers": {
+    "description": "Admin home: heading over the three best-selling stores."
+  },
+  "adminDashSellerFallback": "Seller #{id}",
+  "@adminDashSellerFallback": {
+    "description": "Admin home: a seller with no trading name, by short id.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashJustNow": "just now",
+  "@adminDashJustNow": {
+    "description": "Admin home: an order placed less than a minute ago."
+  },
+  "adminDashMinutesAgo": "{n}m ago",
+  "@adminDashMinutesAgo": {
+    "description": "Admin home: an order placed n minutes ago.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashHoursAgo": "{n}h ago",
+  "@adminDashHoursAgo": {
+    "description": "Admin home: an order placed n hours ago.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashYesterday": "yesterday",
+  "@adminDashYesterday": {
+    "description": "Admin home: an order placed yesterday."
+  },
+  "adminDashDaysAgo": "{n}d ago",
+  "@adminDashDaysAgo": {
+    "description": "Admin home: an order placed n days ago.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDashManage": "Manage",
+  "@adminDashManage": {
+    "description": "Admin home: heading over the management tiles."
+  },
+  "adminDashTileOrders": "Orders",
+  "@adminDashTileOrders": {
+    "description": "Admin home management tile."
+  },
+  "adminDashTileApprovals": "Approvals",
+  "@adminDashTileApprovals": {
+    "description": "Admin home management tile: seller and rider KYC."
+  },
+  "adminDashTilePayouts": "Payouts",
+  "@adminDashTilePayouts": {
+    "description": "Admin home management tile."
+  },
+  "adminDashTileFestivals": "Festivals",
+  "@adminDashTileFestivals": {
+    "description": "Admin home management tile."
+  },
+  "adminDashTileSupport": "Support",
+  "@adminDashTileSupport": {
+    "description": "Admin home management tile."
+  },
+  "adminDashTileReliability": "Reliability",
+  "@adminDashTileReliability": {
+    "description": "Admin home management tile: platform health."
+  },
+  "adminDashTileRisk": "Risk alerts",
+  "@adminDashTileRisk": {
+    "description": "Admin home management tile."
+  },
+  "adminDashTileImageTools": "Image tools",
+  "@adminDashTileImageTools": {
+    "description": "Admin home management tile: product image background removal."
+  },
+  "adminDashTileModules": "Modules",
+  "@adminDashTileModules": {
+    "description": "Admin home management tile: the full module catalogue."
+  },
+  "adminDashTileStoreEditor": "Store editor",
+  "@adminDashTileStoreEditor": {
+    "description": "Admin home management tile: edit the customer storefront."
+  },
+  "adminApprovalsTitle": "Approvals",
+  "@adminApprovalsTitle": {
+    "description": "Approvals screen: app bar title."
+  },
+  "adminApprovalsLoading": "Loading applications…",
+  "@adminApprovalsLoading": {
+    "description": "Approvals screen: while the lists load."
+  },
+  "adminApprovalsLoadFailed": "Couldn't load the applications",
+  "@adminApprovalsLoadFailed": {
+    "description": "Approvals screen: the lists could not be fetched."
+  },
+  "adminApprovalsTabSellers": "Sellers",
+  "@adminApprovalsTabSellers": {
+    "description": "Approvals screen: tab for seller applications."
+  },
+  "adminApprovalsTabRiders": "Riders",
+  "@adminApprovalsTabRiders": {
+    "description": "Approvals screen: tab for delivery partner applications."
+  },
+  "adminApprovalsFilterPending": "Pending",
+  "@adminApprovalsFilterPending": {
+    "description": "Approvals screen filter: waiting for a decision."
+  },
+  "adminApprovalsFilterApproved": "Approved",
+  "@adminApprovalsFilterApproved": {
+    "description": "Approvals screen filter."
+  },
+  "adminApprovalsFilterRejected": "Rejected & suspended",
+  "@adminApprovalsFilterRejected": {
+    "description": "Approvals screen filter."
+  },
+  "adminApprovalsFilterAll": "All",
+  "@adminApprovalsFilterAll": {
+    "description": "Approvals screen filter."
+  },
+  "adminApprovalsEmptyTitle": "Nothing here",
+  "@adminApprovalsEmptyTitle": {
+    "description": "Approvals screen: no applicant matches the filter."
+  },
+  "adminApprovalsEmptyBody": "No applications match this filter.",
+  "@adminApprovalsEmptyBody": {
+    "description": "Approvals screen: under the empty title."
+  },
+  "adminApprovalsStatusApproved": "Approved",
+  "@adminApprovalsStatusApproved": {
+    "description": "Approvals: account status chip."
+  },
+  "adminApprovalsStatusRejected": "Rejected",
+  "@adminApprovalsStatusRejected": {
+    "description": "Approvals: account status chip."
+  },
+  "adminApprovalsStatusSuspended": "Suspended",
+  "@adminApprovalsStatusSuspended": {
+    "description": "Approvals: account status chip."
+  },
+  "adminApprovalsStatusUnderReview": "Under review",
+  "@adminApprovalsStatusUnderReview": {
+    "description": "Approvals: account status chip."
+  },
+  "adminApprovalsStatusPending": "Pending",
+  "@adminApprovalsStatusPending": {
+    "description": "Approvals: account or document status chip."
+  },
+  "adminApprovalsDocVerified": "Verified",
+  "@adminApprovalsDocVerified": {
+    "description": "Approvals: document status chip."
+  },
+  "adminApprovalsUnnamed": "Unnamed applicant",
+  "@adminApprovalsUnnamed": {
+    "description": "Approvals: an applicant who has not entered a name yet."
+  },
+  "adminApprovalsDocsVerified": "{verified}/{total} documents verified",
+  "@adminApprovalsDocsVerified": {
+    "description": "Approvals: how many of the uploaded documents are verified.",
+    "placeholders": {
+      "verified": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminApprovalsReasonLabel": "Reason",
+  "@adminApprovalsReasonLabel": {
+    "description": "Approvals: label of the reason field when rejecting or suspending."
+  },
+  "adminApprovalsReasonHint": "Shown to the applicant",
+  "@adminApprovalsReasonHint": {
+    "description": "Approvals: hint under the reason field."
+  },
+  "adminApprovalsApprovedToast": "Approved. They can start trading now.",
+  "@adminApprovalsApprovedToast": {
+    "description": "Approvals: after approving an applicant."
+  },
+  "adminApprovalsUpdatedToast": "Status updated.",
+  "@adminApprovalsUpdatedToast": {
+    "description": "Approvals: after rejecting, suspending or reopening."
+  },
+  "adminApprovalsUpdateFailed": "Couldn't save that. Try again.",
+  "@adminApprovalsUpdateFailed": {
+    "description": "Approvals: an update failed."
+  },
+  "adminApprovalsRejectDocTitle": "Reject {doc}?",
+  "@adminApprovalsRejectDocTitle": {
+    "description": "Approvals: dialog title when rejecting one document, by its name.",
+    "placeholders": {
+      "doc": {
+        "type": "String"
+      }
+    }
+  },
+  "adminApprovalsReject": "Reject",
+  "@adminApprovalsReject": {
+    "description": "Approvals: button."
+  },
+  "adminApprovalsApprove": "Approve",
+  "@adminApprovalsApprove": {
+    "description": "Approvals: button."
+  },
+  "adminApprovalsSuspend": "Suspend",
+  "@adminApprovalsSuspend": {
+    "description": "Approvals: button on an approved account."
+  },
+  "adminApprovalsReopen": "Reopen review",
+  "@adminApprovalsReopen": {
+    "description": "Approvals: button that puts a rejected or suspended account back under review."
+  },
+  "adminApprovalsDefaultReason": "Not approved",
+  "@adminApprovalsDefaultReason": {
+    "description": "Approvals: reason recorded when the admin leaves the field empty."
+  },
+  "adminApprovalsRejectTitle": "Reject this application?",
+  "@adminApprovalsRejectTitle": {
+    "description": "Approvals: dialog title."
+  },
+  "adminApprovalsSuspendTitle": "Suspend this account?",
+  "@adminApprovalsSuspendTitle": {
+    "description": "Approvals: dialog title."
+  },
+  "adminApprovalsDocMissing": "No file was uploaded for this document.",
+  "@adminApprovalsDocMissing": {
+    "description": "Approvals: the document row has no file."
+  },
+  "adminApprovalsDocOpenFailed": "Couldn't open the document.",
+  "@adminApprovalsDocOpenFailed": {
+    "description": "Approvals: the document could not be fetched."
+  },
+  "adminApprovalsSellerDetail": "Seller application",
+  "@adminApprovalsSellerDetail": {
+    "description": "Approvals detail: app bar title for a seller."
+  },
+  "adminApprovalsRiderDetail": "Rider application",
+  "@adminApprovalsRiderDetail": {
+    "description": "Approvals detail: app bar title for a delivery partner."
+  },
+  "adminApprovalsAppliedOn": "Applied on {date}",
+  "@adminApprovalsAppliedOn": {
+    "description": "Approvals detail: the date the application was made.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminApprovalsReasonShown": "Reason: {reason}",
+  "@adminApprovalsReasonShown": {
+    "description": "Approvals detail: the recorded rejection or suspension reason.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "adminApprovalsDetailsHeading": "Details",
+  "@adminApprovalsDetailsHeading": {
+    "description": "Approvals detail: heading over the business or vehicle details."
+  },
+  "adminApprovalsDocsHeading": "Documents",
+  "@adminApprovalsDocsHeading": {
+    "description": "Approvals detail: heading over the uploaded documents."
+  },
+  "adminApprovalsNoDocs": "No documents uploaded yet.",
+  "@adminApprovalsNoDocs": {
+    "description": "Approvals detail: the applicant has uploaded nothing."
+  },
+  "adminApprovalsTapToView": "Tap to view",
+  "@adminApprovalsTapToView": {
+    "description": "Approvals detail: under a document that has no rejection reason."
+  },
+  "adminApprovalsVerifyDoc": "Mark verified",
+  "@adminApprovalsVerifyDoc": {
+    "description": "Approvals detail: tooltip on the verify document button."
+  },
+  "adminApprovalsRejectDoc": "Reject document",
+  "@adminApprovalsRejectDoc": {
+    "description": "Approvals detail: tooltip on the reject document button."
+  },
+  "adminApprovalsApprovedHint": "Suspending takes the account offline until you approve it again.",
+  "@adminApprovalsApprovedHint": {
+    "description": "Approvals detail: under the decision buttons of an approved account."
+  },
+  "adminApprovalsDecisionHint": "Approving a seller also makes their store visible to customers.",
+  "@adminApprovalsDecisionHint": {
+    "description": "Approvals detail: under the decision buttons of a pending account."
   }
 }
