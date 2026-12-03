@@ -1,4 +1,4 @@
-package com.duggustore.app
+package com.infinitystore.app
 
 import android.content.Context
 import android.content.Intent
