@@ -64,10 +64,12 @@ class PaymentService {
     // capture that lands after this still gets recorded by the webhook
     // and picked up by claim-razorpay-payment on the next attempt.
     final timeout = Timer(const Duration(minutes: 15), () {
-      finish(const RazorpayPaymentResult.failure(
-        'Payment timed out. If money was taken, it will be matched to '
-        'your next attempt.',
-      ));
+      finish(
+        const RazorpayPaymentResult.failure(
+          'Payment timed out. If money was taken, it will be matched to '
+          'your next attempt.',
+        ),
+      );
     });
 
     razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, (
@@ -89,16 +91,20 @@ class PaymentService {
         if (valid) {
           finish(RazorpayPaymentResult.success(response.paymentId));
         } else {
-          finish(const RazorpayPaymentResult.failure(
-            'Payment could not be verified. Please try again.',
-          ));
+          finish(
+            const RazorpayPaymentResult.failure(
+              'Payment could not be verified. Please try again.',
+            ),
+          );
         }
       } catch (_) {
         // Verification could not run (offline, function down). The webhook
         // still records the capture server-side; the next attempt claims it.
-        finish(const RazorpayPaymentResult.failure(
-          'Payment could not be verified. Please try again.',
-        ));
+        finish(
+          const RazorpayPaymentResult.failure(
+            'Payment could not be verified. Please try again.',
+          ),
+        );
       }
     });
 
@@ -140,9 +146,11 @@ class PaymentService {
       ExternalWalletResponse response,
     ) {
       timeout.cancel();
-      finish(const RazorpayPaymentResult.failure(
-        'External wallet payments are not supported yet.',
-      ));
+      finish(
+        const RazorpayPaymentResult.failure(
+          'External wallet payments are not supported yet.',
+        ),
+      );
     });
 
     () async {
@@ -175,14 +183,18 @@ class PaymentService {
       } on FunctionException catch (e) {
         timeout.cancel();
         final message = e.details is Map ? e.details['error'] as String? : null;
-        finish(RazorpayPaymentResult.failure(
-          message ?? 'Could not start the payment.',
-        ));
+        finish(
+          RazorpayPaymentResult.failure(
+            message ?? 'Could not start the payment.',
+          ),
+        );
       } catch (_) {
         timeout.cancel();
-        finish(const RazorpayPaymentResult.failure(
-          'Could not start the payment.',
-        ));
+        finish(
+          const RazorpayPaymentResult.failure(
+            'Could not start the payment.',
+          ),
+        );
       }
     }();
 
