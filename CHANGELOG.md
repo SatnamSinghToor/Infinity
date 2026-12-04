@@ -4,7 +4,7 @@ All notable changes to Infinity.
 
 ---
 
-## [Unreleased]
+## [1.0.1] - 2026-12-03
 
 ### Fixed
 - Admin batch background remover failed on every product with
@@ -25,6 +25,9 @@ All notable changes to Infinity.
   riders / products; top sellers this week; recent orders; and a management
   grid that reaches every admin screen. All figures come from the database —
   no placeholder trends.
+- CI runs each commit once (push runs only on main; PRs run their own);
+  the release APK/AAB and iOS builds are opt-in from "Run workflow" or
+  built by tags. A superseded run is cancelled.
 
 ### Added
 - Approvals screen for seller and rider onboarding: pending / approved /
@@ -32,6 +35,12 @@ All notable changes to Infinity.
   signed URLs), per-document verify / reject, and approve / reject / suspend /
   reopen with a recorded reason. Approving a seller also switches their store
   on for customers.
+
+### Deployed
+- The live Supabase project now runs the 1.0.0 database hardening
+  (order-status transition guard, order money/tip lock, cart unique key,
+  login rate-limit table) and the rate-limited `phone-login` edge function
+  (8 attempts per number, 40 per IP, per 15 minutes).
 
 ## [1.0.0] - 2026-01-15
 
@@ -55,11 +64,7 @@ All notable changes to Infinity.
 - Verified payments table for Razorpay signature validation
 - Rate limiting on AI endpoint
 
----
-
-## [Unreleased]
-
-### Fixed
+### Fixed (review pass before tagging)
 - The app compiles again: restored `add_product_screen.dart`, fixed the seller
   sign-up and admin-order call sites, Android `MainActivity`, duplicate Gradle
   config and the iOS `Info.plist`.
@@ -71,7 +76,7 @@ All notable changes to Infinity.
 - `protect_order_money()` in the migration chain now matches the live
   project (tip is locked; server-side reversals bypass).
 
-### Security
+### Security (review pass before tagging)
 - Order status transitions are enforced per role by a database trigger
   (`guard_order_status_transitions`); previously any party to an order could
   set any status.
@@ -81,11 +86,11 @@ All notable changes to Infinity.
   for unknown numbers as for wrong passwords.
 - Push-notification permission is requested after sign-in, not at launch.
 
-### Added
+### Added (review pass before tagging)
 - `Release` workflow: one GitHub Release with Android APK/AAB, unsigned iOS
   IPA, Windows x64 zip and the web bundle, from a `v*` tag or by hand.
 
-### Changed
+### Changed (review pass before tagging)
 - Delivery pricing is read from `platform_config` everywhere (database,
   `create-razorpay-order`, app) instead of three hard-coded copies.
 - The product catalogue loads in pages with an upper bound and the realtime
@@ -97,7 +102,9 @@ All notable changes to Infinity.
 - CI replays the migration chain (`database` job) and stamps release builds
   with the run number.
 
-### Planned
+---
+
+## Planned
 - Dark mode rollout (complete token migration)
 - Hindi & regional language support
 - PWA web build with service worker
@@ -110,7 +117,7 @@ All notable changes to Infinity.
 
 ## Versioning
 
-- `pubspec.yaml`: `version: 1.0.0+1` (build number increments per release)
+- `pubspec.yaml`: `version: 1.0.1+2` (build number increments per release)
 - Git tags: `v1.0.0`, `v1.0.1`, etc.
 - Supabase migrations: additive only, versioned by timestamp
 - Edge functions: deployed independently, backward compatible
