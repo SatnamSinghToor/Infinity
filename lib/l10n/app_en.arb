@@ -5717,49 +5717,95 @@
   "@addProductGenerating": {
     "description": "Add product: the AI button's label while the writer is working."
   },
-  "addProductExtend": "Add more with AI",
-  "@addProductExtend": {
-    "description": "Add product: the AI button's label after an answer that stopped short of the 700-word floor — the next tap continues the page instead of starting it again."
-  },
-  "addProductDescriptionRule": "The AI writes {min}–{max} words: what it is, why it is worth buying, what is in the pack, how to use it, and what buyers ask.",
+  "addProductDescriptionRule": "Short and true: one or two sentences and 3–4 points, under {max} words. The AI drafts it; you check every line before it is used.",
   "@addProductDescriptionRule": {
-    "description": "Add product: the line under the Description heading that says what the AI writer produces.",
+    "description": "Add product: the line under the Description heading that says what the AI writer produces and that the seller reviews it.",
     "placeholders": {
-      "min": {
-        "type": "int"
-      },
       "max": {
         "type": "int"
       }
     }
   },
-  "addProductWordCount": "{count} words · target {min}–{max}",
+  "addProductWordCount": "{count} words · keep it under {max}",
   "@addProductWordCount": {
-    "description": "Add product: the live word count under the description box, against the length rule the AI writes to.",
+    "description": "Add product: the live word count under the description box, against the ceiling the AI writes to.",
     "placeholders": {
       "count": {
         "type": "int"
       },
-      "min": {
-        "type": "int"
-      },
       "max": {
         "type": "int"
       }
     }
   },
-  "addProductWritingHelp": "Writing a full page — about a minute for 700 to 1500 words.",
+  "addProductWritingHelp": "Drafting a short summary and 3–4 points — a few seconds.",
   "@addProductWritingHelp": {
     "description": "Add product: what the word count line says while the AI writer is working."
   },
-  "addProductGenerateShort": "Only {count} words so far — tap Generate again to extend the page.",
-  "@addProductGenerateShort": {
-    "description": "Add product: the AI writer ran out of its time budget before reaching 700 words, and the text it did write is in the box.",
+  "aiReviewTitle": "Check the AI draft",
+  "@aiReviewTitle": {
+    "description": "AI draft review sheet: title."
+  },
+  "aiReviewIntro": "AI can get facts wrong. Read every line and fix anything that is not true of your product — a wrong detail becomes a return.",
+  "@aiReviewIntro": {
+    "description": "AI draft review sheet: the warning over the fields. Human review is mandatory before the text is used."
+  },
+  "aiReviewSummaryLabel": "Summary",
+  "@aiReviewSummaryLabel": {
+    "description": "AI draft review sheet: label over the one-or-two-sentence summary field."
+  },
+  "aiReviewBulletsLabel": "Key points ({min}–{max})",
+  "@aiReviewBulletsLabel": {
+    "description": "AI draft review sheet: label over the bullet fields.",
     "placeholders": {
-      "count": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
         "type": "int"
       }
     }
+  },
+  "aiReviewOptionalPoint": "Optional — add a point the AI missed",
+  "@aiReviewOptionalPoint": {
+    "description": "AI draft review sheet: hint in an empty fourth bullet field."
+  },
+  "aiReviewCheckLabel": "Buyers will ask about these — add them if you can:",
+  "@aiReviewCheckLabel": {
+    "description": "AI draft review sheet: heading over the chips naming facts the seller's notes did not give (material, net weight, expiry)."
+  },
+  "aiReviewNeedSummary": "Write one or two sentences in the summary.",
+  "@aiReviewNeedSummary": {
+    "description": "AI draft review sheet: why Use is disabled — the summary is empty."
+  },
+  "aiReviewNeedBullets": "Keep at least {min} points, a few words each.",
+  "@aiReviewNeedBullets": {
+    "description": "AI draft review sheet: why Use is disabled — too few bullets.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "aiReviewTooLong": "{count} words — keep the whole text under {max}.",
+  "@aiReviewTooLong": {
+    "description": "AI draft review sheet: why Use is disabled — the text is over the ceiling.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "aiReviewUse": "Use this text",
+  "@aiReviewUse": {
+    "description": "AI draft review sheet: the button that puts the reviewed draft into the description box."
+  },
+  "aiReviewDiscard": "Discard",
+  "@aiReviewDiscard": {
+    "description": "AI draft review sheet: the button that throws the draft away and leaves the box as it was."
   },
   "addProductGenerateFromNotes": "Written from your own notes — the AI did not write this, because the server has no AI key set.",
   "@addProductGenerateFromNotes": {

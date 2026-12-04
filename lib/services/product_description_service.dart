@@ -11,20 +11,25 @@ import 'supabase_service.dart';
 ///
 /// The screen used to call `functions.invoke` itself and take whatever came
 /// back. That is how this feature broke quietly: the answer is a map only when
-/// the function is deployed and answers with json, and every other case — the
-/// function missing from the project, the provider key missing, a body that is
-/// a string instead of a map, a reply without a description — landed in one
-/// `catch` and said "Could not generate description". None of it was the
-/// seller's fault and none of it was worth reading. Here the reply is decoded
-/// once, every failure is given a reason, and the length rule the feature is
-/// designed around lives in the open:
-/// [ProductDescriptionAi.minWords] to [ProductDescriptionAi.maxWords] words.
+/// the function is deployed and answers with json, and every other case landed
+/// in one `catch` and said "Could not generate description". Here the reply is
+/// decoded once and every failure is given a reason.
+///
+/// The rule the feature is built around (since the architecture review of
+/// December 2026) is SHORT and CHECKED: a summary of one or two sentences and
+/// three or four bullet points, under [ProductDescriptionAi.maxWords] words in
+/// all — a text a shopkeeper can read and correct on a phone in under a
+/// minute. The writer's answer is a *draft*: the screen opens it in a review
+/// sheet (`showAiDraftReview` in `widgets/ai_draft_review_sheet.dart`) and
+/// nothing reaches the description box until the seller has read every line
+/// and tapped "Use this text". A 1500-word page nobody reads is how a
+/// polyester shirt gets sold as cotton.
 ///
 /// The other half of the rule is in
 /// `supabase/functions/generate-product-description/index.ts`, which counts
-/// words the same way (see [ProductDescriptionAi.countWords]) and is
-/// checked against the same numbers, so the count under the seller's box is the
-/// count the server wrote to.
+/// words the same way (see [ProductDescriptionAi.countWords]) and cuts to the
+/// same ceiling, so the count under the seller's box is the count the server
+/// wrote to.
 class ProductDescriptionAi {
   ProductDescriptionAi._();
 
@@ -32,16 +37,21 @@ class ProductDescriptionAi {
   /// folder in `supabase/functions/` too.
   static const String functionName = 'generate-product-description';
 
-  /// A description shorter than this is not a listing; longer than the max and
-  /// the buyer stops reading. Both bounds are the point of the feature.
-  static const int minWords = 700;
-  static const int maxWords = 1500;
+  /// The whole text — summary and bullets — stays under this many words. The
+  /// same number as `MAX_WORDS` in the function.
+  static const int maxWords = 110;
 
-  /// How long one tap waits. A page of [maxWords] words is two or three calls
-  /// to the provider, and the function is given `AI_BUDGET_MS` (two minutes by
-  /// default) to answer inside; the app waits a little longer than that rather
-  /// than cutting a page off that is already on its way.
-  static const Duration timeout = Duration(seconds: 130);
+  /// The summary is one or two sentences; the bullets are three or four short
+  /// facts. Same numbers as the function's.
+  static const int summaryMaxWords = 45;
+  static const int minBullets = 3;
+  static const int maxBullets = 4;
+  static const int bulletMaxWords = 14;
+
+  /// How long one tap waits. One call to the provider, inside the function's
+  /// `AI_BUDGET_MS` (50 s by default); the app waits a little longer than that
+  /// rather than cutting off an answer already on its way.
+  static const Duration timeout = Duration(seconds: 60);
 
   /// The shortest stub of a line still worth keeping when a text is cut down.
   static const int _minStubWords = 12;
@@ -61,21 +71,16 @@ class ProductDescriptionAi {
         .toList(growable: false);
   }
 
-  /// The length rule, applied to a description that arrived too long.
+  /// The ceiling, applied to a text that arrived too long.
   ///
   /// The function caps what it writes, but the app is the last thing between a
-  /// runaway answer and the product page: an older deployment, or a reply that
-  /// came from a model that would not stop, would otherwise be saved into
-  /// `products.description` and shown to every buyer. Whole lines are kept
-  /// while they fit, and the last line is kept word by word when the text runs
-  /// over in mid-line; the cut then steps back to the end of the last sentence
-  /// — but not at the cost of going under [minWords], because half a thought at
-  /// the end of a page looks like the app is broken.
+  /// runaway answer and the product page: an older deployment would otherwise
+  /// be saved into `products.description` and shown to every buyer. Whole
+  /// lines are kept while they fit; the last line is kept word by word when the
+  /// text runs over mid-line, and the cut then steps back to the end of the
+  /// last sentence when there is one.
   static String capToMax(String text, {int? max}) {
     final limit = max ?? maxWords;
-    // Inside the rule already: hand the text over as it was written. Only a
-    // page that is too long for the box is re-shaped, and even then the
-    // paragraph breaks that are there are kept.
     if (countWords(text) <= limit) return text.trim();
     final kept = <String>[];
     var used = 0;
@@ -96,11 +101,24 @@ class ProductDescriptionAi {
     }
     var out = kept.join('\n\n');
     final end = lastSentenceEnd(out);
-    if (end > 0) {
-      final shorter = out.substring(0, end).trim();
-      if (countWords(shorter) >= minWords) out = shorter;
+    if (end > 0 && countWords(out.substring(0, end)) >= limit ~/ 3) {
+      out = out.substring(0, end).trim();
     }
     return out;
+  }
+
+  /// The box's text for a reviewed draft: the summary, a blank line, then one
+  /// bullet per line — the layout `DescriptionParts.parse` reads back into a
+  /// summary and "About this item" on the product page.
+  static String compose(String summary, List<String> bullets) {
+    final lines = [
+      for (final b in bullets)
+        if (b.trim().isNotEmpty) '\u2022 ${b.trim()}',
+    ];
+    return [
+      if (summary.trim().isNotEmpty) summary.trim(),
+      if (lines.isNotEmpty) lines.join('\n'),
+    ].join('\n\n');
   }
 
   /// Where the last sentence of [text] ends, in the last 600 characters, or -1
@@ -159,18 +177,17 @@ class ProductDescriptionAi {
           'unit': unit.trim(),
           'description': notes.trim(),
           'store': store.trim(),
-          // The rule travels with the request, so a function deployed
+          // The ceiling travels with the request, so a function deployed
           // from an older commit still writes to what this app can show.
-          'minWords': minWords,
           'maxWords': maxWords,
         },
       ).timeout(timeout);
       final draft = draftFrom(response.data);
       final ms = stopwatch.elapsedMilliseconds;
       final by = draft.fromModel ? 'model' : 'via ${draft.fallbackReason}';
-      final passes = '${draft.passes} ${draft.passes == 1 ? 'pass' : 'passes'}';
       debugPrint(
-        'ai description: ${draft.words} words in ${ms}ms ($by, $passes)',
+        'ai description: ${draft.words} words, ${draft.bullets.length} '
+        'bullets in ${ms}ms ($by)',
       );
       return draft;
     } on ProductDescriptionFailure {
@@ -208,25 +225,34 @@ class ProductDescriptionAi {
         message: '$error',
       );
     }
-    final description = (map['description']?.toString() ?? '').trim();
+    final bullets = bulletsFrom(map['bullets'] ?? map['highlights']);
+    var summary = (map['summary']?.toString() ?? '').trim();
+    var description = (map['description']?.toString() ?? '').trim();
+    if (description.isEmpty) description = compose(summary, bullets);
     if (description.isEmpty) {
       throw const ProductDescriptionFailure(ProductDescriptionProblem.empty);
     }
+    if (summary.isEmpty) {
+      // An older deployment answered with a page and no parts: its first
+      // paragraph is the summary, so the review sheet has something to show.
+      summary = capToMax(
+        description.split(RegExp(r'\n\s*\n')).first,
+        max: summaryMaxWords,
+      );
+    }
     final capped = capToMax(description);
-    final words = countWords(capped);
     final reason = (map['fallback_reason']?.toString() ?? '').trim();
     return ProductDescriptionDraft(
       description: capped,
-      highlights: highlightsFrom(map['highlights']),
-      words: words,
-      inRange: words >= minWords,
-      shortBy: words < minWords ? minWords - words : 0,
+      summary: capToMax(summary, max: summaryMaxWords),
+      bullets: bullets,
+      checks: bulletsFrom(map['check'], max: 5),
+      words: countWords(capped),
       fromModel: map['model'] != 'infinity-composed' && map['fallback'] != true,
       // A deployment older than this field still marks the page as composed;
       // "no key" is the only reason that was ever silent about, so it is the
       // default rather than a blank the screen would have to explain.
       fallbackReason: reason == '' ? 'no_key' : reason,
-      passes: map['passes'] is int ? map['passes'] as int : 1,
     );
   }
 
@@ -246,25 +272,29 @@ class ProductDescriptionAi {
     return null;
   }
 
-  /// The Highlights strip: plain words, no bullets left over from the model, no
-  /// duplicates, at most eight. Anything that is not a string is turned into
+  /// The bullets: plain words, no bullet glyphs left over from the model, no
+  /// duplicates, at most [max]. Anything that is not a string is turned into
   /// one rather than thrown — a `(dynamic) List` of `Object?` used to crash the
   /// chips while painting them.
-  static List<String> highlightsFrom(Object? raw) {
+  static List<String> bulletsFrom(Object? raw, {int max = maxBullets}) {
     if (raw is! List) return const <String>[];
     final out = <String>[];
     final seen = <String>{};
     for (final item in raw) {
       final text = highlightText('${item ?? ''}');
-      // Two characters is not a highlight; the function drops them too, so
-      // the strip looks the same whichever half of the wire produced it.
+      // Two characters is not a bullet; the function drops them too, so the
+      // list looks the same whichever half of the wire produced it.
       if (text.length < 3) continue;
       final key = text.toLowerCase();
       if (seen.add(key)) out.add(text);
-      if (out.length == 8) break;
+      if (out.length == max) break;
     }
     return out;
   }
+
+  /// The product page's Highlights strip, as stored in `about_highlights`:
+  /// older products carry up to eight lines, so the cap is kept at eight here.
+  static List<String> highlightsFrom(Object? raw) => bulletsFrom(raw, max: 8);
 
   static String highlightText(String raw) {
     var text = raw.replaceAll('\n', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -348,37 +378,35 @@ class ProductDescriptionAi {
   }
 }
 
-/// One answer from the writer, ready for the seller's form.
+/// One answer from the writer: a draft for the seller to read and correct.
 class ProductDescriptionDraft {
   const ProductDescriptionDraft({
     required this.description,
-    required this.highlights,
+    required this.summary,
+    required this.bullets,
     required this.words,
-    required this.inRange,
-    this.shortBy = 0,
+    this.checks = const <String>[],
     this.fromModel = true,
     this.fallbackReason = '',
-    this.passes = 1,
   });
 
-  /// The page, already inside the length rule.
+  /// The text as the box would hold it, already inside the ceiling.
   final String description;
 
-  /// Lines for the product page's Highlights strip.
-  final List<String> highlights;
+  /// One or two sentences.
+  final String summary;
+
+  /// Three or four short facts. They double as the product page's Highlights.
+  final List<String> bullets;
+
+  /// What a buyer will ask about that the brief did not give — material,
+  /// net weight, expiry — so the seller adds it rather than the model guessing.
+  final List<String> checks;
 
   /// [description]'s word count, as the app counts words.
   final int words;
 
-  /// False when the writer ran out of its time budget before the floor. The
-  /// text is still worth keeping — the screen says so and offers one more tap,
-  /// which continues from what is in the box.
-  final bool inRange;
-
-  /// How many words the floor still wants.
-  final int shortBy;
-
-  /// False when the page was composed on the server from the seller's own
+  /// False when the draft was composed on the server from the seller's own
   /// notes, because no AI key is set or the provider was down. It is not a
   /// failure — the listing can be published — but the seller is told which of
   /// the two they are looking at.
@@ -387,15 +415,17 @@ class ProductDescriptionDraft {
   /// Why the model did not write it, in the server's own one-word answer:
   /// `no_key`, `bad_key`, `bad_address`, `bad_request`, `timeout`,
   /// `provider_limit`, `upstream`, `not_json` or `crashed`, and only worth
-  /// reading when [fromModel] is false. It exists because those reasons are
-  /// answered by different people: a seller can wait out a slow provider,
-  /// answered by different people — a seller can wait out a slow provider, only
-  /// the store owner can set a key — and one sentence for all of them sends the
-  /// seller off to wait for something that is not going to change.
+  /// reading when [fromModel] is false. Those reasons are answered by
+  /// different people — a seller can wait out a slow provider, only the store
+  /// owner can set a key — and one sentence for all of them sends the seller
+  /// off to wait for something that is not going to change.
   final String fallbackReason;
 
-  /// How many calls to the provider it took.
-  final int passes;
+  /// Whether the writer kept to its own rule. False is not a failure: the
+  /// review sheet shows what there is and the seller completes it.
+  bool get inRule =>
+      bullets.length >= ProductDescriptionAi.minBullets &&
+      words <= ProductDescriptionAi.maxWords;
 }
 
 /// Why a tap did not produce a description. Every case has a sentence the
