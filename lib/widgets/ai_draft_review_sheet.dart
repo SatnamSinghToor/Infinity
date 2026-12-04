@@ -88,13 +88,13 @@ class _AiDraftReviewSheetState extends State<AiDraftReviewSheet> {
   void _changed() => setState(() {});
 
   List<String> get _keptBullets => [
-        for (final c in _bullets)
-          if (ProductDescriptionAi.countWords(c.text) >= 2) c.text.trim(),
-      ];
+    for (final c in _bullets)
+      if (ProductDescriptionAi.countWords(c.text) >= 2) c.text.trim(),
+  ];
 
   int get _words => ProductDescriptionAi.countWords(
-        ProductDescriptionAi.compose(_summary.text, _keptBullets),
-      );
+    ProductDescriptionAi.compose(_summary.text, _keptBullets),
+  );
 
   /// Why "Use this text" is off, or null when it is on. The rule is the
   /// function's rule, said again here because the seller is the one editing.
@@ -149,8 +149,11 @@ class _AiDraftReviewSheetState extends State<AiDraftReviewSheet> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Iconsax.magicpen,
-                        color: AppConstants.primaryColor, size: 20),
+                    const Icon(
+                      Iconsax.magicpen,
+                      color: AppConstants.primaryColor,
+                      size: 20,
+                    ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
@@ -198,10 +201,12 @@ class _AiDraftReviewSheetState extends State<AiDraftReviewSheet> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    _Label(l10n.aiReviewBulletsLabel(
-                      ProductDescriptionAi.minBullets,
-                      ProductDescriptionAi.maxBullets,
-                    )),
+                    _Label(
+                      l10n.aiReviewBulletsLabel(
+                        ProductDescriptionAi.minBullets,
+                        ProductDescriptionAi.maxBullets,
+                      ),
+                    ),
                     for (var i = 0; i < _bullets.length; i++)
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -230,8 +235,12 @@ class _AiDraftReviewSheetState extends State<AiDraftReviewSheet> {
                           for (final c in checks)
                             Chip(
                               avatar: const Icon(Iconsax.tick_square, size: 14),
-                              label: Text(c,
-                                  style: const TextStyle(fontSize: 12)),
+                              label: Text(
+                                c,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 12),
+                              ),
                               visualDensity: VisualDensity.compact,
                             ),
                         ],
@@ -246,8 +255,9 @@ class _AiDraftReviewSheetState extends State<AiDraftReviewSheet> {
                           ),
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight:
-                            problem == null ? FontWeight.w400 : FontWeight.w600,
+                        fontWeight: problem == null
+                            ? FontWeight.w400
+                            : FontWeight.w600,
                         color: problem == null
                             ? AppConstants.textSecondaryColor
                             : AppConstants.dangerColor,
@@ -269,8 +279,11 @@ class _AiDraftReviewSheetState extends State<AiDraftReviewSheet> {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: Text(l10n.aiReviewDiscard,
-                            maxLines: 1, overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          l10n.aiReviewDiscard,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -279,8 +292,11 @@ class _AiDraftReviewSheetState extends State<AiDraftReviewSheet> {
                       child: FilledButton.icon(
                         onPressed: problem == null ? _use : null,
                         icon: const Icon(Iconsax.tick_circle, size: 18),
-                        label: Text(l10n.aiReviewUse,
-                            maxLines: 1, overflow: TextOverflow.ellipsis),
+                        label: Text(
+                          l10n.aiReviewUse,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ],
