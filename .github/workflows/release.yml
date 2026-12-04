@@ -380,12 +380,35 @@ jobs:
           args=(--title "Infinity $v" --notes-file notes.md --target "$GITHUB_SHA")
           if [ "${{ inputs.prerelease }}" = "true" ]; then args+=(--prerelease); fi
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release edit "$tag" --title "Infinity $v" --notes-file notes.md
+            # A re-run, or a tag that was moved: keep the release, refresh
+            # the notes, and make sure it is not left as a draft (deleting a
+            # tag turns its release into one).
+            gh release edit "$tag" --title "Infinity $v" --notes-file notes.md --draft=false
           else
             gh release create "$tag" "${args[@]}"
           fi
           shopt -s nullglob
           files=(dist/*/*)
-          echo "Uploading ${#files[@]} files"
-          gh release upload "$tag" "${files[@]}" --clobber
-          gh release view "$tag" --json url --jq .url
+          echo "Uploading ${#files[@]} files:"
+          ls -la dist/*/
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::no build artifacts were downloaded"
+            exit 1
+          fi
+          # 1.0.1's first publish failed on the upload with every build
+          # green. The asset API is the flaky step, so each file gets its
+          # own attempts; one bad transfer must not cost a 25-minute rebuild.
+          for f in "${files[@]}"; do
+            for attempt in 1 2 3 4 5; do
+              if gh release upload "$tag" "$f" --clobber; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "::error::could not upload $f after 5 attempts"
+                exit 1
+              fi
+              echo "upload of $f failed (attempt $attempt), retrying"
+              sleep $((attempt * 10))
+            done
+          done
+          gh release view "$tag" --json url,assets --jq '.url, (.assets[] | "  \(.name)  \(.size) bytes")'
