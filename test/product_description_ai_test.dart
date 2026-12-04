@@ -5,17 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:infinity/services/product_description_service.dart';
 
-/// The seller's AI writer is built on one number: a description is 700 words at
-/// the shortest and 1500 at the longest. Two lines sell nothing, and a page the
-/// buyer never reaches the end of is worse than no page.
+/// The seller's AI writer is built on one rule: a description is a summary of
+/// one or two sentences and three or four points, under 110 words in all, and
+/// it is a draft until the seller has read every line of it. A 1500-word page
+/// nobody reads is how a wrong material gets published; a text this short is
+/// checked on a phone in under a minute, and it is what `pg_trgm` search and
+/// the product page's "About this item" strip are built for.
 ///
 /// The rule only holds while both halves agree about it — the app, which asks
-/// for the page and shows the count under the box, and
+/// for the draft and shows the count under the box, and
 /// `supabase/functions/generate-product-description/index.ts`, which writes it
-/// and checks what came back. The button used to fail with "Could not generate
-/// description" for four different reasons, none of them the seller's fault and
-/// none of them named; these tests are the word-count arithmetic, the decoding
-/// of a reply, and the pins that keep the two halves from drifting apart.
+/// and cuts what came back to the same ceiling. The button used to fail with
+/// "Could not generate description" for four different reasons, none of them
+/// the seller's fault and none of them named; these tests are the word-count
+/// arithmetic, the decoding of a reply, and the pins that keep the two halves
+/// from drifting apart.
 void main() {
   String read(String path) => File(path).readAsStringSync();
 
@@ -49,13 +53,38 @@ void main() {
     return lines.join('\n');
   }
 
+  /// A short draft in the layout the function writes: a summary line, a blank
+  /// line, then one bullet per line.
+  String draftText(int bullets) => ProductDescriptionAi.compose(
+        'A plain summary of the product for the buyer.',
+        List.generate(bullets, (i) => 'Point number $i about it'),
+      );
+
   group('the length rule', () {
-    test('the app and the function want the same page', () {
-      expect(ProductDescriptionAi.minWords, 700);
-      expect(ProductDescriptionAi.maxWords, 1500);
+    test('the app and the function want the same short draft', () {
+      expect(ProductDescriptionAi.maxWords, 110);
+      expect(ProductDescriptionAi.summaryMaxWords, 45);
+      expect(ProductDescriptionAi.minBullets, 3);
+      expect(ProductDescriptionAi.maxBullets, 4);
+      expect(ProductDescriptionAi.bulletMaxWords, 14);
       expect(function, isNotEmpty, reason: '$functionPath is missing');
-      expect(function, contains('const MIN_WORDS = 700;'));
-      expect(function, contains('const MAX_WORDS = 1500;'));
+      expect(function, contains('const MAX_WORDS = 110;'));
+      expect(function, contains('const SUMMARY_MAX_WORDS = 45;'));
+      expect(function, contains('const MIN_BULLETS = 3;'));
+      expect(function, contains('const MAX_BULLETS = 4;'));
+      expect(function, contains('const BULLET_MAX_WORDS = 14;'));
+      // The old rule must not come back by a stray constant.
+      expect(function, isNot(contains('MIN_WORDS = 700')));
+      expect(function, isNot(contains('MAX_WORDS = 1500')));
+    });
+
+    test('a reviewed draft is composed in the product page layout', () {
+      final text = ProductDescriptionAi.compose(
+        '  A summary.  ',
+        const <String>['One', ' ', 'Two '],
+      );
+      expect(text, 'A summary.\n\n\u2022 One\n\u2022 Two');
+      expect(ProductDescriptionAi.compose('', const <String>[]), '');
     });
 
     test('words are counted as both sides count them', () {
@@ -63,24 +92,28 @@ void main() {
       expect(ProductDescriptionAi.countWords(''), 0);
       expect(ProductDescriptionAi.countWords('   \n \t '), 0);
       // Titles and bullets are words too: the seller sees one number, and it
-      // is the number that says whether the page is long enough.
+      // is the number that says whether the text is short enough.
       expect(ProductDescriptionAi.countWords('Care:\n\u2022 keep it dry'), 5);
     });
 
-    test('a page over the ceiling is cut, and cut at a sentence', () {
-      final capped = ProductDescriptionAi.capToMax(page(2600));
+    test('a text over the ceiling is cut, and cut at a sentence', () {
+      // An older deployment that still writes a page is the case this guards:
+      // the page must not reach `products.description`.
+      final capped = ProductDescriptionAi.capToMax(page(400));
       final words = ProductDescriptionAi.countWords(capped);
-      expect(words, lessThanOrEqualTo(1500));
-      expect(words, greaterThanOrEqualTo(1400));
+      expect(words, lessThanOrEqualTo(110));
+      expect(words, greaterThanOrEqualTo(90));
       expect(capped.trimRight().endsWith('.'), isTrue);
       expect(capped, startsWith('w0_0 w1_1 w2_2'));
     });
 
-    test('a page inside the rule is handed over as it was written', () {
-      final text = page(900);
+    test('a text inside the rule is handed over as it was written', () {
+      final text = page(60);
       expect(ProductDescriptionAi.capToMax(text), text.trim());
       // The cut must not re-paragraph a seller's text on its way past.
       expect(ProductDescriptionAi.capToMax(text), isNot(contains('\n\n')));
+      final draft = draftText(4);
+      expect(ProductDescriptionAi.capToMax(draft), draft);
     });
 
     test('the app waits longer than the function is allowed to write', () {
@@ -90,31 +123,49 @@ void main() {
       expect(
         ProductDescriptionAi.timeout.inMilliseconds,
         greaterThan(int.parse(budget![1]!)),
-        reason: 'a page still on its way must not be called a failure',
+        reason: 'a draft still on its way must not be called a failure',
       );
       expect(
         ProductDescriptionAi.timeout.inSeconds,
-        lessThan(200),
-        reason: 'and a seller must not be left waiting forever',
+        lessThan(90),
+        reason: 'and a seller must not be left waiting on a short text',
       );
     });
   });
 
   group('the reply', () {
-    test('a description and its highlights are read out of the json', () {
+    test('the summary, bullets and checks are read out of the json', () {
       final draft = ProductDescriptionAi.draftFrom(<String, dynamic>{
-        'description': page(20),
-        'highlights': <String>['One line', 'Another'],
-        'model': 'gpt-4o-mini',
-        'passes': 2,
+        'description': draftText(3),
+        'summary': 'A plain summary of the product for the buyer.',
+        'bullets': <String>['One line', 'Another', 'A third'],
+        'check': <String>['net weight', 'expiry date'],
+        'model': 'openai/gpt-oss-120b',
+        'review_required': true,
       });
-      expect(draft.words, 20);
-      // Short of the floor, so the seller is offered the tap that continues.
-      expect(draft.inRange, isFalse);
-      expect(draft.shortBy, ProductDescriptionAi.minWords - 20);
-      expect(draft.highlights, <String>['One line', 'Another']);
+      expect(draft.summary, 'A plain summary of the product for the buyer.');
+      expect(draft.bullets, <String>['One line', 'Another', 'A third']);
+      expect(draft.checks, <String>['net weight', 'expiry date']);
+      expect(draft.words, ProductDescriptionAi.countWords(draftText(3)));
+      expect(draft.inRule, isTrue);
       expect(draft.fromModel, isTrue);
-      expect(draft.passes, 2);
+    });
+
+    test('a page from an older deployment is still a draft to review', () {
+      // No summary, no bullets, 400 words: the first paragraph becomes the
+      // summary, the text is capped, and the sheet shows what there is. The
+      // seller finishes it; the writer is not trusted with it.
+      final draft = ProductDescriptionAi.draftFrom(<String, dynamic>{
+        'description': page(400),
+        'highlights': <String>['One line', 'Another'],
+      });
+      expect(draft.words, lessThanOrEqualTo(ProductDescriptionAi.maxWords));
+      expect(
+        ProductDescriptionAi.countWords(draft.summary),
+        lessThanOrEqualTo(ProductDescriptionAi.summaryMaxWords),
+      );
+      expect(draft.bullets, <String>['One line', 'Another']);
+      expect(draft.inRule, isFalse);
     });
 
     test('a reply that is a json string is still a reply', () {
@@ -123,11 +174,11 @@ void main() {
       // which threw, and the cast was the last thing the seller saw.
       final body = jsonEncode(<String, dynamic>{
         'description': page(30),
-        'highlights': <String>['One line'],
+        'bullets': <String>['One line'],
       });
       final draft = ProductDescriptionAi.draftFrom(body);
       expect(draft.words, 30);
-      expect(draft.highlights, <String>['One line']);
+      expect(draft.bullets, <String>['One line']);
     });
 
     test('a reply that is not json names itself and shows what came back', () {
@@ -138,13 +189,24 @@ void main() {
       expect(failure.detail, contains('502 Bad Gateway'));
     });
 
-    test('a reply without a description is a failure, not an empty box', () {
+    test('a reply with nothing in it is a failure, not an empty box', () {
       final failure = failureFrom(
         () => ProductDescriptionAi.draftFrom(<String, dynamic>{
-          'highlights': <String>['One line'],
+          'check': <String>['net weight'],
         }),
       );
       expect(failure.problem, ProductDescriptionProblem.empty);
+    });
+
+    test('a reply with parts but no text is composed from the parts', () {
+      final draft = ProductDescriptionAi.draftFrom(<String, dynamic>{
+        'summary': 'Just the summary.',
+        'bullets': <String>['One', 'Two', 'Three'],
+      });
+      expect(
+        draft.description,
+        'Just the summary.\n\n\u2022 One\n\u2022 Two\n\u2022 Three',
+      );
     });
 
     test('a too-long reply is capped before the seller is shown it', () {
@@ -154,7 +216,21 @@ void main() {
       expect(draft.words, lessThanOrEqualTo(ProductDescriptionAi.maxWords));
     });
 
-    test('highlights are plain, deduped, and at most eight', () {
+    test('bullets are plain, deduped, and at most four', () {
+      final out = ProductDescriptionAi.bulletsFrom(<Object?>[
+        '- **Bold** claim',
+        'Bold CLAIM',
+        ' 1. Numbered one',
+        12,
+        'x',
+        'three',
+        'four',
+        'five',
+      ]);
+      expect(out, <String>['Bold claim', 'Numbered one', 'three', 'four']);
+    });
+
+    test('stored highlights are plain, deduped, and at most eight', () {
       final long = ('a ' * 60).trim();
       final out = ProductDescriptionAi.highlightsFrom(<Object?>[
         '- **Bold** claim',
@@ -180,7 +256,7 @@ void main() {
       expect(out, isNot(contains('eleven')));
     });
 
-    test('a composed page is not sold as the model writing', () {
+    test('a composed draft is not sold as the model writing', () {
       final draft = ProductDescriptionAi.draftFrom(<String, dynamic>{
         'description': page(25),
         'model': 'infinity-composed',
@@ -189,7 +265,7 @@ void main() {
       expect(draft.fromModel, isFalse);
     });
 
-    test('a composed page says why the model did not write it', () {
+    test('a composed draft says why the model did not write it', () {
       final refused = ProductDescriptionAi.draftFrom(<String, dynamic>{
         'description': page(25),
         'fallback': true,
@@ -328,22 +404,30 @@ void main() {
   group('the two halves', () {
     test('the function is in git and writes to the rule it is given', () {
       expect(function, isNotEmpty);
-      // Asked for in the prompt, and then checked: a floor nobody verifies is
-      // a wish.
-      expect(function, contains('between {{MIN}} and {{MAX}} words'));
+      // Asked for in the prompt, and then checked: a ceiling nobody verifies
+      // is a wish.
+      expect(function, contains('at most {{SUMMARY_MAX}} words'));
+      expect(function, contains('{{MIN_BULLETS}} to {{MAX_BULLETS}} points'));
       expect(function, contains('function capWords'));
-      expect(function, contains('function continuationBrief'));
-      expect(function, contains('inRange: wordCount >= minWords'));
-      expect(function, contains('shortBy: Math.max(0, minWords - wordCount)'));
-      // A page this long cannot be written inside one request's patience.
-      expect(function, contains('out_of_time'));
+      expect(function, contains('function cleanBullets'));
+      expect(function, contains('function parseAnswer'));
+      // One call: a draft this short has no second pass to run out of time in.
+      expect(function, isNot(contains('continuationBrief')));
+      expect(function, isNot(contains('AI_MAX_PASSES')));
+      // The model is told what it may not invent, and where to put it.
+      expect(function, contains('Put it in "check"'));
+      // And the app is told, in the reply, that this is a draft to review.
+      expect(function, contains('review_required: true'));
+      expect(function, contains('summary: draft.summary'));
+      expect(function, contains('bullets: draft.bullets'));
+      expect(function, contains('check: draft.checks'));
     });
 
     test('the function needs a login, and answers without a key', () {
       expect(function, contains('authUser(req)'));
       expect(function, contains("'AI_AUTH'"));
       expect(function, contains('rateWindow('));
-      expect(function, contains('composeFallback(input, range.minWords)'));
+      expect(function, contains('composeFallback(input, maxWords)'));
       expect(function, contains("model: 'infinity-composed'"));
     });
 
@@ -384,8 +468,8 @@ void main() {
 
     test('the ask travels with the request', () {
       final service = read('lib/services/product_description_service.dart');
-      expect(service, contains("'minWords': minWords"));
       expect(service, contains("'maxWords': maxWords"));
+      expect(service, isNot(contains("'minWords'")));
       expect(service, contains("'generate-product-description'"));
       // The Supabase call is here and nowhere else, so the decoding is one
       // place to read.
@@ -403,13 +487,22 @@ void main() {
         screen,
         isNot(contains("_descriptionController.text = data['description']")),
       );
-      // The rule is shown, not just asked for, and a short page offers the tap
-      // that finishes it.
+      // The rule is shown, not just asked for.
       expect(screen, contains('addProductWordCount('));
       expect(screen, contains('addProductDescriptionRule('));
-      expect(screen, contains('addProductGenerateShort('));
-      expect(screen, contains('addProductExtend'));
       expect(screen, contains('addProductGenerateFromNotes'));
+      // Human in the loop: the draft goes through the review sheet, and only
+      // what the seller kept reaches the box. The screen must not write the
+      // writer's text into the controller on its own.
+      expect(screen, contains('showAiDraftReview(context, draft'));
+      expect(
+        screen,
+        contains('_descriptionController.text = kept.description'),
+      );
+      expect(
+        screen,
+        isNot(contains('_descriptionController.text = draft.description')),
+      );
       // Each reason the model did not write the page has its own line, and the
       // two that a second tap cannot fix do not come with a retry button.
       expect(screen, contains('addProductGenerateAiRefused'));
@@ -417,12 +510,24 @@ void main() {
       expect(screen, contains('addProductGenerateAiDown'));
       expect(screen, contains('addProductGenerateMisconfigured'));
       expect(screen, contains('addProductGenerateCrashed'));
-      // A long page has to be readable where it was written.
-      expect(screen, contains('maxLines: 10'));
+      // The text has to be readable where it was written.
+      expect(screen, contains('maxLines: 8'));
       // A failure waits on the screen for the seller to come back to it, and
       // the reason reaches the log too.
       expect(screen, contains('RoleInlineError('));
       expect(screen, contains("debugPrint('generate description failed"));
+    });
+
+    test('the review sheet is mandatory and cannot be waved away', () {
+      final sheet = read('lib/widgets/ai_draft_review_sheet.dart');
+      expect(sheet, contains('isDismissible: false'));
+      expect(sheet, contains('enableDrag: false'));
+      // The rule is enforced on the seller's edits too, with the same numbers.
+      expect(sheet, contains('ProductDescriptionAi.minBullets'));
+      expect(sheet, contains('ProductDescriptionAi.maxWords'));
+      expect(sheet, contains('aiReviewIntro'));
+      expect(sheet, contains('aiReviewCheckLabel'));
+      expect(sheet, contains("onPressed: problem == null ? _use : null"));
     });
 
     test('the strings are in the English file, with their descriptions', () {
@@ -430,11 +535,20 @@ void main() {
       final arb = decoded as Map<String, dynamic>;
       const keys = <String>[
         'addProductGenerating',
-        'addProductExtend',
         'addProductDescriptionRule',
         'addProductWordCount',
         'addProductWritingHelp',
-        'addProductGenerateShort',
+        'aiReviewTitle',
+        'aiReviewIntro',
+        'aiReviewSummaryLabel',
+        'aiReviewBulletsLabel',
+        'aiReviewOptionalPoint',
+        'aiReviewCheckLabel',
+        'aiReviewNeedSummary',
+        'aiReviewNeedBullets',
+        'aiReviewTooLong',
+        'aiReviewUse',
+        'aiReviewDiscard',
         'addProductGenerateFromNotes',
         'addProductGenerateOffline',
         'addProductGenerateSlow',
@@ -457,8 +571,13 @@ void main() {
       // The numbers come from the code, so the wording and the rule cannot
       // drift apart.
       expect(arb['addProductWordCount'], contains('{count}'));
-      expect(arb['addProductWordCount'], contains('{min}'));
       expect(arb['addProductWordCount'], contains('{max}'));
+      expect(arb['addProductWordCount'], isNot(contains('{min}')));
+      expect(arb['addProductDescriptionRule'], contains('{max}'));
+      // The old keys are gone: a stray reference to them is a build break,
+      // which is the right kind of break.
+      expect(arb.containsKey('addProductExtend'), isFalse);
+      expect(arb.containsKey('addProductGenerateShort'), isFalse);
     });
   });
 }

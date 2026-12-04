@@ -4,6 +4,19 @@ All notable changes to Infinity.
 
 ---
 
+## [Unreleased]
+
+### Changed
+- AI product descriptions are short and checked. "Generate with AI" now
+  drafts a 1–2 sentence summary and 3–4 bullet points (under 110 words), and
+  opens them in a mandatory review sheet — every line is editable, the model
+  lists the facts it could not know ("net weight", "expiry date") for the
+  seller to add, and only "Use this text" writes into the description box.
+  The 700–1500-word page is gone: nobody read it, no seller could vouch for
+  it, and it diluted `pg_trgm` search. One provider call instead of up to
+  three (`AI_BUDGET_MS` 50 s, `AI_REQUEST_TIMEOUT_MS` 40 s; `AI_MAX_PASSES`
+  removed).
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed

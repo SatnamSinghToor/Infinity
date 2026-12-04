@@ -4269,26 +4269,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addProductGenerating => 'Writing…';
 
   @override
-  String get addProductExtend => 'Add more with AI';
-
-  @override
-  String addProductDescriptionRule(int min, int max) {
-    return 'The AI writes $min–$max words: what it is, why it is worth buying, what is in the pack, how to use it, and what buyers ask.';
+  String addProductDescriptionRule(int max) {
+    return 'Short and true: one or two sentences and 3–4 points, under $max words. The AI drafts it; you check every line before it is used.';
   }
 
   @override
-  String addProductWordCount(int count, int min, int max) {
-    return '$count words · target $min–$max';
+  String addProductWordCount(int count, int max) {
+    return '$count words · keep it under $max';
   }
 
   @override
   String get addProductWritingHelp =>
-      'Writing a full page — about a minute for 700 to 1500 words.';
+      'Drafting a short summary and 3–4 points — a few seconds.';
 
   @override
-  String addProductGenerateShort(int count) {
-    return 'Only $count words so far — tap Generate again to extend the page.';
+  String get aiReviewTitle => 'Check the AI draft';
+
+  @override
+  String get aiReviewIntro =>
+      'AI can get facts wrong. Read every line and fix anything that is not true of your product — a wrong detail becomes a return.';
+
+  @override
+  String get aiReviewSummaryLabel => 'Summary';
+
+  @override
+  String aiReviewBulletsLabel(int min, int max) {
+    return 'Key points ($min–$max)';
   }
+
+  @override
+  String get aiReviewOptionalPoint => 'Optional — add a point the AI missed';
+
+  @override
+  String get aiReviewCheckLabel =>
+      'Buyers will ask about these — add them if you can:';
+
+  @override
+  String get aiReviewNeedSummary => 'Write one or two sentences in the summary.';
+
+  @override
+  String aiReviewNeedBullets(int min) {
+    return 'Keep at least $min points, a few words each.';
+  }
+
+  @override
+  String aiReviewTooLong(int count, int max) {
+    return '$count words — keep the whole text under $max.';
+  }
+
+  @override
+  String get aiReviewUse => 'Use this text';
+
+  @override
+  String get aiReviewDiscard => 'Discard';
 
   @override
   String get addProductGenerateFromNotes =>

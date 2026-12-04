@@ -65,9 +65,15 @@ interface NotifyPayload {
 
 ### 2. `generate-product-description`
 
-**Called from**: `ProductDescriptionService.generateDescription()` → Seller "Generate with AI" button  
+**Called from**: `ProductDescriptionAi.write()` → Seller "Generate with AI" button  
 **Auth**: User JWT (automatically sent by Supabase SDK)  
-**Rate Limit**: 8 requests / 10 minutes per user (configurable via `AI_RATE_MAX`)
+**Rate Limit**: 8 requests / 10 minutes per user (configurable via `AI_RATE_MAX`)  
+**Shape**: a short, checked draft — a 1–2 sentence summary plus 3–4 bullet
+points, under 110 words in all. The app opens the reply in a mandatory review
+sheet; nothing reaches `products.description` until the seller has read every
+line and tapped "Use this text". (The earlier 700–1500-word page was dropped in
+the December 2026 architecture review: unread, unverifiable, and bad for
+`pg_trgm` search.)
 
 ```typescript
 // Request
@@ -75,26 +81,25 @@ interface RequestBody {
   name?: string;           // Required
   category?: string;
   unit?: string;
-  description?: string;    // Seller's notes
+  description?: string;    // Seller's notes — the only facts the model may use
   store?: string;          // Store name
-  minWords?: number;       // Default 700
-  maxWords?: number;       // Default 1500
+  maxWords?: number;       // Ceiling for the whole text; default 110, max 160
 }
 
 // Response (success)
 {
-  description: string;     // 700-1500 words, 8 sections + highlights
-  highlights: string[];    // 6-8 short lines
+  description: string;     // summary + blank line + "• " bullets, ≤ max_words
+  summary: string;         // 1–2 sentences, ≤ 45 words
+  bullets: string[];       // 3–4 lines, ≤ 14 words each
+  highlights: string[];    // same list as bullets (product page strip)
+  check: string[];         // facts the brief did not give: "net weight", "expiry date"…
   word_count: number;
-  min_words: number;
   max_words: number;
-  in_range: boolean;       // true if 700-1500
-  short_by: number;        // Words below 700 (0 if in_range)
-  passes: number;          // AI continuation passes used
-  out_of_time: boolean;    // Hit budgetMs limit
-  model: string;           // e.g., "gpt-4o-mini"
+  in_range: boolean;       // ≥ 3 bullets and under max_words
+  review_required: true;   // always — the app must show the review sheet
+  model: string;           // e.g., "openai/gpt-oss-120b" or "infinity-composed"
   fallback: boolean;       // true if composed without AI
-  fallback_reason: string; // 'no_key' | 'bad_key' | 'bad_address' | 'timeout' | 'provider_limit' | 'upstream' | 'not_json' | 'crashed'
+  fallback_reason: string; // '' | 'no_key' | 'bad_key' | 'bad_address' | 'bad_request' | 'timeout' | 'provider_limit' | 'upstream' | 'not_json' | 'crashed'
 }
 
 // Response (error)
@@ -115,15 +120,14 @@ interface RequestBody {
 AI_API_KEY (or OPENAI_API_KEY / GROQ_API_KEY)
 AI_MODEL (optional)
 AI_BASE_URL (optional)
-AI_TEMPERATURE (optional, default 0.7)
-AI_REQUEST_TIMEOUT_MS (optional, default 90000)
-AI_BUDGET_MS (optional, default 120000)
-AI_MAX_TOKENS (optional)
-AI_MAX_PASSES (optional, default 3)
+AI_TEMPERATURE (optional, default 0.4)
+AI_REQUEST_TIMEOUT_MS (optional, default 40000)
+AI_BUDGET_MS (optional, default 50000)
+AI_MAX_TOKENS (optional, default 600)
 AI_RATE_MAX (optional, default 8)
 ```
 
-**Fallback Behavior**: If no key / provider error / timeout → composes description from seller's notes using same structure, marks `fallback: true`, `model: "duggu-composed"`.
+**Fallback Behavior**: If no key / provider error / timeout → composes the same short shape from the seller's own notes (nothing invented), marks `fallback: true`, `model: "infinity-composed"`. The review sheet still opens, with a notice saying why the model did not write it.
 
 ---
 

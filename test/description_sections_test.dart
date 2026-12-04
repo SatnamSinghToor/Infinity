@@ -26,6 +26,29 @@ void main() {
     expect(parts.specs, isEmpty);
   });
 
+  test('the short AI draft reads as a summary and About this item', () {
+    // What the review sheet writes into the box: the summary, a blank line,
+    // then the bullets — with no title, which is how the writer keeps the
+    // text under the ceiling and still fills the product page's strip.
+    final parts = DescriptionParts.parse(
+      'A 500 g pack of Darjeeling second-flush black tea for everyday brewing.'
+      '\n\n'
+      '\u2022 Net quantity 500 g, loose leaf\n'
+      '\u2022 Second flush, Darjeeling origin\n'
+      '\u2022 Resealable pouch keeps the leaf fresh',
+    );
+    expect(
+      parts.summary,
+      'A 500 g pack of Darjeeling second-flush black tea for everyday brewing.',
+    );
+    expect(parts.bullets, [
+      'Net quantity 500 g, loose leaf',
+      'Second flush, Darjeeling origin',
+      'Resealable pouch keeps the leaf fresh',
+    ]);
+    expect(parts.sections, isEmpty);
+  });
+
   test('the AI writer layout splits into summary, bullets and sections', () {
     final parts = DescriptionParts.parse(
       'Amul cheese is creamy and rich in calcium.\n'

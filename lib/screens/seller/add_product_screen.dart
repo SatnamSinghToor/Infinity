@@ -18,6 +18,7 @@ import '../../services/product_description_service.dart';
 import '../../services/supabase_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/tokens.dart';
+import '../../widgets/ai_draft_review_sheet.dart';
 import '../../widgets/category_picker_sheet.dart';
 import '../../widgets/gradient_app_bar.dart';
 import '../../widgets/role_common.dart';
@@ -85,16 +86,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
   bool _isSaving = false;
   bool _isUploadingImage = false;
 
-  /// Whether the last answer from the AI writer fell short of the 700-word
-  /// floor. The floor is the whole point of the feature
-  /// (`ProductDescriptionAi.minWords` / `.maxWords`), so a page that ran out of
-  /// the writer's time budget is said aloud instead of passed off as finished —
-  /// and the button becomes "Add more with AI", because another tap continues
-  /// from what is already in the box. It clears itself once the count is there,
-  /// whoever got it there.
-  bool _descriptionShort = false;
-
-  /// How many words are in the box, kept live against the rule.
+  /// How many words are in the box, kept live against the ceiling
+  /// (`ProductDescriptionAi.maxWords`). A short description is read on a
+  /// phone and checked by the seller; a long one is neither.
   int _descriptionWords = 0;
 
   /// Why the last tap failed, in one line, kept on screen until it is dealt
@@ -204,18 +198,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
     }
   }
 
-  /// Keeps the word count under the description box live, and lets the
-  /// "still short" notice go away as soon as the page reaches 700 words —
-  /// whether the writer got it there or the seller did.
+  /// Keeps the word count under the description box live.
   void _onDescriptionChanged() {
     final words = ProductDescriptionAi.countWords(_descriptionController.text);
-    if (words == _descriptionWords && !_descriptionShort) return;
-    safeSetState(() {
-      _descriptionWords = words;
-      if (_descriptionShort && words >= ProductDescriptionAi.minWords) {
-        _descriptionShort = false;
-      }
-    });
+    if (words == _descriptionWords) return;
+    safeSetState(() => _descriptionWords = words);
   }
 
   Future<void> _loadMyStoreName() async {
@@ -540,30 +527,26 @@ class _AddProductScreenState extends State<AddProductScreen> {
   /// tap would start a second page and a save would store half of one.
   bool get _aiBlocked => _isGeneratingDescription || _isSaving;
 
-  /// The button's word: working, or extending a page that stopped under the
-  /// floor, or writing one from the top.
+  /// The button's word: working, or writing.
   String _aiButtonLabel(AppLocalizations l10n) {
     if (_isGeneratingDescription) return l10n.addProductGenerating;
-    if (_descriptionShort) return l10n.addProductExtend;
     return l10n.addProductGenerate;
   }
 
   /// The line under the box: what the writer is doing while it does it, and
-  /// how many words there are against the 700 to 1500 the feature is built
-  /// around once there is an answer.
+  /// how many words there are against the ceiling once there is an answer.
   String _descriptionStatus(AppLocalizations l10n) {
     if (_isGeneratingDescription) return l10n.addProductWritingHelp;
     return l10n.addProductWordCount(
       _descriptionWords,
-      ProductDescriptionAi.minWords,
       ProductDescriptionAi.maxWords,
     );
   }
 
-  /// Grey for a page inside the rule, the app's own colour for one the writer
-  /// left under it — so the seller sees the gap without a dialog about it.
+  /// Grey inside the ceiling; the app's own colour over it, so the seller
+  /// sees a text that has grown too long for a phone without a dialog about it.
   TextStyle _descriptionStatusStyle() {
-    if (!_descriptionShort) {
+    if (_descriptionWords <= ProductDescriptionAi.maxWords) {
       return const TextStyle(
         fontSize: 12,
         color: AppConstants.textSecondaryColor,
@@ -576,15 +559,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
-  /// Asks the AI writer for the description, and puts the answer in the box.
+  /// Asks the AI writer for a draft, opens it for review, and puts what the
+  /// seller kept into the box.
   ///
-  /// The seller's own words are only ever replaced by a description that
-  /// arrived: a failure leaves the box exactly as it was, which is the
-  /// opposite of the first version of this button, where an answer without a
-  /// `description` in it wrote an empty string over what had just been typed.
-  /// What the writer is asked for is 700 to 1500 words, and a reply under the
-  /// floor is reported as such — with a second tap that continues from the
-  /// page instead of starting it again.
+  /// Human in the loop, always: the writer's answer is a summary and three or
+  /// four points, and every one of them goes through the review sheet before
+  /// it is used — a model that writes "cotton" for a polyester shirt is a
+  /// return, and the only person who knows the shirt is the seller. The
+  /// seller's own words are only ever replaced by a draft they accepted: a
+  /// failure, or a discarded draft, leaves the box exactly as it was.
   Future<void> _generateDescription() async {
     final l10n = AppLocalizations.of(context);
     final name = _nameController.text.trim();
@@ -614,23 +597,19 @@ class _AddProductScreenState extends State<AddProductScreen> {
         store: _myStoreName ?? '',
       );
       if (!mounted) return;
-      // Assigning the text first lets the listener refresh the count; the
-      // writer's own flags are settled after it, so a page that stopped short
-      // still says so once.
-      _descriptionController.text = draft.description;
-      safeSetState(() {
-        if (draft.highlights.isNotEmpty) _highlights = draft.highlights;
-        _descriptionWords = ProductDescriptionAi.countWords(draft.description);
-        _descriptionShort = !draft.inRange;
-      });
-      if (!draft.inRange) {
-        roleSay(context, l10n.addProductGenerateShort(draft.words));
-      } else if (!draft.fromModel) {
-        // The page is publishable either way; what the seller is told depends
-        // on why the model did not write it, because two of those reasons are
-        // waited out and two of them are fixed in somebody's settings.
-        roleSay(context, _fallbackLine(l10n, draft.fallbackReason));
-      }
+      // The writing is done; the reading is the seller's, and the button
+      // should not say "Writing…" while they do it.
+      safeSetState(() => _isGeneratingDescription = false);
+      // The draft is publishable either way; what the seller is told depends
+      // on why the model did not write it, because two of those reasons are
+      // waited out and two of them are fixed in somebody's settings.
+      final notice =
+          draft.fromModel ? null : _fallbackLine(l10n, draft.fallbackReason);
+      final kept = await showAiDraftReview(context, draft, notice: notice);
+      if (!mounted || kept == null) return;
+      // Assigning the text lets the listener refresh the count.
+      _descriptionController.text = kept.description;
+      safeSetState(() => _highlights = kept.bullets);
     } on ProductDescriptionFailure catch (failure) {
       debugPrint('generate description failed: $failure');
       if (mounted) {
@@ -1318,9 +1297,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ),
                 Pressable(
                     child: TextButton.icon(
-                  // A description this long is not written in a second, so the
-                  // writer keeps the button to itself while it works — and
-                  // saving during a run would store half a page.
+                  // The writer keeps the button to itself while it works —
+                  // and saving during a run would store a half-read draft.
                   onPressed: _aiBlocked ? null : _generateDescription,
                   icon: _isGeneratingDescription
                       ? const SizedBox(
@@ -1338,10 +1316,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ],
             ),
             Text(
-              l10n.addProductDescriptionRule(
-                ProductDescriptionAi.minWords,
-                ProductDescriptionAi.maxWords,
-              ),
+              l10n.addProductDescriptionRule(ProductDescriptionAi.maxWords),
               style: const TextStyle(
                 fontSize: 12,
                 height: 1.35,
@@ -1351,9 +1326,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
             const SizedBox(height: 6),
             TextField(
               controller: _descriptionController,
-              // A page of this length has to be readable and fixable in the
-              // box it was written into: four lines showed a fifth of it.
-              maxLines: 10,
+              // A summary and four points, readable and fixable in the box
+              // they were written into.
+              maxLines: 8,
               readOnly: _isGeneratingDescription,
               decoration: InputDecoration(
                 hintText: l10n.addProductDescriptionHint,

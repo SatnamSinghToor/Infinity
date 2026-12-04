@@ -2,22 +2,29 @@
 //
 // The "Generate with AI" button on Add Product has called this function by
 // name since it was written (`lib/screens/seller/add_product_screen.dart`,
-// through `lib/services/product_description_service.dart`), and its source was
-// never in this repository — `supabase/README.md` listed it under "Missing
-// here, present only in the dashboard". So the button answered "Could not
-// generate description" and nobody could see why: a function that lives only in
-// one project's dashboard cannot be reviewed, cannot be fixed, and goes away
-// with the project. This file is that function, plus the length rule the whole
-// feature is now built around.
+// through `lib/services/product_description_service.dart`).
 //
-// The rule: 700 words at the shortest, 1500 at the longest — the same pair the
-// app asks with (`ProductDescriptionAi.minWords` / `.maxWords`) and shows under
-// the description box. A two-line description sells nothing, and a description
-// the buyer never reaches the end of is worse. A floor like that cannot be left
-// to good manners, so the length is *verified* here: the writer is given a word
-// budget per section, what comes back is counted, a text short of the floor is
-// continued (up to AI_MAX_PASSES times), and a text over the ceiling is cut at
-// the last sentence that fits.
+// The rule, since the architecture review of December 2026: SHORT. A product
+// page is read on a six-inch phone by a buyer, and checked on the same phone
+// by a shopkeeper who has to vouch for every word of it. The 700-to-1500-word
+// page this function used to write could not be read, let alone checked, and
+// an unchecked AI page is how a polyester shirt gets sold as cotton and comes
+// back as a return. So the writer now produces:
+//
+//   - a summary of one or two sentences (SUMMARY_MAX_WORDS at most), and
+//   - three or four bullet points (BULLET_MAX_WORDS each) of concrete facts,
+//   - plus `check`: the details a buyer will ask about that the seller's brief
+//     did not give, so the seller fills them in instead of the model guessing.
+//
+// Everything is counted and cut here, not trusted: a summary over its budget
+// is cut at a sentence, bullets over theirs are cut at a clause, a fifth
+// bullet is dropped. The whole text stays under MAX_WORDS, which also keeps
+// `pg_trgm` search sharp — a 1500-word page dilutes the product's own keywords
+// among filler, a dense 80-word one does not.
+//
+// The reply is a DRAFT. The app opens it in a review sheet where the seller
+// reads and edits every line before anything reaches the description box
+// (`review_required: true` in the reply says so to an older app too).
 //
 // Secrets (Supabase dashboard → Edge Functions → Secrets):
 //   AI_API_KEY       the provider key. Without it the function still answers —
@@ -31,17 +38,15 @@
 //                    OpenRouter  https://openrouter.ai/api/v1
 //                    DeepSeek    https://api.deepseek.com/v1
 //                    Together    https://api.together.xyz/v1
-//   AI_TEMPERATURE       0..2, default 0.7
-//   AI_REQUEST_TIMEOUT_MS  one call to the provider, default 90000
-//   AI_BUDGET_MS         the whole request, passes included, default 120000 —
-//                        what runs out of it is answered with what was written
-//   AI_MAX_TOKENS        overrides the token budget the word target sets
-//   AI_MAX_PASSES        writing passes per request, default 3
+//   AI_TEMPERATURE       0..2, default 0.4 (facts, not flourish)
+//   AI_REQUEST_TIMEOUT_MS  one call to the provider, default 40000
+//   AI_BUDGET_MS         the whole request, default 50000
+//   AI_MAX_TOKENS        overrides the token budget for one answer
 //   AI_RATE_MAX          descriptions one account may ask for in ten minutes,
 //                        default 8 — raise it while testing ten products
 //
 // Writing without a key: a request that cannot be answered by the model is
-// still answered. `composeFallback` builds the page out of what the seller
+// still answered. `composeFallback` builds the draft out of what the seller
 // typed, in the same shape and within the same length rule, and says so in the
 // reply (`model: "infinity-composed"`, `fallback: true`). That is the difference
 // between a seller who can publish and a seller who saw a red banner.
@@ -69,7 +74,6 @@ type RequestBody = {
   unit?: unknown;
   description?: unknown;
   store?: unknown;
-  minWords?: unknown;
   maxWords?: unknown;
 };
 
@@ -79,28 +83,34 @@ type RequestBody = {
 // the length rule below was tested without a Supabase project or an API key.
 // ——————————————————————————————————————————————————————————————————————————————
 
-/** The length rule for a Infinity product description, in words. */
-const MIN_WORDS = 700;
-const MAX_WORDS = 1500;
+/** The length rule for an Infinity product description, in words: the whole
+ *  text — summary and bullets together — stays under this. */
+const MAX_WORDS = 110;
 
-/** What a caller may ask for, however odd the request is. The app asks with the
- *  rule above; these bounds only stop a hand-made request from turning one
- *  button tap into a 50,000-word bill. */
-const MIN_ALLOWED = 150;
-const MAX_ALLOWED = 2500;
+/** The shortest text still worth handing over. Less is a name repeated. */
+const MIN_WORDS = 8;
 
-/** Shortest stub of a line still worth keeping when a text is cut to size. */
-const MIN_STUB_WORDS = 12;
+/** The summary: one or two sentences. */
+const SUMMARY_MAX_WORDS = 45;
 
-/** How many words at the join are compared when two texts meet. */
-const MAX_OVERLAP_WORDS = 40;
+/** The bullets: how many, and how long each. */
+const MIN_BULLETS = 3;
+const MAX_BULLETS = 4;
+const BULLET_MAX_WORDS = 14;
 
-/** Shortest continuation worth appending; less is the model saying it has no
- *  more to give, and keeping it would only start another pass. */
-const MIN_PASS_WORDS = 15;
+/** How many "check this" lines go back. More is a form, not a reminder. */
+const MAX_CHECKS = 5;
+
+/** What a caller may still ask for as a ceiling. The app asks with MAX_WORDS;
+ *  the bound only stops a hand-made request from asking for a page. */
+const MAX_ALLOWED = 160;
 
 /** A bullet, as the plain-text field shows it. */
 const BULLET = '\u2022 ';
+
+/** Tokens for one answer: a hundred words of text, framed as json, with room
+ *  for the model to overshoot before this file cuts it back. */
+const ANSWER_TOKENS = 600;
 
 const clamp = (value: number, low: number, high: number): number =>
   value < low ? low : (value > high ? high : value);
@@ -121,207 +131,166 @@ function countWords(text: string): number {
 }
 
 /** Text reduced to what it says: no markdown, no case, no punctuation noise, so
- *  two texts can be compared with each other. */
+ *  two lines can be compared with each other. */
 function signature(text: string): string {
   return wordList(text)
     .join(' ')
     .toLowerCase()
     .replace(/\bhttps?:\/\/\S+/g, ' url ')
-    .replace(/[^a-z0-9\u0900-\u097F ]+/g, '')
+    .replace(/[^a-z0-9\u0900-\u097F\u0A00-\u0A7F ]+/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-/**
- * How many of the first words of `after` are already the last words of
- * `before`. A model asked to continue very often repeats the sentence it
- * stopped on, and a paragraph that says a thing twice is what the seller would
- * then have to delete by hand.
- */
-function repeatedHead(before: string, after: string): number {
-  const old = wordList(before);
-  const fresh = wordList(after);
-  const room = Math.min(old.length, fresh.length, MAX_OVERLAP_WORDS);
-  for (let size = room; size >= 6; size--) {
-    if (
-      signature(old.slice(old.length - size).join(' ')) ===
-        signature(fresh.slice(0, size).join(' '))
-    ) {
-      return size;
-    }
-  }
-  return 0;
-}
-
-/** Drop `count` words from the front, whole lines first — so the shape of what
- *  is left survives the cut. */
-function dropWords(text: string, count: number): string {
-  let left = count;
-  const out: string[] = [];
-  for (const line of text.split('\n')) {
-    if (left <= 0) {
-      out.push(line);
-      continue;
-    }
-    const words = wordList(line);
-    if (words.length <= left) {
-      left -= words.length;
-      continue;
-    }
-    out.push(words.slice(left).join(' '));
-    left = 0;
-  }
-  return out.join('\n').trim();
-}
-
-/** What a continuation pass adds to what is already written, repeat taken out
- *  — or nothing at all, when the pass turned out to repeat the page. */
-function appendPass(before: string, after: string): string {
-  const skip = repeatedHead(before, after);
-  const kept = skip > 0 ? dropWords(after, skip) : after.trim();
-  return countWords(kept) >= MIN_PASS_WORDS ? kept : '';
-}
-
-/**
- * At most `maxWords` of `text`, cut where it hurts least: whole lines while
- * they fit, a line's worth of words when they do not, and then back up to the
- * last sentence end — but never below `minWords`, because half a thought at the
- * end of a product page reads as a broken app.
- */
-function capWords(text: string, maxWords: number, minWords: number): string {
-  // Inside the rule already: the text is handed over as it was written, and
-  // this function only ever re-shapes a page that is too long for the box.
-  if (countWords(text) <= maxWords) return text.trim();
-  const kept: string[] = [];
-  let used = 0;
-  for (const raw of text.trim().split(/\n+/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    const size = countWords(line);
-    if (used + size <= maxWords) {
-      kept.push(line);
-      used += size;
-      continue;
-    }
-    const room = maxWords - used;
-    if (room >= MIN_STUB_WORDS) {
-      kept.push(wordList(line).slice(0, room).join(' '));
-    }
-    break;
-  }
-  let out = kept.join('\n\n');
-  const tail = out.slice(-600);
-  const stops = [...tail.matchAll(/[.!?\u0964](?=["')\]]?\s|$)/g)];
-  const last = stops.length > 0 ? stops[stops.length - 1] : null;
-  if (last !== null && last.index !== undefined) {
-    const cut = out.length - tail.length + last.index + 1;
-    const shorter = out.slice(0, cut).trim();
-    if (countWords(shorter) >= minWords) out = shorter;
-  }
-  return out;
-}
-
-/**
- * Models write markdown unless told otherwise, and this text lands in a plain
- * box: a `**bold**` would be printed with its asterisks on the product page. So
- * markdown is taken out here rather than trusted to the prompt — headings
- * become their own line, bullets become the app's bullet, and the "Sure! Here
- * is a description…" manners at either end are dropped.
- */
-function toPlainText(text: string): string {
-  let out = text
-    .replace(/```[a-zA-Z]*\n?/g, '')
-    // A link is kept as its words and loses the address: the box has no
-    // links, and a URL in a product description is a way for a model to
-    // send a buyer somewhere the seller never meant.
+/** One line of model text as plain words: no markdown, no bullet glyph, no
+ *  link, no emoji, one space between words. */
+function plainLine(text: string): string {
+  return text
     .replace(/\[([^\]]+)\]\((?:https?:)?\/\/[^)\s]*\)/g, '$1')
     .replace(/\b(?:https?:\/\/|www\.)\S+/gi, '')
-    .replace(/ {2,}/g, ' ')
-    .replace(/^\s{0,3}#{1,6}\s*(.+?)\s*:?\s*$/gm, (_m, head: string) => {
-      const h = head.replace(/[*_`]/g, '').trim();
-      return h.endsWith(':') ? h : `${h}:`;
-    })
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/__([^_]+)__/g, '$1')
-    .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1$2')
-    .replace(/(^|[\s(])_([^_\n]+)_/g, '$1$2')
     .replace(/`([^`\n]+)`/g, '$1')
-    .replace(/^\s*[-*\u2013\u2022]\s+/gm, BULLET)
+    .replace(/[*_#]+/g, '')
+    .replace(/^\s*(?:[-\u2013\u2022\u00b7]|\d{1,2}[.)])\s*/, '')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
-    .replace(/[ \t]+$/gm, '');
-
-  const lines = out.split('\n');
-  // A preamble or a sign-off, if the model added one anyway.
-  while (
-    lines.length > 2 &&
-    /^(sure|certainly|of course|here'?s|here is|below i?s)/i.test(lines[0].trim())
-  ) {
-    lines.shift();
-  }
-  while (
-    lines.length > 2 &&
-    /^(let me know|let us know|hope this|hope you|would you like|want me to|need anything)/i
-      .test(lines[lines.length - 1].trim())
-  ) {
-    lines.pop();
-  }
-  out = lines
-    .filter((line) => !/^\s*(===+|(---+|___+|=+)\s*)$/.test(line))
-    .join('\n');
-  return out.replace(/\n{3,}/g, '\n\n').trim();
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-/**
- * Take apart what the writer sent. The `===DESCRIPTION===` /
- * `===HIGHLIGHTS===` frame it is asked to keep is optional on the way in: an
- * answer from an older prompt, or one that forgot the frame halfway, still has
- * to come back as a description and not as a page with `===` in it.
- */
-function parseDraft(text: string): { description: string; highlights: string[] } {
-  const marks = /={2,}\s*DESCRIPTION\s*={2,}/i;
-  const hl = /={2,}\s*(?:HIGHLIGHTS|FEATURES)\s*={2,}/i;
-  let body = text;
-  let tail = '';
-  const at = body.search(hl);
-  if (at >= 0) {
-    tail = body.slice(at).replace(hl, '');
-    body = body.slice(0, at);
+/** Where the last sentence of [text] ends, or -1 when there is none. A
+ *  punctuation mark counts only when it is followed by a space or the end. */
+function lastSentenceEnd(text: string): number {
+  for (let i = text.length - 1; i >= 0; i--) {
+    const c = text[i];
+    if (c !== '.' && c !== '!' && c !== '?' && c !== '\u0964') continue;
+    if (i + 1 >= text.length || /\s/.test(text[i + 1])) return i + 1;
   }
-  body = body.replace(marks, '');
-  if (tail === '') {
-    // Unframed: the highlights, if any, stand under a line that only says so.
-    const loose = /\n[ \t]*highlights?[ \t]*:?[ \t]*\n/i.exec(body);
-    if (loose !== null && loose.index >= 0) {
-      tail = body.slice(loose.index + loose[0].lastIndexOf('\n') + 1);
-      body = body.slice(0, loose.index);
-    }
-  }
-  const highlights = tail
-    .split('\n')
-    .map((line) => line.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s*/, '').trim())
-    .filter((line) => line.length > 2);
-  return { description: toPlainText(body), highlights };
+  return -1;
 }
 
-/** Six to eight short lines for the product page's Highlights, no more, no
- *  duplicate, none that is a whole sentence. */
-function cleanHighlights(list: string[]): string[] {
+/** [text] cut to [max] words, at the end of a sentence when one fits and at a
+ *  clause (comma, dash) or a word when none does. Nothing is added. */
+function capWords(text: string, max: number): string {
+  const words = wordList(text);
+  if (words.length <= max) return text.trim();
+  const cut = words.slice(0, max).join(' ');
+  const sentence = lastSentenceEnd(cut);
+  if (sentence > 0 && countWords(cut.slice(0, sentence)) >= Math.ceil(max / 3)) {
+    return cut.slice(0, sentence).trim();
+  }
+  const clause = Math.max(cut.lastIndexOf(', '), cut.lastIndexOf(' \u2014 '), cut.lastIndexOf(' - '));
+  if (clause > 0 && countWords(cut.slice(0, clause)) >= Math.ceil(max / 2)) {
+    return cut.slice(0, clause).trim();
+  }
+  return cut.replace(/[,;:\u2014-]+$/, '').trim();
+}
+
+/** The bullets, cleaned: one line each, no duplicate, none longer than
+ *  BULLET_MAX_WORDS, at most MAX_BULLETS. */
+function cleanBullets(list: unknown[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const item of list) {
-    const text = toPlainText(item)
-      .replace(/^[•-]\s*/, '')
-      .replace(/\s*\n\s*/g, ' ')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-    if (text.length < 3) continue;
+    if (typeof item !== 'string') continue;
+    const text = capWords(plainLine(item), BULLET_MAX_WORDS).replace(/[.;,]+$/, '');
+    if (countWords(text) < 2) continue;
     const key = signature(text);
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    out.push(text.length > 70 ? `${text.slice(0, 69).trimEnd()}\u2026` : text);
-    if (out.length === 8) break;
+    out.push(text);
+    if (out.length === MAX_BULLETS) break;
   }
   return out;
+}
+
+/** The "check before you publish" lines: short, deduped, capped. */
+function cleanChecks(list: unknown[], bullets: string[]): string[] {
+  const taken = new Set(bullets.map(signature));
+  const out: string[] = [];
+  for (const item of list) {
+    if (typeof item !== 'string') continue;
+    const text = capWords(plainLine(item), 10).replace(/[.;,]+$/, '');
+    if (countWords(text) < 1) continue;
+    const key = signature(text);
+    if (!key || taken.has(key)) continue;
+    taken.add(key);
+    out.push(text);
+    if (out.length === MAX_CHECKS) break;
+  }
+  return out;
+}
+
+type Pieces = { summary: string; bullets: unknown[]; checks: unknown[] };
+
+/**
+ * Take apart what the writer sent. It is asked for json; a model that answered
+ * with prose anyway, or wrapped the json in a code fence, is still read: the
+ * first paragraph is the summary and the bullet lines are the bullets.
+ */
+function parseAnswer(text: string): Pieces {
+  const fenced = text.replace(/```[a-zA-Z]*\n?/g, '').trim();
+  const open = fenced.indexOf('{');
+  const close = fenced.lastIndexOf('}');
+  if (open >= 0 && close > open) {
+    try {
+      const obj = JSON.parse(fenced.slice(open, close + 1)) as {
+        summary?: unknown;
+        bullets?: unknown;
+        check?: unknown;
+        checks?: unknown;
+      };
+      const summary = typeof obj.summary === 'string' ? plainLine(obj.summary) : '';
+      const bullets = Array.isArray(obj.bullets) ? obj.bullets : [];
+      const checks = Array.isArray(obj.check)
+        ? obj.check
+        : Array.isArray(obj.checks)
+        ? obj.checks
+        : [];
+      if (summary !== '' || bullets.length > 0) {
+        return { summary, bullets: bullets as unknown[], checks: checks as unknown[] };
+      }
+    } catch {
+      // Not json after all: read it as text below.
+    }
+  }
+  const lines = fenced.split('\n').map((line) => line.trim()).filter((line) => line !== '');
+  const bullets: string[] = [];
+  const prose: string[] = [];
+  for (const line of lines) {
+    if (/^(?:[-*\u2022\u00b7]|\d{1,2}[.)])\s+/.test(line)) bullets.push(line);
+    else if (!/^(sure|certainly|of course|here'?s|here is|below i?s)/i.test(line)) prose.push(line);
+  }
+  return { summary: plainLine(prose.join(' ')), bullets, checks: [] };
+}
+
+/** The pieces fitted to the rule, and the text the box will hold: the summary,
+ *  a blank line, the bullets — the layout `DescriptionParts.parse` in the app
+ *  reads into "summary" and "About this item". */
+function fit(pieces: Pieces, maxWords: number): {
+  summary: string;
+  bullets: string[];
+  checks: string[];
+  description: string;
+} {
+  const summary = capWords(pieces.summary, SUMMARY_MAX_WORDS);
+  let bullets = cleanBullets(pieces.bullets);
+  // The whole text stays under the ceiling: a bullet goes before the summary
+  // does, because the summary is the one line every buyer reads.
+  let total = countWords(summary) + bullets.reduce((n, b) => n + countWords(b), 0);
+  while (total > maxWords && bullets.length > MIN_BULLETS) {
+    total -= countWords(bullets[bullets.length - 1]);
+    bullets = bullets.slice(0, -1);
+  }
+  const description = [summary, bullets.map((b) => `${BULLET}${b}`).join('\n')]
+    .filter((part) => part !== '')
+    .join('\n\n');
+  return {
+    summary,
+    bullets,
+    checks: cleanChecks(pieces.checks, bullets),
+    description: capWords(description, maxWords),
+  };
 }
 
 /** What the seller typed, fitted to what one request can carry. */
@@ -330,24 +299,9 @@ function clip(value: unknown, max: number): string {
   return text.length > max ? text.slice(0, max) : text;
 }
 
-/** The word range to write for, inside what this file will write at all. */
-function wordRange(min: number, max: number): { minWords: number; maxWords: number } {
-  const minWords = clamp(min, MIN_ALLOWED, MAX_ALLOWED);
-  const maxWords = clamp(Math.max(max, minWords), minWords, Math.max(MAX_ALLOWED, minWords));
-  return { minWords, maxWords };
-}
-
-/** The token budget for one answer: the word target plus a fifth, because a
- *  model counting to 1500 needs room to overshoot before this file cuts it
- *  back. ~1.6 tokens per word of Indian-English prose, and the estimate is
- *  generous on purpose. */
-function tokensFor(target: number): number {
-  return Math.round(target * 1.6) + 300;
-}
-
-/** How much of the budget one continuation may use. */
-function tokensLeft(target: number, written: number): number {
-  return clamp(Math.round((target - written) * 1.8) + 120, 320, tokensFor(target));
+/** The ceiling to write for, inside what this file will write at all. */
+function ceiling(max: number): number {
+  return clamp(max, 40, MAX_ALLOWED);
 }
 
 type Config = {
@@ -357,58 +311,47 @@ type Config = {
   temperature: number;
   requestTimeoutMs: number;
   budgetMs: number;
-  maxPasses: number;
   maxTokens: number;
 };
 
 type Draft = {
   description: string;
-  highlights: string[];
+  summary: string;
+  bullets: string[];
+  checks: string[];
   wordCount: number;
-  minWords: number;
   maxWords: number;
   inRange: boolean;
-  shortBy: number;
-  passes: number;
-  outOfTime?: boolean;
   model: string;
 };
 
-/** The house style, so that every seller's page reads alike and no model
- *  decides for itself that a description is a poem or a sales letter. */
-const SYSTEM_PROMPT = `You write product descriptions for Infinity, an Indian online
-marketplace. The reader is a first-time buyer in a small city, on a phone, often on a slow
-connection, and the seller's page has to carry the whole sale on its own words.
+/** The house style, so that every seller's draft reads alike and no model
+ *  decides for itself that a description is a sales letter. */
+const SYSTEM_PROMPT = `You draft product listings for Infinity, an Indian online marketplace.
+The reader is a buyer on a phone. The person who approves your draft is the shopkeeper, also on
+a phone, who must be able to read and check every word in under a minute.
 
-LENGTH IS THE RULE, not a suggestion: between {{MIN}} and {{MAX}} words. Count as you go and keep
-writing until the target is there. An answer under {{MIN}} words is a failed answer.
+ANSWER WITH JSON ONLY, in exactly this shape and nothing else:
+{"summary": "...", "bullets": ["...", "...", "..."], "check": ["...", "..."]}
 
-SHAPE
-- Plain text only. No markdown, no asterisks, no # signs, no tables, no links, no emoji.
-- One section title per line, ending with a colon. Bullets as a dot and a space.
-- One blank line between sections. No preamble and no sign-off: the first word is the first title.
-- The sections, in this order, about this long:
-  What this product is ({{S1}} words)
-  Why you will like it ({{S2}} words, as bullets)
-  Specifications and pack details ({{S3}} words, as bullets)
-  How to use it ({{S4}} words)
-  Storage and care ({{S5}} words)
-  Good to know ({{S6}} words)
-  Frequently asked questions ({{S7}} words: four questions, two sentences in each answer)
-  About the seller ({{S8}} words, last)
-- Then 6 to 8 highlights of 2 to 8 words each, for the Highlights strip.
+summary: one or two plain sentences, at most {{SUMMARY_MAX}} words. What the product is and who
+it is for.
+bullets: {{MIN_BULLETS}} to {{MAX_BULLETS}} points, each at most {{BULLET_MAX}} words, each one
+concrete fact a buyer decides on — quantity, size, material, use, pack. No two bullets on the same
+fact. No full stops at the end.
+check: up to {{MAX_CHECKS}} short labels (2 to 6 words each) for the details a buyer will ask about
+that the seller's brief did NOT give — for example "material", "net weight", "expiry date",
+"size chart", "warranty". Empty list if the brief covered them.
 
-HONESTY IS THE OTHER RULE
-- Only what the seller gave you, plus what is simply true of this kind of product.
-- Never invent a price, a discount, a warranty, an expiry date, a certification (FSSAI, BIS, ISI,
-  AGMARK, organic), a percentage, a test result, a number sold, a review or a rating.
-- No "100% genuine", no medical or cure claims, no promises about delivery, refund, COD or
-  exchange.
-- Where the seller gave nothing for a detail, write what is normal for the category and say that
-  the pack and the label are the final word on it.
-- Short words, complete sentences, no more than two or three superlatives in a page.
-- Write in the language the seller wrote in, English if they wrote nothing. Indian English, metric
-  units. Never a placeholder, never [your text here], never lorem ipsum.`;
+HONESTY IS THE RULE
+- Write only what the seller's brief says, or what is simply true of every product of this kind.
+- Never state a material, weight, size, count, price, discount, warranty, expiry, origin or
+  certification (FSSAI, BIS, ISI, AGMARK, organic) that the brief does not give. Put it in "check"
+  instead.
+- No "100% genuine", no medical or cure claims, no delivery, refund, COD or exchange promises.
+- No superlatives beyond one. No emoji, no markdown, no links, no hashtags.
+- Write in the language the seller wrote in; English if they wrote nothing. Indian English, metric
+  units. Never a placeholder.`;
 
 function fill(template: string, values: Record<string, string>): string {
   let out = template;
@@ -418,26 +361,8 @@ function fill(template: string, values: Record<string, string>): string {
   return out;
 }
 
-/** The length of each section, scaled to the range asked for. "About 1100
- *  words" is nothing a model can feel; eight parts of 140 words can be written
- *  one after another, and that is how the floor gets reached in one pass. */
-function sectionBudgets(minWords: number, maxWords: number): Record<string, string> {
-  const mid = (minWords + maxWords) / 2;
-  const share = (part: number): string => String(Math.round((mid * part) / 100));
-  return {
-    S1: share(14),
-    S2: share(18),
-    S3: share(15),
-    S4: share(13),
-    S5: share(10),
-    S6: share(11),
-    S7: share(13),
-    S8: share(6),
-  };
-}
-
-/** The brief for one page, built from the four boxes of the seller's form. */
-function sellerBrief(input: Record<string, string>, minWords: number, maxWords: number): string {
+/** The brief for one draft, built from the four boxes of the seller's form. */
+function sellerBrief(input: Record<string, string>): string {
   const notes = input.description;
   return [
     `Product name: ${input.name}`,
@@ -445,36 +370,12 @@ function sellerBrief(input: Record<string, string>, minWords: number, maxWords: 
     input.unit === '' ? '' : `Sold as: ${input.unit}`,
     input.store === '' ? '' : `Seller's store: ${input.store}`,
     notes === ''
-      ? 'The seller has written nothing yet. Write the whole page from the name and the ' +
-        'category, and keep every sentence true of any product of this kind.'
-      : `The seller's own notes: use them, keep what is in them, build the page around them, ` +
-        `and do not contradict a number they wrote.\n${notes}`,
-    `Write between ${minWords} and ${maxWords} words. Aim for ${
-      Math.round((minWords + maxWords) / 2)
-    }.`,
-    'Format exactly:\n===DESCRIPTION===\n<the description>\n===HIGHLIGHTS===\n<highlight per line>',
+      ? 'The seller has written nothing yet. Draft from the name and the category only, keep ' +
+        'every sentence true of any product of this kind, and list what you had to leave out ' +
+        'under "check".'
+      : `The seller's own notes — the only facts you may use:\n${notes}`,
+    'Answer with the json object only.',
   ].filter((line) => line !== '').join('\n');
-}
-
-/** The brief for a pass that only follows on, from where the last one stopped. */
-function continuationBrief(
-  name: string,
-  soFar: number,
-  minWords: number,
-  maxWords: number,
-): string {
-  const need = clamp(minWords - soFar + 120, 150, maxWords - soFar + 60);
-  return [
-    `Your description of "${name}" stopped at ${soFar} words. The floor is ${minWords}.`,
-    `Continue it from exactly where it stopped, with about ${need} more words, in the same`,
-    'voice and the same format.',
-    'Do not repeat a sentence that is already there, do not open a section that is',
-    `already written, and do not wrap up with a summary while ${
-      Math.max(0, minWords - soFar)
-    } words are still missing.`,
-    'Answer with the new words only.',
-    'Answer with the new words only.',
-  ].join('\n');
 }
 
 // ——————————————————————————————————————————————————————————————————————————————
@@ -556,8 +457,7 @@ function config(): Config | null {
   const groq = generic === '' ? get('GROQ_API_KEY') : '';
   const apiKey = firstText(generic, groq);
   if (apiKey === '') return null;
-  const temperature = Number.parseFloat(firstText(get('AI_TEMPERATURE'), '0.7'));
-  const maxWords = wordRange(MIN_WORDS, MAX_WORDS).maxWords;
+  const temperature = Number.parseFloat(firstText(get('AI_TEMPERATURE'), '0.4'));
   return {
     apiKey,
     baseUrl: firstText(
@@ -570,11 +470,10 @@ function config(): Config | null {
       get('OPENAI_MODEL'),
       groq !== '' ? GROQ.model : 'gpt-4o-mini',
     ),
-    temperature: Number.isFinite(temperature) ? clamp(temperature, 0, 2) : 0.7,
-    requestTimeoutMs: clamp(envInt(get('AI_REQUEST_TIMEOUT_MS'), 90000), 5000, 180000),
-    budgetMs: clamp(envInt(get('AI_BUDGET_MS'), 120000), 10000, 240000),
-    maxPasses: clamp(envInt(get('AI_MAX_PASSES'), 3), 1, 5),
-    maxTokens: envInt(get('AI_MAX_TOKENS'), tokensFor(maxWords)),
+    temperature: Number.isFinite(temperature) ? clamp(temperature, 0, 2) : 0.4,
+    requestTimeoutMs: clamp(envInt(get('AI_REQUEST_TIMEOUT_MS'), 40000), 5000, 120000),
+    budgetMs: clamp(envInt(get('AI_BUDGET_MS'), 50000), 10000, 120000),
+    maxTokens: envInt(get('AI_MAX_TOKENS'), ANSWER_TOKENS),
   };
 }
 
@@ -809,265 +708,88 @@ async function complete(
 }
 
 /**
- * The length rule, applied. Ask for the page; while it is short of the floor,
- * ask for the rest of it; cut it back when it is over the ceiling. The draft
- * says honestly how it ended (`in_range`, `short_by`) rather than failing a
- * 620-word page that is already worth reading: the seller's button then says
- * "tap again to extend", and the next request continues from what is in the
- * box, because the box's own text is the brief.
+ * One call to the writer, and the rule applied to what came back. There is no
+ * second pass: a draft this short is written in one go, and a draft that came
+ * back empty is a provider problem, not a short page.
  */
-async function writeWithinRange(
+async function writeDraft(
   cfg: Config,
   input: Record<string, string>,
-  minWords: number,
   maxWords: number,
   startedAt: number,
 ): Promise<Draft> {
   const system = fill(SYSTEM_PROMPT, {
-    MIN: String(minWords),
-    MAX: String(maxWords),
-    ...sectionBudgets(minWords, maxWords),
+    SUMMARY_MAX: String(SUMMARY_MAX_WORDS),
+    MIN_BULLETS: String(MIN_BULLETS),
+    MAX_BULLETS: String(MAX_BULLETS),
+    BULLET_MAX: String(BULLET_MAX_WORDS),
+    MAX_CHECKS: String(MAX_CHECKS),
   });
   const messages: ChatMessage[] = [
     { role: 'system', content: system },
-    { role: 'user', content: sellerBrief(input, minWords, maxWords) },
+    { role: 'user', content: sellerBrief(input) },
   ];
-
-  let body = '';
-  let highlights: string[] = [];
-  let passes = 0;
-  let timedOut = false;
-  for (let pass = 0; pass < cfg.maxPasses; pass++) {
-    const left = cfg.budgetMs - (Date.now() - startedAt);
-    if (pass > 0 && left < 4000) {
-      // Out of time, not out of words: what is written so far goes back, and
-      // `in_range: false` tells the app the page wants one more tap.
-      timedOut = true;
-      break;
-    }
-    const written = countWords(body);
-    const budget = pass === 0 ? cfg.maxTokens : tokensLeft(maxWords, written);
-    let answer: string | null;
-    try {
-      answer = await complete(
-        cfg,
-        messages,
-        budget,
-        Math.min(cfg.requestTimeoutMs, left),
-      );
-    } catch (e) {
-      // A first pass that failed has nothing to keep, and the caller then
-      // composes the page. A later pass that failed leaves a real page half
-      // written by the model, which is worth more than starting over — so it
-      // goes back short, and `in_range: false` says so.
-      if (pass === 0 || countWords(body) < MIN_ALLOWED) throw e;
-      console.error(
-        'generate-product-description: a pass failed, keeping what is written:',
-        e,
-      );
-      break;
-    }
-    if (answer === null) break;
-    passes += 1;
-    const draft = parseDraft(answer);
-    if (pass === 0) {
-      body = draft.description;
-      highlights = draft.highlights;
-    } else {
-      const added = appendPass(body, draft.description);
-      if (added !== '') {
-        body = `${body}\n\n${added}`;
-        if (highlights.length === 0) highlights = draft.highlights;
-      }
-    }
-    messages.push({ role: 'assistant', content: answer });
-    if (countWords(body) >= minWords) break;
-    if (pass + 1 < cfg.maxPasses) {
-      messages.push({
-        role: 'user',
-        content: continuationBrief(
-          input.name,
-          countWords(body),
-          minWords,
-          maxWords,
-        ),
-      });
-    }
+  const left = cfg.budgetMs - (Date.now() - startedAt);
+  const answer = await complete(
+    cfg,
+    messages,
+    cfg.maxTokens,
+    Math.min(cfg.requestTimeoutMs, Math.max(1000, left)),
+  );
+  if (answer === null) {
+    throw new UpstreamError(
+      'the AI provider answered with no text',
+      'AI_UPSTREAM',
+      502,
+      'upstream',
+    );
   }
-
-  const description = capWords(toPlainText(body), maxWords, minWords);
-  const wordCount = countWords(description);
+  const fitted = fit(parseAnswer(answer), maxWords);
+  const wordCount = countWords(fitted.description);
   return {
-    description,
-    highlights: cleanHighlights(highlights),
+    ...fitted,
     wordCount,
-    minWords,
     maxWords,
-    inRange: wordCount >= minWords && wordCount <= maxWords,
-    shortBy: Math.max(0, minWords - wordCount),
-    passes,
-    outOfTime: timedOut,
+    inRange: wordCount >= MIN_WORDS && wordCount <= maxWords &&
+      fitted.bullets.length >= MIN_BULLETS,
     model: cfg.model,
   };
 }
 
 /**
- * What the page looks like when no model answered — no key set, the provider
- * down, the request refused. The seller's own words are put in the same shape
- * as the AI's answer, in the same length rule, so the listing can still be
- * published and the seller is not sent to wait for somebody to fix a secret.
- * It writes nothing the seller did not say, and the reply is marked
- * `fallback: true` so the app can label it and the log can count it.
+ * What the draft looks like when no model answered — no key set, the provider
+ * down, the request refused. The seller's own words are put in the same shape,
+ * so the listing can still be published and the seller is not sent to wait for
+ * somebody to fix a secret. It writes nothing the seller did not say, and the
+ * reply is marked `fallback: true` so the app can label it.
  */
-function composeFallback(input: Record<string, string>, minWords: number): Draft {
+function composeFallback(input: Record<string, string>, maxWords: number): Draft {
   const notes = input.description
     .split(/[\n;]+/)
-    .map((line) => line.replace(/^[•*\-]\s*/, '').replace(/^\d+[.)]\s*/, '').trim())
-    .filter((line) => line.length > 2);
-  const facts = notes.length > 0 ? notes : [input.name];
-  const seller = input.store === '' ? 'The store' : input.store;
-  const category = input.category === '' ? 'this category' : input.category;
-  const unit = input.unit === '' ? 'as listed' : input.unit;
-
-  const section = (title: string, lines: string[]): string =>
-    `${title}:\n${
-      lines.filter((line) => line !== '').map((line) => `${BULLET}${line}`).join('\n')
-    }`;
-  const prose = (title: string, ...parts: string[]): string =>
-    `${title}:\n${parts.filter((p) => p !== '').join(' ')}`;
-
-  const parts: string[] = [];
-
-  parts.push(
-    prose(
-      'What this product is',
-      `${input.name} is listed on Infinity` +
-        `${input.category === '' ? '' : ` under ${input.category}`}` +
-        `${input.unit === '' ? '' : ` and sold as ${input.unit}`}.`,
-      ...(facts[0].toLowerCase() === input.name.toLowerCase() ? [] : [`${facts[0]}`]),
-      'This page is written from what the store published about the item, so that a buyer can ' +
-        'decide without having to ask first. Where a detail matters — the size on the pack, the ' +
-        'grade, the date printed on the label — the pack and the label are the final word, and ' +
-        'the store is happy to confirm either before the order is placed.',
-    ),
-  );
-
-  parts.push(
-    section('Why you will like it', [
-      ...facts.slice(0, 5),
-      input.unit === '' ? '' : `Sold as ${input.unit}`,
-      'Listed by a store that answers its buyers on Infinity',
-      'Packed for shipping once the order is accepted',
-      'The photos and the details on this page are the store\'s own',
-      'Ask the store about size, grade or fit before ordering, not after',
-    ].filter((line) => line !== '').slice(0, 8)),
-  );
-
-  parts.push(
-    section('Specifications and pack details', [
-      `Item: ${input.name}`,
-      `Category: ${category}`,
-      `Sold as: ${unit}`,
-      'Quantity or pack size: as shown on the product page',
-      'Variant, size or grade: the one selected at checkout, where the listing offers any',
-      'Net quantity, batch and date: as printed on the pack',
-      'Model or article number: as printed on the pack or listed by the store',
-      'Country of origin: as printed on the label',
-    ]),
-  );
-
-  parts.push(
-    prose(
-      'How to use it',
-      'Read the label and any card inside the pack before the item is first used, and use it for ' +
-        'the purpose it is made for, in the quantity the pack suggests.',
-      'Where a product of this kind has to be assembled, installed, cooked, measured or fitted, ' +
-        'follow the instructions in the box and the store\'s other photos first — most returns on ' +
-        'items like this one turn out to be a usage question rather than a fault.',
-      'Anything the pack does not answer is worth asking the store before ordering, not after: ' +
-        'the store page on Infinity lists its other products and how to reach it.',
-    ),
-  );
-
-  parts.push(
-    prose(
-      'Storage and care',
-      'Keep the item in its own pack, in a cool dry place, away from direct sun and damp, until it ' +
-        'is needed.',
-      'Wrappers, small parts and any silica gel should be kept out of reach of children and pets, ' +
-        'and thrown away once the item is out of the box.',
-      'Clean and maintain the product the way the card inside the pack says, and keep that card ' +
-        'with the bill — a service centre asks for it first.',
-      'Food and consumable items should be checked against the printed date the day they arrive, ' +
-        'and sealed again after every use.',
-    ),
-  );
-
-  parts.push(
-    prose(
-      'Good to know',
-      'The photos on this page are of the item the store keeps in stock. A small difference in ' +
-        'shade, print or finish between units of the same product is normal for goods made this ' +
-        'way, and is not a fault.',
-      'Where a product comes in sizes, grades or variants, the one that is sent is the one ' +
-        'selected at checkout, so it is worth reading the name on the order once before paying.',
-      'Stock on the page is the store\'s own count and can move during a busy day. An order is ' +
-        'confirmed when the seller accepts it, and Infinity tells the buyer either way.',
-      'This page was written from the store\'s listing. A buyer who needs certainty about a ' +
-        'specific number — a weight, a size, a date — should ask the store rather than read past ' +
-        'it.',
-    ),
-  );
-
-  parts.push(
-    prose(
-      'Frequently asked questions',
-      'Is this the exact item in the photo? The listing photo is of the product the store packs. ' +
-        'What is in the box is listed above, and the label on the pack is the final word if the ' +
-        'two ever differ.',
-      'What if the item arrives damaged? Tell the store from the order, with a photo of the pack ' +
-        'as it arrived, inside the return window Infinity allows. A damaged item is settled through ' +
-        'the return flow.',
-      'Can I return it if I change my mind? Return terms are the store\'s policy and Infinity\'s, as ' +
-        'shown on the order page at the time of buying. Read that policy before ordering ' +
-        'customised, perishable or sealed goods, where returns are narrower.',
-      'When will it be dispatched? The store packs the order once it is accepted. The order page ' +
-        'shows the status, and a notification arrives when the parcel leaves the store.',
-    ),
-  );
-
-  parts.push(
-    prose(
-      'About the seller',
-      `${seller} lists this product on Infinity and answers the questions buyers ask before ` +
-        'ordering.',
-      'The store\'s other products, its rating and how long it has been selling are on its Infinity ' +
-        'store page.',
-      'Asking about size, grade, compatibility or the date printed on the pack before buying is ' +
-        'usually quicker than reading a long page, and the answer usually comes the same day.',
-    ),
-  );
-
-  // The Highlights strip wants short lines, so the same facts are clipped
-  // here rather than pasted in whole.
-  const shortLines = [
-    ...facts.slice(0, 4),
-    input.unit,
-    'Sold by a store that answers its buyers',
-    'Packed once the order is accepted',
+    .map((line) => plainLine(line))
+    .filter((line) => countWords(line) >= 2);
+  const summary = notes.length > 0 && countWords(notes[0]) >= 4
+    ? notes[0]
+    : `${input.name}${input.category === '' ? '' : `, ${input.category.toLowerCase()}`}` +
+      `${input.unit === '' ? '' : `, sold as ${input.unit}`}.`;
+  const rest = notes.length > 0 && countWords(notes[0]) >= 4 ? notes.slice(1) : notes;
+  const bullets = [
+    ...rest,
+    input.unit === '' ? '' : `Pack: ${input.unit}`,
+    input.category === '' ? '' : `Category: ${input.category}`,
+    input.store === '' ? '' : `Sold by ${input.store}`,
   ].filter((line) => line !== '');
-
-  const description = capWords(toPlainText(parts.join('\n\n')), MAX_WORDS, minWords);
-  const wordCount = countWords(description);
+  const fitted = fit({
+    summary,
+    bullets,
+    checks: ['material or ingredients', 'net quantity', 'size or variant', 'expiry or warranty'],
+  }, maxWords);
+  const wordCount = countWords(fitted.description);
   return {
-    description,
-    highlights: cleanHighlights(shortLines),
+    ...fitted,
     wordCount,
-    minWords,
-    maxWords: MAX_WORDS,
-    inRange: wordCount >= minWords && wordCount <= MAX_WORDS,
-    shortBy: Math.max(0, minWords - wordCount),
-    passes: 0,
+    maxWords,
+    inRange: wordCount >= MIN_WORDS && wordCount <= maxWords,
     model: 'infinity-composed',
   };
 }
@@ -1203,10 +925,7 @@ async function respond(req: Request): Promise<Response> {
       400,
     );
   }
-  const range = wordRange(
-    envInt(String(body.minWords ?? ''), MIN_WORDS),
-    envInt(String(body.maxWords ?? ''), MAX_WORDS),
-  );
+  const maxWords = ceiling(envInt(String(body.maxWords ?? ''), MAX_WORDS));
 
   const cfg = config();
   let draft: Draft;
@@ -1214,35 +933,30 @@ async function respond(req: Request): Promise<Response> {
   let why = 'no_key';
   if (cfg === null) {
     fallback = true;
-    draft = composeFallback(input, range.minWords);
+    draft = composeFallback(input, maxWords);
   } else {
     try {
-      draft = await writeWithinRange(cfg, input, range.minWords, range.maxWords, startedAt);
+      draft = await writeDraft(cfg, input, maxWords, startedAt);
       why = '';
     } catch (e) {
-      // The seller keeps a page either way — that policy is what the whole
+      // The seller keeps a draft either way — that policy is what the whole
       // feature is built on, and it is why a bad provider day is a labelled
-      // fallback and not a red banner. What changed is that the reply now says
-      // *which* day it was: the page the seller reads is the same shape, and
+      // fallback and not a red banner. The reply says *which* day it was, so
       // the app can tell them whether another tap can help (down, paused, out
       // of time) or whether the server has to be fixed first (key, address).
       why = e instanceof UpstreamError ? e.reason : 'crashed';
       console.error('generate-product-description: the AI failed, composing instead:', e);
       fallback = true;
-      draft = composeFallback(input, range.minWords);
+      draft = composeFallback(input, maxWords);
     }
   }
 
-  if (draft.description === '' || draft.wordCount < MIN_ALLOWED) {
+  if (draft.description === '' || draft.wordCount < MIN_WORDS) {
     // Nothing to hand over. The app keeps the seller's own text in the box
     // rather than writing this failure into it.
     return refuse(user, startedAt, {
       error: 'the AI writer came back with nothing. Try again.',
       code: 'AI_EMPTY',
-      // Which nothing: the model answered with no text at all, or the
-      // composing had too little of the seller's to stretch. `why` is empty on
-      // the success path, so a bare hand-over of it would blame the missing
-      // key for a model that simply had nothing to say.
       fallback_reason: fallback ? why : 'empty_answer',
     }, 502);
   }
@@ -1252,10 +966,10 @@ async function respond(req: Request): Promise<Response> {
       event: 'ai_description',
       user,
       words: draft.wordCount,
-      min_words: range.minWords,
-      max_words: range.maxWords,
+      max_words: maxWords,
+      bullets: draft.bullets.length,
+      checks: draft.checks.length,
       in_range: draft.inRange,
-      passes: draft.passes,
       fallback,
       reason: why,
       model: draft.model,
@@ -1265,14 +979,18 @@ async function respond(req: Request): Promise<Response> {
 
   return json({
     description: draft.description,
-    highlights: draft.highlights,
+    summary: draft.summary,
+    bullets: draft.bullets,
+    // The product page's Highlights strip shows the same points; one list,
+    // one truth.
+    highlights: draft.bullets,
+    check: draft.checks,
     word_count: draft.wordCount,
-    min_words: range.minWords,
-    max_words: range.maxWords,
+    max_words: maxWords,
     in_range: draft.inRange,
-    short_by: draft.shortBy,
-    passes: draft.passes,
-    out_of_time: draft.outOfTime === true,
+    // A draft, every time: the app opens it for the seller to read and edit
+    // before it goes anywhere near the description box.
+    review_required: true,
     model: draft.model,
     fallback,
     fallback_reason: fallback ? why : '',

@@ -7678,35 +7678,89 @@ abstract class AppLocalizations {
   /// **'Writing…'**
   String get addProductGenerating;
 
-  /// Add product: the AI button's label after an answer that stopped short of the 700-word floor — the next tap continues the page instead of starting it again.
+  /// Add product: the line under the Description heading that says what the AI writer produces and that the seller reviews it.
   ///
   /// In en, this message translates to:
-  /// **'Add more with AI'**
-  String get addProductExtend;
+  /// **'Short and true: one or two sentences and 3–4 points, under {max} words. The AI drafts it; you check every line before it is used.'**
+  String addProductDescriptionRule(int max);
 
-  /// Add product: the line under the Description heading that says what the AI writer produces.
+  /// Add product: the live word count under the description box, against the ceiling the AI writes to.
   ///
   /// In en, this message translates to:
-  /// **'The AI writes {min}–{max} words: what it is, why it is worth buying, what is in the pack, how to use it, and what buyers ask.'**
-  String addProductDescriptionRule(int min, int max);
-
-  /// Add product: the live word count under the description box, against the length rule the AI writes to.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} words · target {min}–{max}'**
-  String addProductWordCount(int count, int min, int max);
+  /// **'{count} words · keep it under {max}'**
+  String addProductWordCount(int count, int max);
 
   /// Add product: what the word count line says while the AI writer is working.
   ///
   /// In en, this message translates to:
-  /// **'Writing a full page — about a minute for 700 to 1500 words.'**
+  /// **'Drafting a short summary and 3–4 points — a few seconds.'**
   String get addProductWritingHelp;
 
-  /// Add product: the AI writer ran out of its time budget before reaching 700 words, and the text it did write is in the box.
+  /// AI draft review sheet: title.
   ///
   /// In en, this message translates to:
-  /// **'Only {count} words so far — tap Generate again to extend the page.'**
-  String addProductGenerateShort(int count);
+  /// **'Check the AI draft'**
+  String get aiReviewTitle;
+
+  /// AI draft review sheet: the warning over the fields. Human review is mandatory before the text is used.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can get facts wrong. Read every line and fix anything that is not true of your product — a wrong detail becomes a return.'**
+  String get aiReviewIntro;
+
+  /// AI draft review sheet: label over the one-or-two-sentence summary field.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get aiReviewSummaryLabel;
+
+  /// AI draft review sheet: label over the bullet fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Key points ({min}–{max})'**
+  String aiReviewBulletsLabel(int min, int max);
+
+  /// AI draft review sheet: hint in an empty fourth bullet field.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — add a point the AI missed'**
+  String get aiReviewOptionalPoint;
+
+  /// AI draft review sheet: heading over the chips naming facts the seller's notes did not give (material, net weight, expiry).
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers will ask about these — add them if you can:'**
+  String get aiReviewCheckLabel;
+
+  /// AI draft review sheet: why Use is disabled — the summary is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write one or two sentences in the summary.'**
+  String get aiReviewNeedSummary;
+
+  /// AI draft review sheet: why Use is disabled — too few bullets.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least {min} points, a few words each.'**
+  String aiReviewNeedBullets(int min);
+
+  /// AI draft review sheet: why Use is disabled — the text is over the ceiling.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} words — keep the whole text under {max}.'**
+  String aiReviewTooLong(int count, int max);
+
+  /// AI draft review sheet: the button that puts the reviewed draft into the description box.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this text'**
+  String get aiReviewUse;
+
+  /// AI draft review sheet: the button that throws the draft away and leaves the box as it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get aiReviewDiscard;
 
   /// Add product: no AI provider is configured on the server, so the page was composed from what the seller typed. The reasons the provider itself failed are said apart, in their own lines.
   ///
