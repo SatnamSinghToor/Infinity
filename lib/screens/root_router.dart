@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../app/app_edition.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../providers/notification_provider.dart';
@@ -11,14 +12,18 @@ import '../providers/wishlist_provider.dart';
 import '../services/push_service.dart';
 import '../utils/constants.dart';
 import 'auth/login_screen.dart';
-import 'main_shell.dart';
 import 'onboarding_screen.dart';
-import 'seller/seller_dashboard_screen.dart';
-import 'delivery/delivery_dashboard_screen.dart';
-import 'admin/admin_dashboard_screen.dart';
+import 'wrong_edition_screen.dart';
 
 /// Decides which root screen to show: the login flow when signed out, or
 /// the screen matching the signed-in user's role.
+///
+/// The role's screen comes from [AppEdition.current], not from an import
+/// here: the full app maps every role, the Rider app maps only delivery, and
+/// this file is the same in both. The customer-side providers (cart,
+/// wishlist, orders, wallet) are looked up as optional for the same reason —
+/// the Rider app does not register them, and a `read<CartProvider>()` that
+/// finds nothing is a crash on the first frame.
 class RootRouter extends StatefulWidget {
   const RootRouter({super.key});
 
@@ -37,9 +42,13 @@ class _RootRouterState extends State<RootRouter> {
   @override
   void initState() {
     super.initState();
-    OnboardingScreen.hasSeen().then((seen) {
-      if (mounted) setState(() => _onboardingSeen = seen);
-    });
+    if (AppEdition.current.onboarding) {
+      OnboardingScreen.hasSeen().then((seen) {
+        if (mounted) setState(() => _onboardingSeen = seen);
+      });
+    } else {
+      _onboardingSeen = true;
+    }
     // A push that lands while the app is open refreshes the inbox.
     PushService.onPush = () {
       if (mounted) context.read<NotificationProvider>().loadNotifications();
@@ -69,11 +78,11 @@ class _RootRouterState extends State<RootRouter> {
     _syncedUserId = null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<CartProvider>().resetLocal();
-      context.read<WishlistProvider>().resetLocal();
-      context.read<OrderProvider>().resetLocal();
+      context.read<CartProvider?>()?.resetLocal();
+      context.read<WishlistProvider?>()?.resetLocal();
+      context.read<OrderProvider?>()?.resetLocal();
       context.read<NotificationProvider>().resetLocal();
-      context.read<WalletProvider>().resetLocal();
+      context.read<WalletProvider?>()?.resetLocal();
     });
   }
 
@@ -84,21 +93,24 @@ class _RootRouterState extends State<RootRouter> {
     }
     if (_syncedUserId == auth.userId) return;
     _syncedUserId = auth.userId;
-    context.read<CartProvider>().loadCart();
-    context.read<WishlistProvider>().loadWishlist();
-    // The delivery rule is read once the customer can read platform_config
-    // (RLS: authenticated), before the cart shows a fee.
-    unawaited(OrderProvider.loadPricing());
+    context.read<CartProvider?>()?.loadCart();
+    context.read<WishlistProvider?>()?.loadWishlist();
+    final orders = context.read<OrderProvider?>();
+    if (orders != null) {
+      // The delivery rule is read once the customer can read platform_config
+      // (RLS: authenticated), before the cart shows a fee.
+      unawaited(OrderProvider.loadPricing());
+      orders
+        ..loadOrders()
+        ..watchAllStatuses();
+    }
     // First sign-in on this device: now is when the notification prompt
     // has a reason the person can see.
     unawaited(PushService.askPermission());
-    context.read<OrderProvider>()
-      ..loadOrders()
-      ..watchAllStatuses();
     context.read<NotificationProvider>()
       ..loadNotifications()
       ..watchLive();
-    context.read<WalletProvider>().loadTransactions();
+    context.read<WalletProvider?>()?.loadTransactions();
   }
 
   @override
@@ -136,11 +148,16 @@ class _RootRouterState extends State<RootRouter> {
       );
     }
 
+    final edition = AppEdition.current;
     if (!auth.isLoggedIn) {
       if (_syncedUserId != null) _forgetSignedOutUserData();
 
-      // Skipped the login: browse the store; checkout asks for a login.
-      if (auth.isGuest) return const MainShell();
+      // Skipped the login: browse the store; checkout asks for a login. An
+      // app without a store (the Rider app) has nothing to skip to.
+      final store = edition.homeFor(UserRole.customer);
+      if (auth.isGuest && edition.guestBrowsing && store != null) {
+        return store();
+      }
 
       if (_onboardingSeen == null) {
         return const Scaffold(
@@ -159,15 +176,8 @@ class _RootRouterState extends State<RootRouter> {
 
     _syncUserData(auth);
 
-    switch (auth.role) {
-      case UserRole.seller:
-        return const SellerDashboardScreen();
-      case UserRole.delivery:
-        return const DeliveryDashboardScreen();
-      case UserRole.admin:
-        return const AdminDashboardScreen();
-      case UserRole.customer:
-        return const MainShell();
-    }
+    final home = edition.homeFor(auth.role);
+    if (home == null) return WrongEditionScreen(role: auth.role);
+    return home();
   }
 }

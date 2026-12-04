@@ -6,6 +6,17 @@ All notable changes to Infinity.
 
 ## [Unreleased]
 
+### Added
+- **Infinity Rider**: a second Android app from the same tree for delivery
+  partners (`--flavor rider -t lib/main_rider.dart`, package
+  `com.infinitystore.app.rider`). It maps only the delivery role (a
+  customer who signs in is told which app to install), registers only the
+  sign-in and notification state, drops the festival/onboarding artwork
+  (~12 MB) from its package, and is built per ABI. The release workflow
+  publishes `infinity-rider-<v>-android-<abi>.apk` and its App Bundle, and
+  CI writes the APK sizes to the run summary. The full app is now the
+  `customer` flavour; every Android build names one.
+
 ### Changed
 - AI product descriptions are short and checked. "Generate with AI" now
   drafts a 1–2 sentence summary and 3–4 bullet points (under 110 words), and

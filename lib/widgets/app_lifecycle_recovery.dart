@@ -112,21 +112,30 @@ class _AppLifecycleRecoveryState extends State<AppLifecycleRecovery>
       // Fire refreshes in parallel and keep the interface responsive even if
       // one backend request is slow. Providers expose their normal load errors
       // so the screens can offer their usual retry affordance.
-      unawaited(context.read<ProductProvider>().reload());
+      // The customer-side providers are optional: the Rider app
+      // (`main_rider.dart`) registers only sign-in and notifications, and a
+      // resume must not crash it looking for a cart it never had.
+      final products = context.read<ProductProvider?>();
+      if (products != null) unawaited(products.reload());
 
       if (context.read<AuthProvider>().isLoggedIn) {
-        unawaited(context.read<CartProvider>().loadCart());
-        unawaited(context.read<WishlistProvider>().loadWishlist());
-        final orders = context.read<OrderProvider>();
-        unawaited(orders.loadOrders());
-        // Re-opened, not just "kept": a watch whose socket died while the
-        // phone slept never says so, and would otherwise stay dead. A new
-        // watch also reopens the realtime socket if Android closed it.
-        orders.rewatchAllStatuses();
+        final cart = context.read<CartProvider?>();
+        if (cart != null) unawaited(cart.loadCart());
+        final wishlist = context.read<WishlistProvider?>();
+        if (wishlist != null) unawaited(wishlist.loadWishlist());
+        final orders = context.read<OrderProvider?>();
+        if (orders != null) {
+          unawaited(orders.loadOrders());
+          // Re-opened, not just "kept": a watch whose socket died while the
+          // phone slept never says so, and would otherwise stay dead. A new
+          // watch also reopens the realtime socket if Android closed it.
+          orders.rewatchAllStatuses();
+        }
         final notifications = context.read<NotificationProvider>();
         unawaited(notifications.loadNotifications());
         notifications.rewatchLive();
-        unawaited(context.read<WalletProvider>().loadTransactions());
+        final wallet = context.read<WalletProvider?>();
+        if (wallet != null) unawaited(wallet.loadTransactions());
       }
     } catch (error, stackTrace) {
       // Recovery is best-effort: an offline phone should still leave the app

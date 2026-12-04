@@ -26,6 +26,12 @@ import 'package:infinity/baisakhi/baisakhi_home.dart';
 import 'package:infinity/mahashivratri/mahashivratri_config.dart';
 import 'package:infinity/mahashivratri/mahashivratri_home.dart';
 import 'package:provider/provider.dart';
+import 'app/app_chrome.dart';
+import 'app/app_edition.dart';
+import 'screens/admin/admin_dashboard_screen.dart';
+import 'screens/delivery/delivery_dashboard_screen.dart';
+import 'screens/main_shell.dart';
+import 'screens/seller/seller_dashboard_screen.dart';
 import '../providers/cart_provider.dart';
 import '../providers/delivery_eta_provider.dart';
 import '../providers/product_provider.dart';
@@ -39,15 +45,27 @@ import '../services/analytics.dart';
 import '../services/deep_link_service.dart';
 import '../services/error_reporter.dart';
 import '../services/push_service.dart';
-import '../services/system_bars_service.dart';
 import '../screens/splash_screen.dart';
 import '../widgets/night_sky.dart';
-import '../widgets/app_lifecycle_recovery.dart';
 import '../utils/app_fonts.dart';
 import '../theme/app_theme.dart';
 
+/// The whole marketplace in one install: every role has its home here. The
+/// Rider app (`main_rider.dart`) maps delivery only, and so never links the
+/// store, the seller tools or the admin console.
+AppEdition fullEdition() => AppEdition(
+      name: 'full',
+      homes: {
+        UserRole.customer: () => const MainShell(),
+        UserRole.seller: () => const SellerDashboardScreen(),
+        UserRole.delivery: () => const DeliveryDashboardScreen(),
+        UserRole.admin: () => const AdminDashboardScreen(),
+      },
+    );
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppEdition.current = fullEdition();
   ErrorReporter.start();
   Analytics.start();
   await AppFonts.prepare();
@@ -56,12 +74,7 @@ Future<void> main() async {
   PushService.start();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
       overlays: SystemUiOverlay.values);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    systemNavigationBarColor: Colors.white,
-    systemNavigationBarIconBrightness: Brightness.dark,
-    systemNavigationBarDividerColor: Colors.transparent,
-    systemNavigationBarContrastEnforced: false,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(kAppOverlayStyle);
   runApp(const MyApp());
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     try {
@@ -78,6 +91,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A widget test pumps MyApp without main(): it still gets the whole
+    // store. main() has already set the same thing, so this is idempotent.
+    if (!AppEdition.current.serves(UserRole.customer)) {
+      AppEdition.current = fullEdition();
+    }
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => CartProvider()),
@@ -112,36 +130,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         themeMode: ThemeMode.light,
         theme: buildAppTheme(),
-        builder: (context, child) {
-          if (child == null) return const SizedBox.shrink();
-          SystemBars.apply();
-          final strip = MediaQuery.of(context).viewInsets.bottom > 0
-              ? 0.0
-              : MediaQuery.of(context).viewPadding.bottom;
-          return AppLifecycleRecovery(
-            child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: const SystemUiOverlayStyle(
-                systemNavigationBarColor: Colors.white,
-                systemNavigationBarIconBrightness: Brightness.dark,
-                systemNavigationBarDividerColor: Colors.transparent,
-                systemNavigationBarContrastEnforced: false,
-              ),
-              child: Stack(
-                children: [
-                  Positioned.fill(child: child),
-                  if (strip > 0)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: strip,
-                      child: ColoredBox(color: Colors.white),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
+        builder: appChrome,
         routes: {
           kDiwaliRoute: (_) => const DiwaliPage(),
           kHoliRoute: (_) => const HoliPage(),

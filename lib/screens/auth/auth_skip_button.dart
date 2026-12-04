@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../utils/constants.dart';
+import '../../app/app_edition.dart';
 import '../root_router.dart';
 import '../../widgets/pressable.dart';
 
@@ -64,6 +65,8 @@ class AuthSkipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No store, no guest: the Rider app signs people in or not at all.
+    if (!AppEdition.current.guestBrowsing) return const SizedBox.shrink();
     if (pill) {
       // The same small outlined pill as the walkthrough's Skip, and the
       // size of a chip inside the app rather than a second main button.

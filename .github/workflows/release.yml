@@ -135,15 +135,21 @@ jobs:
             --build-name=${{ needs.version.outputs.version }}
             --build-number=${{ github.run_number }}
             --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID")
-          flutter build apk "${common[@]}" 2>&1 | tee apk-build.txt
-          flutter build appbundle "${common[@]}" 2>&1 | tee aab-build.txt
+          flutter build apk --flavor customer "${common[@]}" 2>&1 | tee apk-build.txt
+          flutter build appbundle --flavor customer "${common[@]}" 2>&1 | tee aab-build.txt
+          # The Rider app (android/app/build.gradle, lib/main_rider.dart):
+          # one APK per ABI for sideloading, and a bundle for its Play listing.
+          flutter build apk --flavor rider -t lib/main_rider.dart --split-per-abi \
+            "${common[@]}" 2>&1 | tee rider-apk-build.txt
+          flutter build appbundle --flavor rider -t lib/main_rider.dart \
+            "${common[@]}" 2>&1 | tee rider-aab-build.txt
 
       - name: Publish the Gradle failure
         if: failure()
         shell: bash
         run: |
           set +o pipefail
-          cat apk-build.txt aab-build.txt 2>/dev/null |
+          cat apk-build.txt aab-build.txt rider-apk-build.txt rider-aab-build.txt 2>/dev/null |
             sed -n '/What went wrong/,/^\* Try/p' | head -40 |
             while IFS= read -r line; do echo "::error::${line}"; done
 
@@ -152,9 +158,23 @@ jobs:
         run: |
           v=${{ needs.version.outputs.version }}
           mkdir -p out
-          cp build/app/outputs/flutter-apk/app-release.apk "out/infinity-$v-android.apk"
-          cp build/app/outputs/bundle/release/app-release.aab "out/infinity-$v-android.aab"
+          cp build/app/outputs/flutter-apk/app-customer-release.apk "out/infinity-$v-android.apk"
+          cp build/app/outputs/bundle/customerRelease/app-customer-release.aab "out/infinity-$v-android.aab"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-rider-$abi-release.apk" \
+              "out/infinity-rider-$v-android-$abi.apk"
+          done
+          cp build/app/outputs/bundle/riderRelease/app-rider-release.aab "out/infinity-rider-$v-android.aab"
           ls -la out
+          {
+            echo "### Android sizes"
+            echo
+            echo "| File | MB |"
+            echo "|---|---|"
+            for f in out/*; do
+              printf '| %s | %s |\n' "$(basename "$f")" "$(du -m "$f" | cut -f1)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -351,6 +371,8 @@ jobs:
             echo "|---|---|---|"
             echo "| Android APK | $(status '${{ needs.android.result }}') | \`infinity-$v-android.apk\` |"
             echo "| Android App Bundle (Play) | $(status '${{ needs.android.result }}') | \`infinity-$v-android.aab\` |"
+            echo "| Infinity Rider APK (per ABI) | $(status '${{ needs.android.result }}') | \`infinity-rider-$v-android-arm64-v8a.apk\` (+ armeabi-v7a, x86_64) |"
+            echo "| Infinity Rider App Bundle (Play) | $(status '${{ needs.android.result }}') | \`infinity-rider-$v-android.aab\` |"
             echo "| iOS (unsigned) | $(status '${{ needs.ios.result }}') | \`infinity-$v-ios-unsigned.ipa\` |"
             echo "| Windows x64 (portable) | $(status '${{ needs.windows.result }}') | \`infinity-$v-windows-x64.zip\` |"
             echo "| Web | $(status '${{ needs.web.result }}') | \`infinity-$v-web.zip\` |"
