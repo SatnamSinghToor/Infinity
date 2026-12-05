@@ -7638,5 +7638,54 @@
   "adminApprovalsDecisionHint": "Approving a seller also makes their store visible to customers.",
   "@adminApprovalsDecisionHint": {
     "description": "Approvals detail: under the decision buttons of a pending account."
+  },
+  "editionRiderApp": "Infinity Rider",
+  "@editionRiderApp": {
+    "description": "Edition: the name of the delivery partners' app."
+  },
+  "editionFullApp": "Infinity",
+  "@editionFullApp": {
+    "description": "Edition: the name of the full marketplace app."
+  },
+  "editionWrongTitle": "This is {app}",
+  "@editionWrongTitle": {
+    "description": "Wrong-app screen: title naming the app the person opened.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "editionWrongBody": "You are signed in with a {role} account, which this app has no screens for. Install {other} from the Play Store and sign in there.",
+  "@editionWrongBody": {
+    "description": "Wrong-app screen: the explanation. {role} is the account type, {other} the app to install instead.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "editionSignOut": "Sign out",
+  "@editionSignOut": {
+    "description": "Wrong-app screen: the only button."
+  },
+  "editionRoleCustomer": "customer",
+  "@editionRoleCustomer": {
+    "description": "Wrong-app screen: account type, lower case, used inside a sentence."
+  },
+  "editionRoleSeller": "seller",
+  "@editionRoleSeller": {
+    "description": "Wrong-app screen: account type, lower case, used inside a sentence."
+  },
+  "editionRoleDelivery": "delivery partner",
+  "@editionRoleDelivery": {
+    "description": "Wrong-app screen: account type, lower case, used inside a sentence."
+  },
+  "editionRoleAdmin": "admin",
+  "@editionRoleAdmin": {
+    "description": "Wrong-app screen: account type, lower case, used inside a sentence."
   }
 }

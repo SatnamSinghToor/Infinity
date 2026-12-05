@@ -5682,4 +5682,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminApprovalsDecisionHint => 'Approving a seller also makes their store visible to customers.';
+
+  @override
+  String get editionRiderApp => 'Infinity Rider';
+
+  @override
+  String get editionFullApp => 'Infinity';
+
+  @override
+  String editionWrongTitle(String app) {
+    return 'This is $app';
+  }
+
+  @override
+  String editionWrongBody(String role, String other) {
+    return 'You are signed in with a $role account, which this app has no screens for. Install $other from the Play Store and sign in there.';
+  }
+
+  @override
+  String get editionSignOut => 'Sign out';
+
+  @override
+  String get editionRoleCustomer => 'customer';
+
+  @override
+  String get editionRoleSeller => 'seller';
+
+  @override
+  String get editionRoleDelivery => 'delivery partner';
+
+  @override
+  String get editionRoleAdmin => 'admin';
 }

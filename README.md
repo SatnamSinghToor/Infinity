@@ -70,7 +70,7 @@ The Flutter app initializes Supabase from the public URL and anon key in `lib/se
 
 ## Releases
 
-`.github/workflows/release.yml` builds every target and publishes them as one GitHub Release: Android APK and App Bundle, an unsigned iOS IPA, a portable Windows x64 zip and the web bundle. Start it either by pushing a tag (`git tag v1.0.1 && git push origin v1.0.1`) or from **Actions → Release → Run workflow** with a version number; the tag is created for you in that case. Each file is named `infinity-<version>-<platform>.*` and stamped with the run number as its build number.
+`.github/workflows/release.yml` builds every target and publishes them as one GitHub Release: Android APK and App Bundle, the Infinity Rider APKs (one per ABI) and App Bundle, an unsigned iOS IPA, a portable Windows x64 zip and the web bundle. Start it either by pushing a tag (`git tag v1.0.1 && git push origin v1.0.1`) or from **Actions → Release → Run workflow** with a version number; the tag is created for you in that case. Each file is named `infinity-<version>-<platform>.*` and stamped with the run number as its build number.
 
 Signing: Android uses the release keystore when the `ANDROID_KEYSTORE_BASE64` / `ANDROID_STORE_PASSWORD` / `ANDROID_KEY_PASSWORD` / `ANDROID_KEY_ALIAS` secrets are set, otherwise the build is debug-signed and the release notes say so. iOS is built with `--no-codesign` (re-sign with Xcode, AltStore or an MDM; TestFlight needs an Apple certificate the repository does not hold). Windows is not code-signed.
 
@@ -102,7 +102,19 @@ Signing: Android uses the release keystore when the `ANDROID_KEYSTORE_BASE64` / 
 Requirements: Flutter/Dart versions compatible with `pubspec.yaml`, plus platform tooling for the device you want to run.
 
     flutter pub get
-    flutter run
+    flutter run --flavor customer
+
+Android builds carry two product flavours (`android/app/build.gradle`), so every Android `flutter run`/`flutter build` names one:
+
+| Flavour | Entrypoint | What it is |
+|---|---|---|
+| `customer` | `lib/main.dart` (default) | The full marketplace — customers, sellers, riders and admins in one install. |
+| `rider` | `lib/main_rider.dart` | **Infinity Rider**: the delivery partner's app only. Package `com.infinitystore.app.rider`; no store, no festival art or walkthrough assets; built per ABI. |
+
+    flutter run --flavor rider -t lib/main_rider.dart
+    flutter build apk --release --flavor rider -t lib/main_rider.dart --split-per-abi
+
+iOS, web and Windows have no flavours and build as before. Push for the Rider package switches on once `com.infinitystore.app.rider` is added to the Firebase project and `android/app/google-services.json` is replaced with the file that lists both packages; until then rider builds skip the Google Services plugin and run with push off.
 
 The client reads its Supabase project values from `lib/services/supabase_service.dart`, or from `SUPABASE_URL` / `SUPABASE_ANON_KEY` dart-defines when given. Point it at the intended development project before running against another backend. To replay the database chain locally, run `supabase/tools/check_migrations.sh` with `DATABASE_URL` set to a scratch Postgres (it wipes the `public` schema). Features that call external services require their corresponding Supabase functions/secrets and provider configuration.
 

@@ -10118,6 +10118,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Approving a seller also makes their store visible to customers.'**
   String get adminApprovalsDecisionHint;
+
+  /// Edition: the name of the delivery partners' app.
+  ///
+  /// In en, this message translates to:
+  /// **'Infinity Rider'**
+  String get editionRiderApp;
+
+  /// Edition: the name of the full marketplace app.
+  ///
+  /// In en, this message translates to:
+  /// **'Infinity'**
+  String get editionFullApp;
+
+  /// Wrong-app screen: title naming the app the person opened.
+  ///
+  /// In en, this message translates to:
+  /// **'This is {app}'**
+  String editionWrongTitle(String app);
+
+  /// Wrong-app screen: the explanation. {role} is the account type, {other} the app to install instead.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in with a {role} account, which this app has no screens for. Install {other} from the Play Store and sign in there.'**
+  String editionWrongBody(String role, String other);
+
+  /// Wrong-app screen: the only button.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get editionSignOut;
+
+  /// Wrong-app screen: account type, lower case, used inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'customer'**
+  String get editionRoleCustomer;
+
+  /// Wrong-app screen: account type, lower case, used inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'seller'**
+  String get editionRoleSeller;
+
+  /// Wrong-app screen: account type, lower case, used inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'delivery partner'**
+  String get editionRoleDelivery;
+
+  /// Wrong-app screen: account type, lower case, used inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'admin'**
+  String get editionRoleAdmin;
 }
 
 class _AppLocalizationsDelegate
