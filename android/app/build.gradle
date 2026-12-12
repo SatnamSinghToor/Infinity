@@ -1,0 +1,161 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+// Push notifications come alive the day android/app/google-services.json
+// lands: until then the Firebase plugins find no config, so the app builds
+// and runs with PushService quietly disabled instead of failing the build.
+//
+// The file has to name the package being built, and the Rider flavour has
+// its own (`com.infinitystore.app.rider`, see productFlavors). Until that
+// package is added to the Firebase project and the file re-downloaded, a
+// rider build skips the plugin — a rider app with push off still builds and
+// runs — rather than failing with "No matching client found".
+def googleServicesFile = file('google-services.json')
+def googleServicesKnows = { String pkg ->
+    if (!googleServicesFile.exists()) return false
+    def parsed = new groovy.json.JsonSlurper().parse(googleServicesFile)
+    return parsed.client.any { it.client_info?.android_client_info?.package_name == pkg }
+}
+def buildingRider = gradle.startParameter.taskNames.any { it.toLowerCase().contains('rider') }
+if (googleServicesFile.exists()) {
+    if (!buildingRider || googleServicesKnows('com.infinitystore.app.rider')) {
+        apply plugin: 'com.google.gms.google-services'
+    } else {
+        println("NOTE: google-services.json has no client for com.infinitystore.app.rider; " +
+                "the Rider build ships without Firebase push. Add the package in the " +
+                "Firebase console and replace android/app/google-services.json.")
+    }
+}
+
+// The release keystore is described by android/key.properties, which is not
+// in git. When it is missing the release build falls back to the debug key
+// so CI and `flutter run --release` still work -- but an upload to the Play
+// Store needs the real keystore, or it will be rejected.
+def keystorePropertiesFile = rootProject.file('key.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+android {
+    namespace = "com.infinitystore.app"
+    compileSdk = 36
+    // Highest NDK the plugins ask for; NDK releases are backward compatible,
+    // so one version satisfies every plugin (jni needs 28.2.13676358).
+    ndkVersion = "28.2.13676358"
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+        // flutter_local_notifications needs the java.time backport.
+        coreLibraryDesugaringEnabled = true
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_11
+    }
+
+    defaultConfig {
+        // The app's identity on Play. It can never be changed after the
+        // first upload, and the Firebase config (google-services.json) has
+        // to name this same package.
+        applicationId = "com.infinitystore.app"
+        // You can update the following values to match your application needs.
+        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // 24: required by ML Kit subject segmentation (product background removal).
+        minSdk = 24
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+                storeFile = keystoreProperties['storeFile'] ?
+                    file(keystoreProperties['storeFile']) : null
+                storePassword = keystoreProperties['storePassword']
+            }
+        }
+    }
+
+    // Two apps from one codebase. `customer` is the full marketplace as it
+    // has always shipped; `rider` is the delivery partner's app, built from
+    // lib/main_rider.dart, with its own package name so both can sit on one
+    // phone and have their own Play listing. Every Android build now needs
+    // `--flavor customer` or `--flavor rider` (Flutter refuses to guess).
+    flavorDimensions "edition"
+    productFlavors {
+        customer {
+            dimension "edition"
+            resValue "string", "app_name", "Infinity"
+        }
+        rider {
+            dimension "edition"
+            applicationIdSuffix ".rider"
+            resValue "string", "app_name", "Infinity Rider"
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.release
+            } else {
+                // A debug-signed build cannot go to Play, and a quiet wrong
+                // signature is worse than a loud one.
+                println("WARNING: android/key.properties is missing, so this " +
+                        "release build is signed with the DEBUG key. See " +
+                        "android/key.properties.example.")
+                signingConfig = signingConfigs.debug
+            }
+            // Let R8 remove unused Java/Kotlin code and resources and rename
+            // the remaining Android-side symbols in production builds.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+// The Rider app has no store, so it has no use for the festival artwork, the
+// first-run walkthrough or the night-sky header — 12 MB of pictures that
+// pubspec.yaml bundles for every target. They are dropped from the merged
+// assets of rider variants here; `lib/main_rider.dart` never asks for them,
+// and the fonts, logo and sounds every screen uses stay.
+def riderDroppedAssets = [
+    'festival', 'diwali', 'holi', 'navratri', 'eid', 'christmas', 'ganesh',
+    'raksha', 'janmashtami', 'makarsankranti', 'onam', 'baisakhi',
+    'mahashivratri', 'onboarding',
+]
+android.applicationVariants.configureEach { variant ->
+    if (variant.flavorName != 'rider') return
+    variant.mergeAssetsProvider.configure { task ->
+        task.doLast {
+            def merged = task.outputDir.get().asFile
+            def dropped = 0L
+            riderDroppedAssets.each { folder ->
+                def dir = new File(merged, "flutter_assets/assets/${folder}")
+                if (dir.exists()) {
+                    dropped += dir.directorySize()
+                    dir.deleteDir()
+                }
+            }
+            println("Rider flavour: dropped ${dropped / 1024 / 1024} MB of store-only assets.")
+        }
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"
+}

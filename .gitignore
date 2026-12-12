@@ -1,0 +1,81 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+/release-symbols/
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Release signing -- the keystore and its passwords never go in git.
+android/key.properties
+*.jks
+*.keystore
+
+# Root `.env` — local runtime config. It used to be tracked while empty, so
+# every filled-in copy looked like a tracked change waiting to be committed.
+# Keep the file on disk for tooling that reads it; keep it out of git.
+.env
+!.env.example
+
+# Supabase CLI local state. `supabase/.env` is what `supabase secrets set
+# --env-file` reads: the Firebase service-account JSON and the AI provider key.
+# It sits next to committed SQL and a README that tells people to fill it in,
+# so ignoring it has to be the repo's job, not whoever's holding the terminal's.
+supabase/.env
+supabase/.env.*
+!supabase/.env.example
+# `supabase link` and `supabase db *` write the project's local state here.
+supabase/.temp/
+supabase/.branches/
+# Widget Preview related
+.widget_preview/
+
+# Machine-specific and regenerated build state — never version these
+android/.gradle/
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+windows/flutter/ephemeral/
+**/GeneratedPluginRegistrant.*
+
+# Gradle output under the android folder (the real build dir is ../build, but
+# IDE-driven syncs still write reports here).
+android/build/
+.ideavo/project

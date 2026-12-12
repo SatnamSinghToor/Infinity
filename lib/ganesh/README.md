@@ -1,0 +1,60 @@
+# Ganesh Chaturthi home screen — Flutter implementation
+
+The festive storefront that ships **inside the app**, written entirely with
+Flutter widgets and Dart. No HTML, no WebView, no new runtime dependency.
+
+## Where it appears
+
+| Entry point | What happens |
+| --- | --- |
+| **Home → "Ganesh Chaturthi" chip** | `HomeScreen` swaps its scrolling body for the full-bleed storefront. The chip strip stays pinned, so "All" and the other storefronts are one tap away. |
+| `Navigator.pushNamed(context, kGaneshRoute)` (`/ganesh`) | Opens the same storefront as a standalone route with its own bottom bar and a back arrow. Registered in `lib/main.dart`. |
+| `kGaneshAsHome = true` in `ganesh_config.dart` | `MainShell` makes it the Home tab itself and hides its own bottom bar there. Off by default so the existing Home is untouched. |
+
+## Files
+
+| File | Responsibility |
+| --- | --- |
+| `ganesh_config.dart` | The single integration switch, asset root and route name. |
+| `ganesh_theme.dart` | Sampled palette, bundled type styles, three breakpoints, spacing, radii and motion. |
+| `ganesh_data.dart` | Immutable content models (products, arches, tiles, diamonds, calendar, brands) and the whole catalogue. A CMS swap replaces only this file. |
+| `ganesh_store.dart` | A `ChangeNotifier` for cart, wishlist, search, address, tabs and voice, exposed through `GaneshScope` (`InheritedNotifier`). |
+| `ganesh_painters.dart` | `CustomPainter`s for decorative elements and reusable glyphs. |
+| `ganesh_icons.dart` | Hand-drawn line glyphs for tabs and bottom nav, plus the reusable circle button. |
+| `ganesh_reveal.dart` | Scroll-triggered enter animation, hover lift and press feedback. Respects the OS reduced-motion flag. |
+| `ganesh_product_card.dart` | Product tile (all states: measurement, wishlist, price-drop ribbon, rating, variants, low stock, ADD → stepper, "Similar"), section heading and the carousel. |
+| `Ganesh_sections.dart` | The scrolling page composition: hero, rails, arches, chips, diamonds, calendar, brands, square tiles. |
+| `ganesh_utils.dart` | Price formatting, voice/calendar enums. |
+| `ganesh_home.dart` | The page scaffold: sticky header, search overlay, cart panel, bottom nav, product bottom sheet. |
+| `README.md` | This file. |
+
+## Assets
+
+All images live under `assets/ganesh/` and are referenced by filename only
+(`colors-1.jpg`, `pichkari-1.jpg`, …). The `asset` getter on every model
+prepends the root, so moving the folder is a one-line change in
+`ganesh_config.dart` plus the `pubspec.yaml` entry.
+
+Images are loaded through [GaneshAssetImage] which provides:
+- Consistent decode sizing (`cacheWidth`)
+- Graceful fallback (cream placeholder + icon) if an asset is missing
+- Medium filter quality for crisp downscaling
+
+## Theming
+
+The palette in `ganesh_theme.dart` is sampled from the design reference.
+Every widget reads from `GaneshColors`, `GaneshText`,
+`GaneshLayout`, `GaneshRadius` and `GaneshMotion`.
+Changing a colour or a breakpoint ripples through the entire page
+automatically.
+
+## Adding a new festival
+
+1. Copy this entire folder and rename `ganesh` → `<festival>`.
+2. Update `ganesh_config.dart` (`k<Festival>AssetRoot`, `k<Festival>Route`).
+3. Replace the palette in `ganesh_theme.dart` with the festival's colours.
+4. Replace the catalogue in `ganesh_data.dart` with the festival's products.
+5. Add `assets/<festival>/` to `pubspec.yaml` and drop images there.
+6. Register `k<Festival>Route` in `lib/main.dart`.
+7. (Optional) Add a chip in `lib/providers/product_provider.dart` if it
+   should appear on Home year-round.
